@@ -1,7 +1,7 @@
 {
   "name": "Kim Thành Print Pro",
   "short_name": "KT Print Pro",
-  "description": "App in ấn bán lẻ offline cho iPhone — Bảng giá, Tem FIFO Tomy 117/105, Mã vạch/IMEI/QR, Phiếu A7",
+  "description": "App in ấn bán lẻ offline cho iPhone — Bảng giá, Bát Giác, Tem FIFO Tomy 117/105, Mã vạch/IMEI/QR, PVI, Phiếu A7",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F1F5F9",
