@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
+  <meta name="theme-color" content="#1D4ED8" />
+  <title>Kim Thành Print Pro — iOS Edition</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <style>
+    :root {
+      --primary: #1D4ED8;
+      --primary-dark: #1E3A8A;
+      --primary-soft: #EFF6FF;
+      --accent: #F59E0B;
+      --accent-soft: #FEF3C7;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1.15; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .pro-badge {
+      border: 1.5px solid #D97706;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 11px; font-weight: 800;
+      padding: 6px 11px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+      transition: transform 0.12s;
+    }
+    .pro-badge:active { transform: scale(0.95); }
+    .pro-badge.expired { border-color: #DC2626; background: #FEE2E2; color: #991B1B; }
+    .pro-badge.trial { border-color: #2563EB; background: #DBEAFE; color: #1E40AF; }
+
+    /* Main Content */
+    .content { padding: 14px 14px 20px; flex: 1; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .card-title {
+      font-size: 14px; font-weight: 800; color: var(--text);
+      margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sub-tabs {
+      display: flex; gap: 6px; background: #E2E8F0;
+      padding: 4px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .sub-tab-btn {
+      flex: 1; border: none; background: transparent;
+      padding: 8px 6px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 700; color: #475569;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .sub-tab-btn.active {
+      background: #FFFFFF; color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15,23,42,0.1);
+    }
+
+    label.field-label {
+      display: block; font-size: 11.5px; font-weight: 700;
+      color: #475569; margin: 0 0 5px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1.5px solid #CBD5E1; border-radius: 11px;
+      font-size: 14px; font-family: inherit; color: var(--text);
+      background: #FFFFFF; outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 86px; line-height: 1.45; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-10 { margin-top: 10px; }
+    .mt-12 { margin-top: 12px; }
+
+    /* Chips */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1.5px solid #CBD5E1; background: #F8FAFC;
+      color: #334155; font-size: 12px; font-weight: 700;
+      padding: 7px 11px; border-radius: 10px; cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%; border: none; border-radius: 12px;
+      padding: 12px 14px; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-soft { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; width: auto; }
+
+    /* Stepper */
+    .stepper {
+      display: inline-flex; align-items: center; border: 1.5px solid #CBD5E1;
+      border-radius: 10px; overflow: hidden; background: #fff;
+    }
+    .stepper button {
+      width: 34px; height: 34px; border: none; background: #F8FAFC;
+      font-size: 16px; font-weight: 800; color: var(--primary); cursor: pointer;
+    }
+    .stepper span { min-width: 44px; text-align: center; font-size: 13px; font-weight: 800; }
+
+    /* Preview Box */
+    .preview-frame {
+      background: #E2E8F0; border-radius: 12px; padding: 12px;
+      display: flex; justify-content: center; align-items: center;
+      overflow: hidden; border: 1px dashed #94A3B8;
+    }
+    .preview-paper {
+      background: #FFFFFF; box-shadow: 0 6px 18px rgba(15,23,42,0.14);
+      width: 100%; max-width: 360px; border-radius: 6px; overflow: hidden;
+    }
+
+    /* FIFO Batch list */
+    .fifo-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 10px; background: #F8FAFC;
+      border: 1px solid var(--border); margin-top: 6px; font-size: 12.5px;
+    }
+    .fifo-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.2); vertical-align: middle; margin-right: 6px; }
+
+    /* Cash Denomination Rows */
+    .denom-row {
+      display: grid; grid-template-columns: 88px 1fr 104px; align-items: center;
+      gap: 8px; padding: 6px 0; border-bottom: 1px solid #F1F5F9;
+    }
+    .denom-label { font-size: 13px; font-weight: 800; color: var(--text); }
+    .denom-sub { font-size: 12.5px; font-weight: 700; text-align: right; color: var(--primary); }
+
+    /* Info banner */
+    .info-box {
+      background: var(--primary-soft); border: 1px solid #BFDBFE;
+      color: #1E3A8A; border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; line-height: 1.45;
+    }
+    .warn-box {
+      background: var(--accent-soft); border: 1px solid #FDE68A;
+      color: #92400E; border-radius: 12px; padding: 10px 12px;
+      font-size: 12px; line-height: 1.45;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 540px; z-index: 50;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(8px + var(--safe-bottom));
+    }
+    .nav-btn {
+      border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 5px 4px; border-radius: 10px;
+      color: #64748B; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #FFFFFF; width: 100%; max-width: 480px;
+      border-radius: 22px; padding: 18px 16px calc(18px + var(--safe-bottom));
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    /* iOS Safari Auto-Install Guide */
+    .ios-install-guide {
+      position: fixed; left: 50%; bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 460px; z-index: 95;
+      background: #0F172A; color: #FFFFFF;
+      border-radius: 18px; padding: 14px 15px 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.36);
+      border: 1.5px solid #3B82F6;
+      display: none;
+    }
+    .ios-install-guide.show { display: block; }
+    .ios-guide-arrow {
+      position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 11px solid #3B82F6;
+      animation: bounceDown 1.2s infinite ease-in-out;
+    }
+    @keyframes bounceDown {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 5px); }
+    }
+    .ios-step-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #2563EB; color: #fff; font-size: 11px; font-weight: 900;
+      margin-right: 6px; flex-shrink: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: calc(68px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      z-index: 120; background: #0F172A; color: #FFFFFF;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Hidden Print Stage (only visible in @media print) */
+    #print-stage { display: none; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body {
+        margin: 0 !important; padding: 0 !important;
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .app-shell, .bottom-nav, .modal-backdrop, .toast { display: none !important; }
+      #print-stage {
+        display: block !important;
+        width: 210mm;
+        margin: 0; padding: 0;
+      }
+      .print-page {
+        width: 210mm;
+        height: 297mm;
+        position: relative;
+        overflow: hidden;
+        page-break-after: always;
+        break-after: page;
+        background: #FFFFFF;
+      }
+      .print-page:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div>
+        <div class="brand-title">Kim Thành Print Pro</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS</div>
+      </div>
+      <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
+    </header>
+
+    <main class="content">
+      <!-- ==================== TAB 1: BẢNG GIÁ ==================== -->
+      <section id="tab-sticker" class="tab-pane active">
+        <div class="card">
+          <div class="card-title">
+            <span>Mẫu Bảng Giá Nhanh</span>
+            <span style="font-size:11px;color:var(--muted);">In AirPrint A4/A5/A6</span>
+          </div>
+          <div class="chip-row" id="stickerPresets">
+            <button type="button" class="chip active" data-preset="tragop">Trả Chậm 0%</button>
+            <button type="button" class="chip" data-preset="giamsoc">Giảm Sốc</button>
+            <button type="button" class="chip" data-preset="xakho">Xả Kho</button>
+            <button type="button" class="chip" data-preset="quatang">Tặng Quà</button>
+          </div>
+          <div class="mt-10">
+            <label class="field-label">Tên sản phẩm</label>
+            <input type="text" id="stName" value="iPhone 16 Pro Max 256GB Titan Sa Mạc" />
+          </div>
+          <div class="grid-2 mt-8">
+            <div>
+              <label class="field-label">Giá gốc (đ)</label>
+              <input type="number" id="stOldPrice" value="34990000" step="10000" />
+            </div>
+            <div>
+              <label class="field-label">Giá khuyến mãi (đ)</label>
+              <input type="number" id="stNewPrice" value="31490000" step="10000" />
+            </div>
+          </div>
+          <div class="mt-8">
+            <label class="field-label">Ưu đãi / Ghi chú</label>
+            <input type="text" id="stPromo" value="Trả chậm 0% lãi suất • Trả trước chỉ từ 10% • Thu cũ trợ giá 2 triệu" />
+          </div>
+          <div class="grid-2 mt-8">
+            <div>
+              <label class="field-label">Khổ giấy in (AirPrint)</label>
+              <select id="stLayout">
+                <option value="A4">1 Bảng / Tờ A4 Đứng</option>
+                <option value="A5">2 Bảng A5 / Tờ A4</option>
+                <option value="A6">4 Bảng A6 / Tờ A4</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Tiêu đề banner</label>
+              <input type="text" id="stBanner" value="TRẢ CHẬM 0% LÃI SUẤT" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Xem Trước Bảng Giá</span></div>
+          <div class="preview-frame">
+            <div id="stickerPreview" class="preview-paper"></div>
+          </div>
+          <button type="button" id="btnPrintSticker" class="btn btn-primary mt-12">
+            🖨️ In Bảng Giá Qua AirPrint (A4)
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: TEM & MÃ ==================== -->
+      <section id="tab-label" class="tab-pane">
+        <div class="sub-tabs" id="labelSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="fifo">Tem FIFO (117 / 105)</button>
+          <button type="button" class="sub-tab-btn" data-sub="barcode">Mã Vạch / IMEI / QR</button>
+        </div>
+
+        <!-- Sub-tab FIFO -->
+        <div id="sub-fifo">
+          <div class="card">
+            <div class="card-title"><span>Chọn Khổ Giấy Tomy (165×210mm)</span></div>
+            <div class="chip-row" id="fifoPaperChips">
+              <button type="button" class="chip active" data-paper="tomy117">Tomy 117 • ĐT Ø23 (6×8)</button>
+              <button type="button" class="chip" data-paper="tomy105">Tomy 105 • Laptop 25×37 (6×5)</button>
+            </div>
+
+            <div class="grid-3 mt-10">
+              <div>
+                <label class="field-label">Ngày FIFO</label>
+                <input type="text" id="fifoDate" value="25/12" />
+              </div>
+              <div>
+                <label class="field-label">Màu / Nhóm</label>
+                <select id="fifoColor">
+                  <option value="VÀNG|#FEF08A|#0F172A">Vàng</option>
+                  <option value="ĐEN|#0F172A|#FFFFFF">Đen</option>
+                  <option value="XANH|#DBEAFE|#1E3A8A">Xanh</option>
+                  <option value="ĐỎ|#FEE2E2|#991B1B">Đỏ</option>
+                  <option value="TRẮNG|#FFFFFF|#0F172A">Trắng</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Số lượng</label>
+                <input type="number" id="fifoQty" value="6" min="1" max="48" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Dòng phụ (tuỳ chọn)</label>
+                <input type="text" id="fifoSub" placeholder="VD: 128GB, i5 16G..." value="128GB" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" id="btnAddFifo" class="btn btn-outline" style="padding:10px;">+ Thêm Nhóm Tem</button>
+              </div>
+            </div>
+
+            <div id="fifoBatchList" class="mt-8"></div>
+          </div>
+
+          <!-- Shared Tomy Calibration Card -->
+          <div class="card">
+            <div class="card-title">
+              <span>Căn Lề Giấy Tomy (Brother A4)</span>
+              <button type="button" id="btnResetCalib" class="btn btn-soft btn-sm">Mặc định</button>
+            </div>
+            <div class="chip-row" id="feedModeChips">
+              <button type="button" class="chip active" data-feed="center">Nạp giữa khay (Brother)</button>
+              <button type="button" class="chip" data-feed="left">Nạp sát mép trái</button>
+            </div>
+            <div class="grid-2 mt-10">
+              <div style="display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
+                <span style="font-size:12px;font-weight:700;">Lề ngang X</span>
+                <div class="stepper">
+                  <button type="button" id="calXMinus">−</button>
+                  <span id="calXVal">0mm</span>
+                  <button type="button" id="calXPlus">+</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;padding:8px 10px;border-radius:10px;border:1px solid var(--border);">
+                <span style="font-size:12px;font-weight:700;">Lề dọc Y</span>
+                <div class="stepper">
+                  <button type="button" id="calYMinus">−</button>
+                  <span id="calYVal">0mm</span>
+                  <button type="button" id="calYPlus">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span id="fifoPreviewTitle">Xem Trước Tờ Tomy 117 (6×8 = 48 tem)</span>
+            </div>
+            <div class="preview-frame">
+              <div id="fifoPreview" class="preview-paper" style="max-width:340px;"></div>
+            </div>
+            <button type="button" id="btnPrintFifo" class="btn btn-primary mt-12">
+              🖨️ In Tem FIFO Qua AirPrint (A4 Đứng)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-tab Batch Barcode / IMEI / QR -->
+        <div id="sub-barcode" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>Tomy 105 • 25×37mm (30 tem/tờ)</span>
+              <span id="bcCountBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 mã</span>
+            </div>
+            <div class="chip-row" id="bcTypeChips">
+              <button type="button" class="chip active" data-bctype="code128">Mã Vạch (Code128 xoay dọc 37mm)</button>
+              <button type="button" class="chip" data-bctype="qr">Mã QR + IMEI</button>
+            </div>
+            <div class="mt-10">
+              <label class="field-label">Danh sách IMEI / Serial / Mã sản phẩm (mỗi dòng 1 mã)</label>
+              <textarea id="bcInput" placeholder="Nhập mỗi dòng 1 mã IMEI hoặc Serial..."></textarea>
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnBcSample" class="btn btn-soft btn-sm" style="width:100%;">Điền 6 mã mẫu</button>
+              <button type="button" id="btnBcClear" class="btn btn-danger-soft btn-sm" style="width:100%;">Xóa danh sách</button>
+            </div>
+            <div class="info-box mt-10">
+              Dùng chung căn lề Tomy X=<b id="bcCalX">0</b>mm, Y=<b id="bcCalY">0</b>mm (<span id="bcFeedLabel">Nạp giữa khay Brother</span>). Đặt tờ Tomy 105 chiều dọc (6 tem ngang × 5 tem dọc) và chọn <b>A4 đứng</b> khi in AirPrint.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Xem Trước Trang 1 (Tomy 105)</span></div>
+            <div class="preview-frame">
+              <div id="bcPreview" class="preview-paper" style="max-width:340px;"></div>
+            </div>
+            <button type="button" id="btnPrintBarcode" class="btn btn-primary mt-12">
+              🖨️ In Hàng Loạt Tomy 105 (AirPrint A4)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: THU NGÂN ==================== -->
+      <section id="tab-work" class="tab-pane">
+        <div class="sub-tabs" id="workSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="a7">Phiếu TT A7</button>
+          <button type="button" class="sub-tab-btn" data-sub="installment">Trả Chậm</button>
+          <button type="button" class="sub-tab-btn" data-sub="cash">Đếm Tiền</button>
+        </div>
+
+        <!-- Sub-tab A7 -->
+        <div id="sub-a7">
+          <div class="card">
+            <div class="card-title"><span>Phiếu Thanh Toán Trả Chậm A7</span></div>
+            <label class="field-label">Công ty tài chính</label>
+            <div class="chip-row" id="a7CompanyChips">
+              <button type="button" class="chip active" data-co="ACS">ACS</button>
+              <button type="button" class="chip" data-co="Home Credit">Home Credit</button>
+              <button type="button" class="chip" data-co="FE Credit">FE Credit</button>
+              <button type="button" class="chip" data-co="mcredit">mcredit</button>
+            </div>
+            <div class="grid-2 mt-10">
+              <div>
+                <label class="field-label">Tên khách hàng</label>
+                <input type="text" id="a7Name" placeholder="VD: Nguyễn Văn A" />
+              </div>
+              <div>
+                <label class="field-label">Số điện thoại</label>
+                <input type="text" id="a7Phone" placeholder="09xx xxx xxx" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Số hợp đồng</label>
+                <input type="text" id="a7Contract" placeholder="HD-..." />
+              </div>
+              <div>
+                <label class="field-label">Số tiền / tháng (đ)</label>
+                <input type="text" id="a7Amount" placeholder="1.250.000" />
+              </div>
+            </div>
+            <div class="grid-3 mt-8">
+              <div>
+                <label class="field-label">Ngày đóng đầu</label>
+                <input type="date" id="a7StartDate" />
+              </div>
+              <div>
+                <label class="field-label">Số kỳ (tháng)</label>
+                <input type="number" id="a7Months" value="6" min="1" max="36" />
+              </div>
+              <div>
+                <label class="field-label">Chế độ in A4</label>
+                <select id="a7PrintMode">
+                  <option value="1">1 phiếu / A4</option>
+                  <option value="8">8 phiếu / A4</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Xem Trước Phiếu A7</span></div>
+            <div class="preview-frame">
+              <div id="a7Preview" class="preview-paper" style="max-width:350px;"></div>
+            </div>
+            <button type="button" id="btnPrintA7" class="btn btn-primary mt-12">
+              🖨️ In Phiếu TT A7 Qua AirPrint
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-tab Trả Chậm -->
+        <div id="sub-installment" style="display:none;">
+          <div class="card">
+            <div class="card-title"><span>Tính Trả Chậm & Phiếu Tư Vấn</span></div>
+            <div>
+              <label class="field-label">Tên sản phẩm</label>
+              <input type="text" id="insProd" value="Laptop ASUS Vivobook 15 i5-1335U / 16GB / 512GB" />
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Giá bán (đ)</label>
+                <input type="number" id="insPrice" value="15990000" step="10000" />
+              </div>
+              <div>
+                <label class="field-label">Trả trước (%)</label>
+                <input type="number" id="insDownPct" value="20" min="0" max="90" />
+              </div>
+            </div>
+            <div class="grid-3 mt-8">
+              <div>
+                <label class="field-label">Kỳ hạn (tháng)</label>
+                <select id="insTerm">
+                  <option value="6">6 tháng</option>
+                  <option value="9">9 tháng</option>
+                  <option value="12" selected>12 tháng</option>
+                  <option value="18">18 tháng</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Lãi (%/tháng)</label>
+                <input type="number" id="insRate" value="1.8" step="0.1" />
+              </div>
+              <div>
+                <label class="field-label">Phí BH (đ)</label>
+                <input type="number" id="insFee" value="0" step="10000" />
+              </div>
+            </div>
+            <div id="insSummary" class="info-box mt-10"></div>
+            <button type="button" id="btnPrintIns" class="btn btn-primary mt-12">
+              🖨️ In Phiếu Tư Vấn A4 (AirPrint)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-tab Đếm Tiền -->
+        <div id="sub-cash" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>Đếm Tiền Kết Ca</span>
+              <button type="button" id="btnCashReset" class="btn btn-danger-soft btn-sm">Xóa số</button>
+            </div>
+            <div id="cashRows"></div>
+            <div class="grid-2 mt-10">
+              <div>
+                <label class="field-label">Tiền chuyển khoản (đ)</label>
+                <input type="number" id="cashBank" value="0" step="1000" />
+              </div>
+              <div>
+                <label class="field-label">Doanh thu hệ thống (đ)</label>
+                <input type="number" id="cashSystem" value="0" step="1000" />
+              </div>
+            </div>
+            <div id="cashTotalBox" class="info-box mt-10"></div>
+            <button type="button" id="btnPrintCash" class="btn btn-primary mt-12">
+              🖨️ In Biên Bản Kết Ca A4 (AirPrint)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CÀI ĐẶT ==================== -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="card">
+          <div class="card-title"><span>1. Bản Quyền PRO (30.000đ/tháng)</span></div>
+          <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:11.5px;color:var(--muted);font-weight:700;">Mã Máy iPhone (gửi Admin)</div>
+                <div id="setDeviceId" style="font-size:17px;font-weight:900;color:var(--primary);letter-spacing:0.04em;">KT-0000-0000</div>
+              </div>
+              <button type="button" id="btnCopyDeviceId" class="btn btn-outline btn-sm">Sao chép</button>
+            </div>
+            <div id="setLicenseStatus" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--success);"></div>
+          </div>
+          <button type="button" id="btnOpenProModal" class="btn btn-primary mt-10">
+            ⭐ Nâng Cấp / Nhập Mã Kích Hoạt PRO
+          </button>
+          <div class="info-box mt-10">
+            Dùng chung hệ thống mã kích hoạt <b>KTPP-YYYYMMDD-XXXXXXXX</b> với bản Android — anh chỉ cần dùng đúng file <b>Admin Keygen</b> hiện tại để tạo mã cho cả khách Android lẫn iPhone.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>2. Cài App Ra Màn Hình Chính iPhone</span></div>
+          <div style="font-size:13px;line-height:1.55;color:#334155;">
+            <b>Bước 1:</b> Mở link app bằng trình duyệt <b>Safari</b> trên iPhone.<br/>
+            <b>Bước 2:</b> Chạm biểu tượng <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên ở cạnh dưới).<br/>
+            <b>Bước 3:</b> Kéo xuống chọn <b>Thêm vào Màn hình chính (Add to Home Screen)</b> → bấm <b>Thêm</b>.<br/>
+            <b>Bước 4:</b> Mở icon <b>KT Print Pro</b> ngoài màn hình chính để dùng toàn màn hình, hoạt động cả khi mất mạng.
+          </div>
+          <button type="button" id="btnPreviewIosGuide" class="btn btn-outline mt-10">
+            📱 Xem Thử Hộp Hướng Dẫn Tự Động Cho Khách iPhone
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>3. Lưu Ý In Trên iPhone (AirPrint)</span></div>
+          <div class="warn-box">
+            <b>• Máy in A4 (Brother HL-L2360D & máy văn phòng):</b> Bấm nút <b>In AirPrint</b> trong app → chọn máy in Wi-Fi → chọn khổ giấy <b>A4</b> → bấm <b>In</b>.<br/>
+            <b>• Máy in nhiệt K80 (cổng LAN 9100):</b> Apple không cho trình duyệt Safari mở kết nối TCP thô tới cổng 9100, nên trên iPhone các phiếu A4, Bảng Giá, Tem Tomy 117/105 và Phiếu A7 sẽ in trực tiếp cực nét qua <b>AirPrint</b>.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button type="button" class="nav-btn active" data-tab="sticker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <span>Bảng Giá</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+      <span>Tem & Mã</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="work">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
+      <span>Thu Ngân</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      <span>Cài Đặt</span>
+    </button>
+  </nav>
+
+  <!-- PRO Upgrade Modal -->
+  <div id="proModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:17px;font-weight:900;color:var(--text);">⭐ Kích Hoạt Bản Quyền PRO</div>
+        <button type="button" id="btnCloseProModal" class="btn btn-soft btn-sm">Đóng</button>
+      </div>
+      <div id="modalLicenseInfo" class="info-box" style="margin-bottom:10px;"></div>
+
+      <label class="field-label">Chọn gói gia hạn (VietQR chuyển khoản tự động)</label>
+      <div class="chip-row" id="proPlanChips">
+        <button type="button" class="chip active" data-amount="30000" data-label="1T">1 Tháng • 30k</button>
+        <button type="button" class="chip" data-amount="60000" data-label="2T">2 Tháng • 60k</button>
+        <button type="button" class="chip" data-amount="150000" data-label="6T">6 Tháng • 150k</button>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;background:#F8FAFC;border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px;">
+        <div id="vietQrBox" style="width:132px;height:132px;flex-shrink:0;background:#fff;padding:6px;border-radius:10px;border:1px solid #CBD5E1;"></div>
+        <div style="font-size:12px;line-height:1.5;">
+          <div><b>VietinBank</b> • <code>0945252983</code></div>
+          <div>Chủ TK: <b>LÝ KIM THÀNH</b></div>
+          <div>Số tiền: <b id="qrAmountText" style="color:var(--danger);">30.000đ</b></div>
+          <div>Nội dung: <code id="qrMemoText" style="font-weight:800;color:var(--primary);"></code></div>
+          <button type="button" id="btnCopyDeviceModal" class="btn btn-soft btn-sm mt-8">Copy Mã Máy</button>
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <label class="field-label">Nhập Mã Kích Hoạt (KTPP-YYYYMMDD-XXXXXXXX)</label>
+        <input type="text" id="proKeyInput" placeholder="KTPP-20270125-XXXXXXXX" style="text-transform:uppercase;font-weight:800;letter-spacing:0.04em;" />
+      </div>
+      <button type="button" id="btnActivatePro" class="btn btn-success mt-10">✓ Xác Thực & Mở Khóa PRO</button>
+    </div>
+  </div>
+
+  <!-- iOS Safari Auto-Install Guide -->
+  <div id="iosInstallGuide" class="ios-install-guide" role="dialog" aria-label="Hướng dẫn cài ứng dụng lên iPhone">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+      <div style="font-size:14px;font-weight:900;color:#FACC15;">📲 Cài App Ra Màn Hình Chính (10 giây)</div>
+      <button type="button" id="btnCloseIosGuide" style="border:none;background:rgba(255,255,255,0.14);color:#fff;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:8px;cursor:pointer;">Để sau</button>
+    </div>
+    <div id="iosGuideBody" style="font-size:12.5px;line-height:1.55;color:#E2E8F0;"></div>
+    <div class="ios-guide-arrow"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Print Stage -->
+  <div id="print-stage"></div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    // =========================================================================
+    // 1. PURE-JS SHA-256, HMAC-SHA256 & LICENSE MANAGER (100% MATCH ANDROID)
+    // =========================================================================
+    const SECRET_SALT = "KT-PRINT-PRO-23185-BACLIEU-2026-SECRET#983";
+    const BANK_BIN = "970415";
+    const BANK_ACC = "0945252983";
+    const STORE_KEY = "ktpp_ios_state_v285";
+    const TRIAL_DAYS = 7;
+
+    function utf8Bytes(str) {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        else if (c < 0xd800 || c >= 0xe000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        else {
+          i++;
+          c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+          out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+      }
+      return out;
+    }
+
+    const SHA256_K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+
+    function sha256Bytes(msgBytes) {
+      const m = msgBytes.slice();
+      const bitLen = m.length * 8;
+      m.push(0x80);
+      while ((m.length % 64) !== 56) m.push(0);
+      const hi = Math.floor(bitLen / 0x100000000);
+      const lo = bitLen >>> 0;
+      m.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+      m.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const w = new Array(64);
+      for (let i = 0; i < m.length; i += 64) {
+        for (let t = 0; t < 16; t++) {
+          w[t] = ((m[i + t*4] << 24) | (m[i + t*4 + 1] << 16) | (m[i + t*4 + 2] << 8) | m[i + t*4 + 3]) >>> 0;
+        }
+        for (let t = 16; t < 64; t++) {
+          const s0 = ((w[t-15] >>> 7) | (w[t-15] << 25)) ^ ((w[t-15] >>> 18) | (w[t-15] << 14)) ^ (w[t-15] >>> 3);
+          const s1 = ((w[t-2] >>> 17) | (w[t-2] << 15)) ^ ((w[t-2] >>> 19) | (w[t-2] << 13)) ^ (w[t-2] >>> 10);
+          w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          const ch = (e & f) ^ ((~e) & g);
+          const temp1 = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+          const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+      }
+      const out = [];
+      for (const v of H) out.push((v >>> 24)&0xff, (v >>> 16)&0xff, (v >>> 8)&0xff, v&0xff);
+      return out;
+    }
+
+    function hmacSha256Hex(keyStr, msgStr) {
+      let key = utf8Bytes(keyStr);
+      if (key.length > 64) key = sha256Bytes(key);
+      while (key.length < 64) key.push(0);
+      const oPad = key.map(b => b ^ 0x5c);
+      const iPad = key.map(b => b ^ 0x36);
+      const inner = sha256Bytes(iPad.concat(utf8Bytes(msgStr)));
+      const outer = sha256Bytes(oPad.concat(inner));
+      return outer.map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function computeSignature(deviceId, expiryYyyymmdd) {
+      return hmacSha256Hex(SECRET_SALT, deviceId.toUpperCase() + "|" + expiryYyyymmdd).slice(0, 8);
+    }
+
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      const bytes = utf8Bytes(str);
+      for (const b of bytes) {
+        crc ^= (b << 8);
+        for (let i = 0; i < 8; i++) {
+          crc = (crc & 0x8000) ? (((crc << 1) ^ 0x1021) & 0xFFFF) : ((crc << 1) & 0xFFFF);
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+
+    function tlv(id, val) {
+      return id + String(val.length).padStart(2, "0") + val;
+    }
+
+    function buildVietQrPayload(amount, memo) {
+      const bankInfo = tlv("00", BANK_BIN) + tlv("01", BANK_ACC);
+      const merchant = tlv("00", "A000000727") + tlv("01", bankInfo) + tlv("02", "QRIBFTTA");
+      const extra = tlv("08", memo);
+      const base =
+        tlv("00", "01") +
+        tlv("01", "12") +
+        tlv("38", merchant) +
+        tlv("53", "704") +
+        tlv("54", String(amount)) +
+        tlv("58", "VN") +
+        tlv("62", extra) +
+        "6304";
+      return base + crc16Ccitt(base);
+    }
+
+    // =========================================================================
+    // 2. PURE-JS QR CODE GENERATOR (SPEC-COMPLIANT BYTE MODE, ECC-L, V1..V10)
+    // =========================================================================
+    const QR = (function() {
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x; GF_LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+      function rsGenPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], GF_EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = data.concat(new Array(ecLen).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version table for ECC-L: [totalCodewords, ecPerBlock, blocksG1, dataG1, blocksG2, dataG2, alignPos]
+      const VERSIONS = [
+        null,
+        [26,  7,  1, 19, 0,  0, []],
+        [44,  10, 1, 34, 0,  0, [6,18]],
+        [70,  15, 1, 55, 0,  0, [6,22]],
+        [100, 20, 1, 80, 0,  0, [6,26]],
+        [134, 26, 1, 108, 0, 0, [6,30]],
+        [172, 18, 2, 68, 0,  0, [6,34]],
+        [196, 20, 2, 78, 0,  0, [6,22,38]],
+        [242, 24, 2, 97, 0,  0, [6,24,42]],
+        [292, 30, 2, 116, 0, 0, [6,26,46]],
+        [346, 18, 2, 68, 2, 69, [6,28,50]]
+      ];
+
+      function buildMatrix(text) {
+        const bytes = utf8Bytes(text);
+        let ver = 1;
+        for (; ver <= 10; ver++) {
+          const info = VERSIONS[ver];
+          const capBytes = info[2]*info[3] + info[4]*info[5];
+          const overhead = (ver < 10 ? 2 : 3); // 4 mode + 8/16 len
+          if (bytes.length + overhead <= capBytes) break;
+        }
+        if (ver > 10) ver = 10;
+        const info = VERSIONS[ver];
+        const totalData = info[2]*info[3] + info[4]*info[5];
+
+        // Bit buffer
+        const bits = [];
+        function pushBits(val, len) {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        }
+        pushBits(0x4, 4); // Byte mode
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        for (let i = 0; i < 4 && bits.length < totalData * 8; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const dataCw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCw.push(v);
+        }
+        let padToggle = 0;
+        while (dataCw.length < totalData) {
+          dataCw.push(padToggle ? 0x11 : 0xEC);
+          padToggle ^= 1;
+        }
+
+        // Split into blocks & compute EC
+        const blocks = [], ecs = [];
+        let idx = 0;
+        for (let b = 0; b < info[2]; b++) {
+          const blk = dataCw.slice(idx, idx + info[3]); idx += info[3];
+          blocks.push(blk); ecs.push(rsEncode(blk, info[1]));
+        }
+        for (let b = 0; b < info[4]; b++) {
+          const blk = dataCw.slice(idx, idx + info[5]); idx += info[5];
+          blocks.push(blk); ecs.push(rsEncode(blk, info[1]));
+        }
+        const finalCw = [];
+        const maxD = Math.max(info[3], info[5]);
+        for (let i = 0; i < maxD; i++) for (const blk of blocks) if (i < blk.length) finalCw.push(blk[i]);
+        for (let i = 0; i < info[1]; i++) for (const ec of ecs) finalCw.push(ec[i]);
+
+        const size = ver * 4 + 17;
+        const mat = Array.from({length: size}, () => new Int8Array(size).fill(-1));
+        const isFunc = Array.from({length: size}, () => new Uint8Array(size));
+
+        function setMod(r, c, val, func) {
+          if (r < 0 || c < 0 || r >= size || c >= size) return;
+          mat[r][c] = val ? 1 : 0;
+          if (func) isFunc[r][c] = 1;
+        }
+        function drawFinder(r, c) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const rr = r + dr, cc = c + dc;
+              if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+              const on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+                (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setMod(rr, cc, on, true);
+            }
+          }
+        }
+        drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+
+        // Timing
+        for (let i = 8; i < size - 8; i++) {
+          setMod(6, i, i % 2 === 0, true);
+          setMod(i, 6, i % 2 === 0, true);
+        }
+        // Alignment
+        const pos = info[6];
+        for (const r of pos) {
+          for (const c of pos) {
+            if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setMod(r + dr, c + dc, on, true);
+              }
+            }
+          }
+        }
+        // Reserve format info & dark module
+        setMod(size - 8, 8, true, true);
+        for (let i = 0; i < 9; i++) { setMod(8, i, false, true); setMod(i, 8, false, true); }
+        for (let i = 0; i < 8; i++) { setMod(8, size - 1 - i, false, true); setMod(size - 1 - i, 8, false, true); }
+
+        // Version info (ver >= 7)
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = ((vBits >>> i) & 1) === 1;
+            const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+            setMod(a, b, bit, true); setMod(b, a, bit, true);
+          }
+        }
+
+        // Place data bits with mask 0 ((r + c) % 2 === 0)
+        const allBits = [];
+        for (const cw of finalCw) for (let i = 7; i >= 0; i--) allBits.push((cw >>> i) & 1);
+        let bi = 0, up = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? (size - 1 - step) : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!isFunc[r][c]) {
+                let bit = bi < allBits.length ? allBits[bi++] : 0;
+                if ((r + c) % 2 === 0) bit ^= 1;
+                mat[r][c] = bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        // Write format info for ECC-L (01) + Mask 0 (000) -> data = 0b01000 = 8
+        const fmtData = (1 << 3) | 0;
+        let rem = fmtData;
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const fmt = ((fmtData << 10) | rem) ^ 0x5412;
+        for (let i = 0; i <= 5; i++) setMod(8, i, (fmt >>> i) & 1, true);
+        setMod(8, 7, (fmt >>> 6) & 1, true);
+        setMod(8, 8, (fmt >>> 7) & 1, true);
+        setMod(7, 8, (fmt >>> 8) & 1, true);
+        for (let i = 9; i < 15; i++) setMod(14 - i, 8, (fmt >>> i) & 1, true);
+        for (let i = 0; i < 8; i++) setMod(size - 1 - i, 8, (fmt >>> i) & 1, true);
+        for (let i = 8; i < 15; i++) setMod(8, size - 15 + i, (fmt >>> i) & 1, true);
+        setMod(size - 8, 8, true, true);
+
+        return { size, mat };
+      }
+
+      function toSvg(text, quiet) {
+        const q = quiet == null ? 2 : quiet;
+        const { size, mat } = buildMatrix(text);
+        const total = size + q * 2;
+        let d = "";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (mat[r][c] === 1) d += `M${c+q},${r+q}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" style="width:100%;height:100%;display:block;shape-rendering:crispEdges;"><rect width="${total}" height="${total}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+      }
+      return { toSvg };
+    })();
+
+    // =========================================================================
+    // 3. PURE-JS CODE128B BARCODE GENERATOR (CRISP SVG)
+    // =========================================================================
+    const CODE128_PATTERNS = [
+      "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+      "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+      "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+      "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+      "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+      "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+      "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+      "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+      "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+      "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+      "114131","311141","411131","211412","211214","211232","2331112"
+    ];
+
+    function code128Svg(text) {
+      const clean = String(text || "").replace(/[^\x20-\x7E]/g, "").slice(0, 32) || "000000";
+      const codes = [104]; // Start B
+      let sum = 104;
+      for (let i = 0; i < clean.length; i++) {
+        const c = clean.charCodeAt(i) - 32;
+        codes.push(c);
+        sum += c * (i + 1);
+      }
+      codes.push(sum % 103);
+      codes.push(106); // Stop
+
+      let x = 4;
+      let rects = "";
+      for (const code of codes) {
+        const pat = CODE128_PATTERNS[code];
+        for (let i = 0; i < pat.length; i++) {
+          const w = Number(pat[i]);
+          if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="40" fill="#000"/>`;
+          x += w;
+        }
+      }
+      const totalW = x + 4;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} 40" preserveAspectRatio="none" style="width:100%;height:100%;display:block;shape-rendering:crispEdges;">${rects}</svg>`;
+    }
+
+    // =========================================================================
+    // 4. STATE & PERSISTENCE (SAFE LOCALSTORAGE)
+    // =========================================================================
+    function safeLoad() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { return null; }
+    }
+    function safeSave(obj) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function genDeviceId() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const pick = () => chars[Math.floor(Math.random() * chars.length)];
+      return `KT-${pick()}${pick()}${pick()}${pick()}-${pick()}${pick()}${pick()}${pick()}`;
+    }
+
+    const nowMs = Date.now();
+    const saved = safeLoad() || {};
+    const state = {
+      deviceId: saved.deviceId || genDeviceId(),
+      firstSeenMs: saved.firstSeenMs || nowMs,
+      maxSeenMs: Math.max(saved.maxSeenMs || nowMs, nowMs),
+      proExpiryYmd: saved.proExpiryYmd || "",
+      proKey: saved.proKey || "",
+      calX: typeof saved.calX === "number" ? saved.calX : 0,
+      calY: typeof saved.calY === "number" ? saved.calY : 0,
+      feedCenter: saved.feedCenter !== false,
+      fifoPaper: saved.fifoPaper || "tomy117",
+      fifoBatches: Array.isArray(saved.fifoBatches) && saved.fifoBatches.length ? saved.fifoBatches : [
+        { date: "25/12", colorName: "VÀNG", bg: "#FEF08A", fg: "#0F172A", sub: "128GB", qty: 12 },
+        { date: "25/12", colorName: "ĐEN", bg: "#0F172A", fg: "#FFFFFF", sub: "256GB", qty: 6 }
+      ],
+      bcType: saved.bcType || "code128",
+      a7Company: saved.a7Company || "ACS",
+      cashCounts: saved.cashCounts || {}
+    };
+    safeSave(state);
+
+    function persist() { safeSave(state); }
+
+    // =========================================================================
+    // 5. LICENSE STATUS & ANTI-ROLLBACK
+    // =========================================================================
+    function getLicenseStatus() {
+      const effectiveNow = Math.max(Date.now(), state.maxSeenMs);
+      if (state.proExpiryYmd && state.proKey) {
+        const expected = `KTPP-${state.proExpiryYmd}-${computeSignature(state.deviceId, state.proExpiryYmd)}`;
+        if (state.proKey === expected) {
+          if (state.proExpiryYmd === "99991231") {
+            return { active: true, vip: true, badge: "PRO VIP", cls: "", desc: "Bản quyền PRO VIP Vĩnh Viễn đã kích hoạt." };
+          }
+          const y = Number(state.proExpiryYmd.slice(0,4));
+          const m = Number(state.proExpiryYmd.slice(4,6)) - 1;
+          const d = Number(state.proExpiryYmd.slice(6,8));
+          const expMs = new Date(y, m, d, 23, 59, 59).getTime();
+          const daysLeft = Math.ceil((expMs - effectiveNow) / 86400000);
+          if (daysLeft >= 0) {
+            return {
+              active: true, vip: false,
+              badge: `PRO • ${daysLeft}N`, cls: "",
+              desc: `Bản quyền PRO đang hoạt động đến ${String(d).padStart(2,"0")}/${String(m+1).padStart(2,"0")}/${y} (còn ${daysLeft} ngày).`
+            };
+          }
+        }
+      }
+      const trialEnd = state.firstSeenMs + TRIAL_DAYS * 86400000;
+      const trialLeft = Math.ceil((trialEnd - effectiveNow) / 86400000);
+      if (trialLeft > 0) {
+        return {
+          active: true, vip: false,
+          badge: `THỬ • ${trialLeft}N`, cls: "trial",
+          desc: `Đang dùng thử miễn phí (còn ${trialLeft} ngày). Nâng cấp PRO chỉ 30.000đ/tháng.`
+        };
+      }
+      return {
+        active: false, vip: false,
+        badge: "GIA HẠN 30K", cls: "expired",
+        desc: "Đã hết hạn dùng thử 7 ngày. Vui lòng chuyển khoản và nhập mã kích hoạt PRO."
+      };
+    }
+
+    function updateLicenseUI() {
+      const lic = getLicenseStatus();
+      const badge = document.getElementById("topProBadge");
+      badge.textContent = lic.badge;
+      badge.className = "pro-badge " + lic.cls;
+      document.getElementById("setDeviceId").textContent = state.deviceId;
+      document.getElementById("setLicenseStatus").textContent = lic.desc;
+      document.getElementById("setLicenseStatus").style.color = lic.active ? "var(--success)" : "var(--danger)";
+      document.getElementById("modalLicenseInfo").textContent = lic.desc;
+    }
+
+    function requirePro() {
+      const lic = getLicenseStatus();
+      if (!lic.active) {
+        showToast("Đã hết dùng thử — vui lòng kích hoạt PRO!");
+        openProModal();
+        return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 6. HELPERS (TOAST, FORMAT, CLIPBOARD, AIRPRINT)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function fmtVnd(n) {
+      const num = Math.round(Number(n) || 0);
+      return num.toLocaleString("vi-VN") + "đ";
+    }
+
+    function escHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function copyText(txt, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+      } else {
+        fallbackCopy(txt, okMsg);
+      }
+    }
+    function fallbackCopy(txt, okMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(okMsg); } catch (e) { showToast("Hãy chạm giữ để sao chép"); }
+      document.body.removeChild(ta);
+    }
+
+    function triggerAirPrint(pagesHtml) {
+      if (!requirePro()) return;
+      const stage = document.getElementById("print-stage");
+      stage.innerHTML = pagesHtml;
+      setTimeout(() => { window.print(); }, 80);
+    }
+
+    // =========================================================================
+    // 7. TAB 1 — BẢNG GIÁ / STICKER
+    // =========================================================================
+    const STICKER_PRESETS = {
+      tragop:  { banner: "TRẢ CHẬM 0% LÃI SUẤT", bg: "#1D4ED8", accent: "#FACC15" },
+      giamsoc: { banner: "GIẢM SỐC HÔM NAY", bg: "#DC2626", accent: "#FEF08A" },
+      xakho:   { banner: "XẢ KHO GIÁ GỐC", bg: "#EA580C", accent: "#FEF3C7" },
+      quatang: { banner: "MUA NGAY TẶNG QUÀ XỊN", bg: "#059669", accent: "#FDE68A" }
+    };
+    let activePreset = "tragop";
+
+    function buildStickerCardHtml(scale) {
+      const p = STICKER_PRESETS[activePreset] || STICKER_PRESETS.tragop;
+      const name = escHtml(document.getElementById("stName").value || "Tên sản phẩm");
+      const oldP = Number(document.getElementById("stOldPrice").value) || 0;
+      const newP = Number(document.getElementById("stNewPrice").value) || 0;
+      const promo = escHtml(document.getElementById("stPromo").value || "");
+      const banner = escHtml(document.getElementById("stBanner").value || p.banner);
+      const pct = (oldP > newP && oldP > 0) ? Math.round(((oldP - newP) / oldP) * 100) : 0;
+      const s = scale || 1;
+      return `
+        <div style="width:100%;height:100%;border:${3*s}px solid ${p.bg};border-radius:${10*s}px;overflow:hidden;display:flex;flex-direction:column;background:#fff;font-family:-apple-system,sans-serif;">
+          <div style="background:${p.bg};color:${p.accent};text-align:center;font-weight:900;font-size:${16*s}px;padding:${10*s}px ${8*s}px;letter-spacing:0.03em;">${banner}</div>
+          <div style="flex:1;padding:${12*s}px ${14*s}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
+            <div style="font-size:${15*s}px;font-weight:800;color:#0F172A;line-height:1.3;margin-bottom:${8*s}px;">${name}</div>
+            ${oldP > newP ? `<div style="display:flex;align-items:center;gap:${8*s}px;margin-bottom:${4*s}px;">
+              <span style="font-size:${13*s}px;color:#64748B;text-decoration:line-through;font-weight:700;">${fmtVnd(oldP)}</span>
+              <span style="background:#DC2626;color:#fff;font-size:${11*s}px;font-weight:900;padding:${2*s}px ${6*s}px;border-radius:${6*s}px;">-${pct}%</span>
+            </div>` : ""}
+            <div style="font-size:${28*s}px;font-weight:900;color:#DC2626;letter-spacing:-0.02em;line-height:1.1;">${fmtVnd(newP)}</div>
+            ${promo ? `<div style="margin-top:${10*s}px;background:#FEF3C7;border:${1*s}px solid #F59E0B;color:#92400E;font-size:${11.5*s}px;font-weight:700;padding:${6*s}px ${10*s}px;border-radius:${8*s}px;width:100%;">${promo}</div>` : ""}
+          </div>
+          <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;text-align:center;font-size:${9.5*s}px;color:#64748B;padding:${5*s}px;">Kim Thành Print Pro</div>
+        </div>`;
+    }
+
+    function renderStickerPreview() {
+      document.getElementById("stickerPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildStickerCardHtml(1)}</div>`;
+    }
+
+    function printSticker() {
+      const layout = document.getElementById("stLayout").value;
+      let inner = "";
+      if (layout === "A4") {
+        inner = `<div style="padding:12mm;width:210mm;height:297mm;">${buildStickerCardHtml(2.2)}</div>`;
+      } else if (layout === "A5") {
+        inner = `<div style="padding:8mm;width:210mm;height:297mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${buildStickerCardHtml(1.55)}${buildStickerCardHtml(1.55)}</div>`;
+      } else {
+        inner = `<div style="padding:8mm;width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;">${buildStickerCardHtml(1.05).repeat(4)}</div>`;
+      }
+      triggerAirPrint(`<div class="print-page">${inner}</div>`);
+    }
+
+    // =========================================================================
+    // 8. TAB 2 — TEM FIFO (TOMY 117 & TOMY 105) + BATCH BARCODE/QR (TOMY 105)
+    // =========================================================================
+    // Exact sheet geometry matching Android v2.8.5 NativePdfPrinter.kt
+    const TOMY_SPECS = {
+      tomy117: {
+        name: "Tomy 117 (6×8 = 48 tem Ø23mm)",
+        sheetW: 165, sheetH: 210, cols: 6, rows: 8,
+        w: 23, h: 23, pitchX: 25.5, pitchY: 25.5, firstX: 11.25, firstY: 12.25, round: true
+      },
+      tomy105: {
+        name: "Tomy 105 (6×5 = 30 tem 25×37mm)",
+        sheetW: 165, sheetH: 210, cols: 6, rows: 5,
+        w: 25, h: 37, pitchX: 27, pitchY: 40, firstX: 2.5, firstY: 6.5, round: false
+      }
+    };
+
+    function getSheetOriginMm(spec) {
+      const baseX = state.feedCenter ? (210 - spec.sheetW) / 2 : 0;
+      return { x: baseX + state.calX, y: 0 + state.calY };
+    }
+
+    function expandFifoItems() {
+      const items = [];
+      for (const b of state.fifoBatches) {
+        const count = Math.max(1, Math.min(48, Number(b.qty) || 1));
+        for (let i = 0; i < count; i++) items.push(b);
+      }
+      return items;
+    }
+
+    function buildFifoPageSvg(specKey, items, showGuide) {
+      const spec = TOMY_SPECS[specKey];
+      const origin = getSheetOriginMm(spec);
+      let els = "";
+      if (showGuide) {
+        // Show A4 outline + yellow Tomy sheet guide in preview
+        els += `<rect x="${origin.x}" y="${origin.y}" width="${spec.sheetW}" height="${spec.sheetH}" fill="#FEF9C3" stroke="#EAB308" stroke-width="0.6" stroke-dasharray="2 1.5"/>`;
+        for (let r = 0; r < spec.rows; r++) {
+          for (let c = 0; c < spec.cols; c++) {
+            const x = origin.x + spec.firstX + c * spec.pitchX;
+            const y = origin.y + spec.firstY + r * spec.pitchY;
+            if (spec.round) {
+              els += `<circle cx="${x + spec.w/2}" cy="${y + spec.h/2}" r="${spec.w/2}" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.3"/>`;
+            } else {
+              els += `<rect x="${x}" y="${y}" width="${spec.w}" height="${spec.h}" rx="1.5" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.3"/>`;
+            }
+          }
+        }
+      }
+      const cap = spec.cols * spec.rows;
+      for (let i = 0; i < Math.min(items.length, cap); i++) {
+        const it = items[i];
+        const r = Math.floor(i / spec.cols);
+        const c = i % spec.cols;
+        const x = origin.x + spec.firstX + c * spec.pitchX;
+        const y = origin.y + spec.firstY + r * spec.pitchY;
+        const cx = x + spec.w / 2;
+        const cy = y + spec.h / 2;
+        if (spec.round) {
+          els += `<circle cx="${cx}" cy="${cy}" r="${spec.w/2 - 0.4}" fill="${it.bg}" stroke="#0F172A" stroke-width="0.35"/>`;
+          els += `<text x="${cx}" y="${cy - 2.2}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="5.6" fill="${it.fg}">${escHtml(it.date)}</text>`;
+          els += `<text x="${cx}" y="${cy + 2.8}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="3.4" fill="${it.fg}">${escHtml(it.colorName)}</text>`;
+          if (it.sub) els += `<text x="${cx}" y="${cy + 6.6}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="2.8" fill="${it.fg}">${escHtml(it.sub)}</text>`;
+        } else {
+          els += `<rect x="${x + 0.4}" y="${y + 0.4}" width="${spec.w - 0.8}" height="${spec.h - 0.8}" rx="1.6" fill="${it.bg}" stroke="#0F172A" stroke-width="0.35"/>`;
+          els += `<text x="${cx}" y="${cy - 5.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="6.8" fill="${it.fg}">${escHtml(it.date)}</text>`;
+          els += `<text x="${cx}" y="${cy + 1.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="4.4" fill="${it.fg}">${escHtml(it.colorName)}</text>`;
+          if (it.sub) els += `<text x="${cx}" y="${cy + 8.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="3.6" fill="${it.fg}">${escHtml(it.sub)}</text>`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" style="width:100%;height:auto;display:block;background:#fff;">${els}</svg>`;
+    }
+
+    function renderFifoUI() {
+      const spec = TOMY_SPECS[state.fifoPaper];
+      document.getElementById("fifoPreviewTitle").textContent = "Xem Trước " + spec.name;
+      const list = document.getElementById("fifoBatchList");
+      if (!state.fifoBatches.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">Chưa có nhóm tem nào.</div>`;
+      } else {
+        list.innerHTML = state.fifoBatches.map((b, idx) => `
+          <div class="fifo-item">
+            <div>
+              <span class="fifo-dot" style="background:${b.bg};"></span>
+              <b>${escHtml(b.date)}</b> • ${escHtml(b.colorName)} ${b.sub ? `(${escHtml(b.sub)})` : ""} — <b>${b.qty} tem</b>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-sm" data-del-fifo="${idx}">Xóa</button>
+          </div>`).join("");
+      }
+      const items = expandFifoItems();
+      document.getElementById("fifoPreview").innerHTML = buildFifoPageSvg(state.fifoPaper, items, true);
+      document.getElementById("calXVal").textContent = (state.calX > 0 ? "+" : "") + state.calX + "mm";
+      document.getElementById("calYVal").textContent = (state.calY > 0 ? "+" : "") + state.calY + "mm";
+      document.getElementById("bcCalX").textContent = (state.calX > 0 ? "+" : "") + state.calX;
+      document.getElementById("bcCalY").textContent = (state.calY > 0 ? "+" : "") + state.calY;
+      document.getElementById("bcFeedLabel").textContent = state.feedCenter ? "Nạp giữa khay Brother" : "Nạp sát mép trái";
+    }
+
+    function printFifo() {
+      const items = expandFifoItems();
+      if (!items.length) { showToast("Hãy thêm ít nhất 1 nhóm tem FIFO!"); return; }
+      const spec = TOMY_SPECS[state.fifoPaper];
+      const cap = spec.cols * spec.rows;
+      let pages = "";
+      for (let p = 0; p < items.length; p += cap) {
+        const chunk = items.slice(p, p + cap);
+        pages += `<div class="print-page">${buildFifoPageSvg(state.fifoPaper, chunk, false)}</div>`;
+      }
+      triggerAirPrint(pages);
+    }
+
+    // Batch Barcode / IMEI / QR on Tomy 105 (25x37mm, 30 labels/sheet)
+    function parseBarcodeLines() {
+      const raw = document.getElementById("bcInput").value || "";
+      return raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function buildBarcodePageHtml(codes, showGuide) {
+      const spec = TOMY_SPECS.tomy105;
+      const origin = getSheetOriginMm(spec);
+      let html = `<div style="position:relative;width:210mm;height:297mm;background:#fff;overflow:hidden;">`;
+      if (showGuide) {
+        html += `<div style="position:absolute;left:${origin.x}mm;top:${origin.y}mm;width:${spec.sheetW}mm;height:${spec.sheetH}mm;background:#FEF9C3;border:0.5mm dashed #EAB308;"></div>`;
+      }
+      for (let r = 0; r < spec.rows; r++) {
+        for (let c = 0; c < spec.cols; c++) {
+          const i = r * spec.cols + c;
+          const x = origin.x + spec.firstX + c * spec.pitchX;
+          const y = origin.y + spec.firstY + r * spec.pitchY;
+          if (i < codes.length) {
+            const code = codes[i];
+            if (state.bcType === "code128") {
+              // Rotate -90 deg inside 25x37mm cell so barcode spans full 37mm length!
+              html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide ? "border:0.25mm solid #94A3B8;" : ""}overflow:hidden;">
+                <div style="position:absolute;left:50%;top:50%;width:35mm;height:23mm;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1mm;">
+                  <div style="width:33mm;height:15mm;">${code128Svg(code)}</div>
+                  <div style="font-family:monospace;font-size:2.7mm;font-weight:800;color:#000;margin-top:0.8mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34mm;">${escHtml(code)}</div>
+                </div>
+              </div>`;
+            } else {
+              // QR square ~21mm + IMEI below
+              html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide ? "border:0.25mm solid #94A3B8;" : ""}display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5mm;overflow:hidden;">
+                <div style="width:21mm;height:21mm;">${QR.toSvg(code, 1)}</div>
+                <div style="font-family:monospace;font-size:2.3mm;font-weight:800;color:#000;margin-top:1.2mm;word-break:break-all;text-align:center;line-height:1.15;">${escHtml(code)}</div>
+              </div>`;
+            }
+          } else if (showGuide) {
+            html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;border:0.25mm solid #CBD5E1;border-radius:1mm;"></div>`;
+          }
+        }
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderBarcodePreview() {
+      const codes = parseBarcodeLines();
+      const pages = Math.max(1, Math.ceil(codes.length / 30));
+      document.getElementById("bcCountBadge").textContent = `${codes.length} mã (${pages} tờ)`;
+      const wrap = document.getElementById("bcPreview");
+      const scale = 330 / 793.7; // 210mm in px (~793.7) scaled to ~330px preview width
+      wrap.innerHTML = `<div style="width:330px;height:${Math.round(1122.5 * scale)}px;overflow:hidden;position:relative;">
+        <div style="transform:scale(${scale});transform-origin:top left;">${buildBarcodePageHtml(codes.slice(0, 30), true)}</div>
+      </div>`;
+    }
+
+    function printBarcodes() {
+      const codes = parseBarcodeLines();
+      if (!codes.length) { showToast("Hãy nhập ít nhất 1 mã IMEI / Serial!"); return; }
+      let pages = "";
+      for (let i = 0; i < codes.length; i += 30) {
+        pages += `<div class="print-page">${buildBarcodePageHtml(codes.slice(i, i + 30), false)}</div>`;
+      }
+      triggerAirPrint(pages);
+    }
+
+    // =========================================================================
+    // 9. TAB 3 — THU NGÂN (PHIẾU A7 • TRẢ CHẬM • ĐẾM TIỀN)
+    // =========================================================================
+    function fmtDateVn(d) {
+      return `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+    }
+
+    function buildA7SlipHtml(compact) {
+      const co = state.a7Company;
+      const name = escHtml(document.getElementById("a7Name").value || "................................................");
+      const phone = escHtml(document.getElementById("a7Phone").value || "................................................");
+      const contract = escHtml(document.getElementById("a7Contract").value || "................................................");
+      const amount = escHtml(document.getElementById("a7Amount").value || "................................................");
+      const startVal = document.getElementById("a7StartDate").value;
+      const months = Math.max(1, Number(document.getElementById("a7Months").value) || 6);
+      let dateRange = "...../...../20.... đến ...../...../20....";
+      if (startVal) {
+        const d1 = new Date(startVal + "T00:00:00");
+        const d2 = new Date(d1);
+        d2.setMonth(d2.getMonth() + months - 1);
+        dateRange = `${fmtDateVn(d1)} đến ${fmtDateVn(d2)}`;
+      }
+      const cos = ["ACS", "Home Credit", "FE Credit", "mcredit"];
+      const coRow = cos.map(c => `<span style="margin-right:3mm;">${c === co ? "☑" : "☐"} <b>${c}</b></span>`).join("");
+      const fz = compact ? "2.6mm" : "3.4mm";
+      return `
+        <div style="width:100%;height:100%;background:#FEFCE8;border:0.5mm solid #0F172A;padding:${compact ? "2.8mm" : "4.5mm"};font-family:-apple-system,sans-serif;color:#0F172A;display:flex;flex-direction:column;justify-content:space-between;font-size:${fz};line-height:1.45;">
+          <div style="text-align:center;font-weight:900;font-size:${compact ? "3.2mm" : "4.2mm"};border-bottom:0.35mm solid #0F172A;padding-bottom:1.5mm;">PHIẾU THANH TOÁN TRẢ CHẬM</div>
+          <div style="text-align:center;font-size:${compact ? "2.4mm" : "3.1mm"};margin:1.2mm 0;">${coRow}</div>
+          <div>
+            <div>Họ tên KH: <b>${name}</b></div>
+            <div>Số điện thoại: <b>${phone}</b></div>
+            <div>Số hợp đồng: <b>${contract}</b></div>
+            <div>Số tiền đóng/tháng: <b>${amount}</b></div>
+            <div>Kỳ đóng (${months} tháng): <b>${dateRange}</b></div>
+          </div>
+          <div style="font-style:italic;font-size:${compact ? "2.1mm" : "2.7mm"};color:#334155;border-top:0.25mm dashed #64748B;padding-top:1.2mm;">
+            Quý khách vui lòng mang theo phiếu này khi đến đóng tiền trả chậm hàng tháng.
+          </div>
+        </div>`;
+    }
+
+    function renderA7Preview() {
+      document.getElementById("a7Preview").innerHTML = `<div style="aspect-ratio:105/74;width:100%;">${buildA7SlipHtml(false)}</div>`;
+    }
+
+    function printA7() {
+      const mode = document.getElementById("a7PrintMode").value;
+      if (mode === "1") {
+        triggerAirPrint(`<div class="print-page" style="padding:10mm;"><div style="width:105mm;height:74mm;">${buildA7SlipHtml(false)}</div></div>`);
+      } else {
+        let cells = "";
+        for (let i = 0; i < 8; i++) cells += `<div style="width:98mm;height:68mm;">${buildA7SlipHtml(true)}</div>`;
+        triggerAirPrint(`<div class="print-page" style="padding:6mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:3mm;align-items:center;justify-items:center;">${cells}</div>`);
+      }
+    }
+
+    // Installment Calculator
+    function calcInstallment() {
+      const price = Number(document.getElementById("insPrice").value) || 0;
+      const pct = Math.min(90, Math.max(0, Number(document.getElementById("insDownPct").value) || 0));
+      const term = Math.max(1, Number(document.getElementById("insTerm").value) || 12);
+      const rate = Math.max(0, Number(document.getElementById("insRate").value) || 0);
+      const fee = Math.max(0, Number(document.getElementById("insFee").value) || 0);
+      const down = Math.round(price * pct / 100);
+      const loan = Math.max(0, price - down);
+      const monthly = Math.round((loan / term) + (loan * rate / 100) + (fee / term));
+      const total = down + monthly * term;
+      document.getElementById("insSummary").innerHTML = `
+        <b>Trả trước (${pct}%):</b> ${fmtVnd(down)}<br/>
+        <b>Khoản vay:</b> ${fmtVnd(loan)}<br/>
+        <b>Góp mỗi tháng (${term} kỳ):</b> <span style="color:var(--danger);font-size:15px;font-weight:900;">${fmtVnd(monthly)}</span><br/>
+        <b>Tổng thanh toán:</b> ${fmtVnd(total)}`;
+      return { price, pct, term, rate, fee, down, loan, monthly, total };
+    }
+
+    function printInstallment() {
+      const d = calcInstallment();
+      const prod = escHtml(document.getElementById("insProd").value || "Sản phẩm");
+      const html = `<div class="print-page" style="padding:16mm;font-family:-apple-system,sans-serif;color:#0F172A;">
+        <div style="border:0.6mm solid #1D4ED8;border-radius:4mm;padding:10mm;">
+          <h2 style="margin:0 0 2mm;color:#1D4ED8;text-align:center;">PHIẾU TƯ VẤN TRẢ CHẬM</h2>
+          <div style="text-align:center;color:#64748B;font-size:12px;margin-bottom:8mm;">Ngày lập: ${fmtDateVn(new Date())}</div>
+          <div style="font-size:15px;font-weight:800;margin-bottom:6mm;padding:4mm;background:#F8FAFC;border-radius:2mm;">Sản phẩm: ${prod}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:14px;">
+            <tr><td style="padding:3mm;border-bottom:1px solid #E2E8F0;">Giá bán niêm yết</td><td style="padding:3mm;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;">${fmtVnd(d.price)}</td></tr>
+            <tr><td style="padding:3mm;border-bottom:1px solid #E2E8F0;">Trả trước (${d.pct}%)</td><td style="padding:3mm;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;">${fmtVnd(d.down)}</td></tr>
+            <tr><td style="padding:3mm;border-bottom:1px solid #E2E8F0;">Số tiền vay</td><td style="padding:3mm;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;">${fmtVnd(d.loan)}</td></tr>
+            <tr><td style="padding:3mm;border-bottom:1px solid #E2E8F0;">Kỳ hạn / Lãi suất</td><td style="padding:3mm;border-bottom:1px solid #E2E8F0;text-align:right;">${d.term} tháng (${d.rate}%/tháng)</td></tr>
+            <tr><td style="padding:4mm;background:#FEF2F2;font-weight:800;color:#DC2626;">Góp hàng tháng</td><td style="padding:4mm;background:#FEF2F2;text-align:right;font-size:18px;font-weight:900;color:#DC2626;">${fmtVnd(d.monthly)}</td></tr>
+            <tr><td style="padding:3mm;font-weight:700;">Tổng thanh toán dự kiến</td><td style="padding:3mm;text-align:right;font-weight:800;">${fmtVnd(d.total)}</td></tr>
+          </table>
+          <div style="margin-top:10mm;font-size:11px;color:#64748B;text-align:center;">Kim Thành Print Pro • App được thực hiện bởi 23185 - Kim Thành</div>
+        </div>
+      </div>`;
+      triggerAirPrint(html);
+    }
+
+    // Cash Counter
+    const DENOMS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    function buildCashRows() {
+      const box = document.getElementById("cashRows");
+      box.innerHTML = DENOMS.map(d => {
+        const val = Number(state.cashCounts[d]) || 0;
+        return `<div class="denom-row">
+          <div class="denom-label">${(d/1000).toLocaleString("vi-VN")}k</div>
+          <input type="number" min="0" data-denom="${d}" value="${val || ""}" placeholder="0" style="padding:7px 10px;" />
+          <div class="denom-sub" id="dsub-${d}">${fmtVnd(val * d)}</div>
+        </div>`;
+      }).join("");
+      updateCashTotals();
+    }
+
+    function updateCashTotals() {
+      let cashTotal = 0;
+      for (const d of DENOMS) {
+        const cnt = Number(state.cashCounts[d]) || 0;
+        cashTotal += cnt * d;
+        const sub = document.getElementById("dsub-" + d);
+        if (sub) sub.textContent = fmtVnd(cnt * d);
+      }
+      const bank = Number(document.getElementById("cashBank").value) || 0;
+      const sys = Number(document.getElementById("cashSystem").value) || 0;
+      const actual = cashTotal + bank;
+      const diff = actual - sys;
+      const diffText = sys > 0 ? `<br/><b>Chênh lệch:</b> <span style="color:${diff===0?"var(--success)":"var(--danger)"};font-weight:900;">${diff>=0?"+":""}${fmtVnd(diff)}</span>` : "";
+      document.getElementById("cashTotalBox").innerHTML = `
+        <b>Tổng tiền mặt:</b> ${fmtVnd(cashTotal)}<br/>
+        <b>Tổng thực tế (Mặt + CK):</b> <span style="color:var(--primary);font-size:15px;font-weight:900;">${fmtVnd(actual)}</span>${diffText}`;
+      return { cashTotal, bank, sys, actual, diff };
+    }
+
+    function printCash() {
+      const t = updateCashTotals();
+      const rows = DENOMS.map(d => {
+        const c = Number(state.cashCounts[d]) || 0;
+        return `<tr><td style="padding:2.5mm;border-bottom:1px solid #E2E8F0;">${fmtVnd(d)}</td><td style="padding:2.5mm;border-bottom:1px solid #E2E8F0;text-align:center;">${c}</td><td style="padding:2.5mm;border-bottom:1px solid #E2E8F0;text-align:right;font-weight:700;">${fmtVnd(c*d)}</td></tr>`;
+      }).join("");
+      const html = `<div class="print-page" style="padding:16mm;font-family:-apple-system,sans-serif;color:#0F172A;">
+        <h2 style="margin:0 0 2mm;text-align:center;">BIÊN BẢN KIỂM TIỀN KẾT CA</h2>
+        <div style="text-align:center;color:#64748B;font-size:12px;margin-bottom:6mm;">Thời gian: ${new Date().toLocaleString("vi-VN")}</div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead><tr style="background:#F1F5F9;"><th style="padding:3mm;text-align:left;">Mệnh giá</th><th style="padding:3mm;">Số tờ</th><th style="padding:3mm;text-align:right;">Thành tiền</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:6mm;padding:4mm;background:#EFF6FF;border-radius:3mm;font-size:14px;line-height:1.7;">
+          <div>Tổng tiền mặt: <b>${fmtVnd(t.cashTotal)}</b></div>
+          <div>Tiền chuyển khoản: <b>${fmtVnd(t.bank)}</b></div>
+          <div>Tổng thực tế: <b style="color:#1D4ED8;font-size:16px;">${fmtVnd(t.actual)}</b></div>
+          ${t.sys > 0 ? `<div>Doanh thu hệ thống: <b>${fmtVnd(t.sys)}</b> • Chênh lệch: <b>${t.diff>=0?"+":""}${fmtVnd(t.diff)}</b></div>` : ""}
+        </div>
+        <div style="margin-top:12mm;display:flex;justify-content:space-around;text-align:center;font-size:13px;">
+          <div><b>Người giao ca</b><br/><span style="color:#94A3B8;">(Ký, ghi rõ họ tên)</span></div>
+          <div><b>Quản lý / Nhận ca</b><br/><span style="color:#94A3B8;">(Ký, ghi rõ họ tên)</span></div>
+        </div>
+      </div>`;
+      triggerAirPrint(html);
+    }
+
+    // =========================================================================
+    // 10. PRO UPGRADE MODAL (VIETQR + OFFLINE ACTIVATION)
+    // =========================================================================
+    let selectedPlanAmount = 30000;
+    let selectedPlanLabel = "1T";
+
+    function renderProQr() {
+      const memo = `KTPP ${selectedPlanLabel} ${state.deviceId}`;
+      const payload = buildVietQrPayload(selectedPlanAmount, memo);
+      document.getElementById("vietQrBox").innerHTML = QR.toSvg(payload, 2);
+      document.getElementById("qrAmountText").textContent = fmtVnd(selectedPlanAmount);
+      document.getElementById("qrMemoText").textContent = memo;
+    }
+
+    function openProModal() {
+      updateLicenseUI();
+      renderProQr();
+      document.getElementById("proModal").classList.add("open");
+    }
+    function closeProModal() {
+      document.getElementById("proModal").classList.remove("open");
+    }
+
+    function activateProKey() {
+      const raw = (document.getElementById("proKeyInput").value || "").trim().toUpperCase();
+      const m = raw.match(/^KTPP-(\d{8})-([A-F0-9]{8})$/);
+      if (!m) { showToast("Sai định dạng mã (KTPP-YYYYMMDD-XXXXXXXX)"); return; }
+      const ymd = m[1], sig = m[2];
+      const expected = computeSignature(state.deviceId, ymd);
+      if (sig !== expected) {
+        showToast("Mã kích hoạt không khớp với Mã Máy này!");
+        return;
+      }
+      state.proExpiryYmd = ymd;
+      state.proKey = raw;
+      persist();
+      updateLicenseUI();
+      closeProModal();
+      showToast(ymd === "99991231" ? "Đã kích hoạt PRO VIP Vĩnh Viễn!" : "Đã kích hoạt bản quyền PRO thành công!");
+    }
+
+    // =========================================================================
+    // 11. EVENT WIRING
+    // =========================================================================
+    // Bottom nav
+    document.getElementById("bottomNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    });
+
+    // Label sub-tabs
+    document.getElementById("labelSubTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sub-tab-btn");
+      if (!btn) return;
+      const sub = btn.dataset.sub;
+      document.querySelectorAll("#labelSubTabs .sub-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("sub-fifo").style.display = sub === "fifo" ? "block" : "none";
+      document.getElementById("sub-barcode").style.display = sub === "barcode" ? "block" : "none";
+      if (sub === "barcode") renderBarcodePreview();
+    });
+
+    // Work sub-tabs
+    document.getElementById("workSubTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sub-tab-btn");
+      if (!btn) return;
+      const sub = btn.dataset.sub;
+      document.querySelectorAll("#workSubTabs .sub-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      ["a7", "installment", "cash"].forEach(k => {
+        document.getElementById("sub-" + k).style.display = sub === k ? "block" : "none";
+      });
+    });
+
+    // Sticker events
+    document.getElementById("stickerPresets").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      activePreset = chip.dataset.preset;
+      document.querySelectorAll("#stickerPresets .chip").forEach(c => c.classList.toggle("active", c === chip));
+      document.getElementById("stBanner").value = STICKER_PRESETS[activePreset].banner;
+      renderStickerPreview();
+    });
+    ["stName", "stOldPrice", "stNewPrice", "stPromo", "stBanner"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderStickerPreview);
+    });
+    document.getElementById("btnPrintSticker").addEventListener("click", printSticker);
+
+    // FIFO events
+    document.getElementById("fifoPaperChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.fifoPaper = chip.dataset.paper;
+      document.querySelectorAll("#fifoPaperChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      persist();
+      renderFifoUI();
+    });
+    document.getElementById("btnAddFifo").addEventListener("click", () => {
+      const date = document.getElementById("fifoDate").value.trim() || "25/12";
+      const [colorName, bg, fg] = document.getElementById("fifoColor").value.split("|");
+      const sub = document.getElementById("fifoSub").value.trim();
+      const qty = Math.max(1, Math.min(48, Number(document.getElementById("fifoQty").value) || 6));
+      state.fifoBatches.push({ date, colorName, bg, fg, sub, qty });
+      persist();
+      renderFifoUI();
+    });
+    document.getElementById("fifoBatchList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-fifo]");
+      if (!btn) return;
+      state.fifoBatches.splice(Number(btn.dataset.delFifo), 1);
+      persist();
+      renderFifoUI();
+    });
+    document.getElementById("feedModeChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.feedCenter = chip.dataset.feed === "center";
+      document.querySelectorAll("#feedModeChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      persist();
+      renderFifoUI();
+      renderBarcodePreview();
+    });
+    function adjustCal(dx, dy) {
+      state.calX = Math.max(-15, Math.min(15, state.calX + dx));
+      state.calY = Math.max(-15, Math.min(15, state.calY + dy));
+      persist();
+      renderFifoUI();
+      renderBarcodePreview();
+    }
+    document.getElementById("calXMinus").addEventListener("click", () => adjustCal(-1, 0));
+    document.getElementById("calXPlus").addEventListener("click", () => adjustCal(1, 0));
+    document.getElementById("calYMinus").addEventListener("click", () => adjustCal(0, -1));
+    document.getElementById("calYPlus").addEventListener("click", () => adjustCal(0, 1));
+    document.getElementById("btnResetCalib").addEventListener("click", () => {
+      state.calX = 0; state.calY = 0; state.feedCenter = true;
+      document.querySelectorAll("#feedModeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.feed === "center"));
+      persist();
+      renderFifoUI();
+      renderBarcodePreview();
+      showToast("Đã đặt lại căn lề Tomy về 0mm");
+    });
+    document.getElementById("btnPrintFifo").addEventListener("click", printFifo);
+
+    // Barcode events
+    document.getElementById("bcTypeChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.bcType = chip.dataset.bctype;
+      document.querySelectorAll("#bcTypeChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      persist();
+      renderBarcodePreview();
+    });
+    document.getElementById("bcInput").addEventListener("input", renderBarcodePreview);
+    document.getElementById("btnBcSample").addEventListener("click", () => {
+      document.getElementById("bcInput").value = [
+        "358912094512301", "358912094512302", "358912094512303",
+        "SN-LAP-ASUS-001", "SN-LAP-DELL-002", "SN-LAP-HP-003"
+      ].join("\n");
+      renderBarcodePreview();
+    });
+    document.getElementById("btnBcClear").addEventListener("click", () => {
+      document.getElementById("bcInput").value = "";
+      renderBarcodePreview();
+    });
+    document.getElementById("btnPrintBarcode").addEventListener("click", printBarcodes);
+
+    // A7 events
+    document.getElementById("a7CompanyChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      state.a7Company = chip.dataset.co;
+      document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      persist();
+      renderA7Preview();
+    });
+    ["a7Name", "a7Phone", "a7Contract", "a7Amount", "a7StartDate", "a7Months"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderA7Preview);
+    });
+    document.getElementById("btnPrintA7").addEventListener("click", printA7);
+
+    // Installment events
+    ["insProd", "insPrice", "insDownPct", "insTerm", "insRate", "insFee"].forEach(id => {
+      document.getElementById(id).addEventListener("input", calcInstallment);
+    });
+    document.getElementById("btnPrintIns").addEventListener("click", printInstallment);
+
+    // Cash events
+    document.getElementById("cashRows").addEventListener("input", (e) => {
+      const inp = e.target.closest("[data-denom]");
+      if (!inp) return;
+      state.cashCounts[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0);
+      persist();
+      updateCashTotals();
+    });
+    ["cashBank", "cashSystem"].forEach(id => document.getElementById(id).addEventListener("input", updateCashTotals));
+    document.getElementById("btnCashReset").addEventListener("click", () => {
+      state.cashCounts = {};
+      document.getElementById("cashBank").value = 0;
+      document.getElementById("cashSystem").value = 0;
+      persist();
+      buildCashRows();
+    });
+    document.getElementById("btnPrintCash").addEventListener("click", printCash);
+
+    // PRO Modal events
+    document.getElementById("topProBadge").addEventListener("click", openProModal);
+    document.getElementById("btnOpenProModal").addEventListener("click", openProModal);
+    document.getElementById("btnCloseProModal").addEventListener("click", closeProModal);
+    document.getElementById("proModal").addEventListener("click", (e) => {
+      if (e.target.id === "proModal") closeProModal();
+    });
+    document.getElementById("proPlanChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      selectedPlanAmount = Number(chip.dataset.amount);
+      selectedPlanLabel = chip.dataset.label;
+      document.querySelectorAll("#proPlanChips .chip").forEach(c => c.classList.toggle("active", c === chip));
+      renderProQr();
+    });
+    document.getElementById("btnCopyDeviceId").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
+    document.getElementById("btnCopyDeviceModal").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
+    document.getElementById("btnActivatePro").addEventListener("click", activateProKey);
+
+    // Initial render
+    const todayIso = new Date().toISOString().slice(0, 10);
+    document.getElementById("a7StartDate").value = todayIso;
+    document.getElementById("bcInput").value = "358912094512301\n358912094512302\nSN-LAP-ASUS-001";
+    document.querySelectorAll("#fifoPaperChips .chip").forEach(c => c.classList.toggle("active", c.dataset.paper === state.fifoPaper));
+    document.querySelectorAll("#feedModeChips .chip").forEach(c => c.classList.toggle("active", (c.dataset.feed === "center") === state.feedCenter));
+    document.querySelectorAll("#bcTypeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.bctype === state.bcType));
+    document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c.dataset.co === state.a7Company));
+
+    updateLicenseUI();
+    renderStickerPreview();
+    renderFifoUI();
+    renderBarcodePreview();
+    renderA7Preview();
+    calcInstallment();
+    buildCashRows();
+
+    // =========================================================================
+    // 12. SMART iOS SAFARI / IN-APP BROWSER AUTO-INSTALL GUIDE
+    // =========================================================================
+    const IOS_GUIDE_DISMISS_KEY = "ktpp_ios_guide_dismissed_at";
+    function showIosInstallGuide(forceSafariMode) {
+      const guide = document.getElementById("iosInstallGuide");
+      const body = document.getElementById("iosGuideBody");
+      const ua = navigator.userAgent || "";
+      const isInApp = !forceSafariMode && /Zalo|FBAN|FBAV|Messenger|Instagram|Line|CriOS|FxiOS/i.test(ua);
+      if (isInApp) {
+        body.innerHTML =
+          '<div style="display:flex;align-items:flex-start;margin-bottom:5px;"><span class="ios-step-pill">1</span><span>Bạn đang mở trong ứng dụng (Zalo/Chrome). Hãy chạm nút <b>•••</b> hoặc <b>Chia sẻ</b> rồi chọn <b>Mở bằng Safari</b>.</span></div>' +
+          '<div style="display:flex;align-items:flex-start;"><span class="ios-step-pill">2</span><span>Trong Safari, bấm <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào Màn hình chính</b> → <b>Thêm</b>.</span></div>';
+      } else {
+        body.innerHTML =
+          '<div style="display:flex;align-items:flex-start;margin-bottom:5px;"><span class="ios-step-pill">1</span><span>Chạm biểu tượng <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên) ở thanh dưới cùng Safari.</span></div>' +
+          '<div style="display:flex;align-items:flex-start;"><span class="ios-step-pill">2</span><span>Kéo xuống chọn <b>Thêm vào Màn hình chính</b> → bấm <b>Thêm</b> để dùng toàn màn hình ngoại tuyến.</span></div>';
+      }
+      guide.classList.add("show");
+    }
+
+    document.getElementById("btnCloseIosGuide").addEventListener("click", () => {
+      document.getElementById("iosInstallGuide").classList.remove("show");
+      try { localStorage.setItem(IOS_GUIDE_DISMISS_KEY, String(Date.now())); } catch (e) {}
+    });
+    document.getElementById("btnPreviewIosGuide").addEventListener("click", () => {
+      showIosInstallGuide(true);
+    });
+
+    (function autoCheckIosInstall() {
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      if (!isIos || isStandalone) return;
+      let dismissedAt = 0;
+      try { dismissedAt = Number(localStorage.getItem(IOS_GUIDE_DISMISS_KEY) || 0); } catch (e) {}
+      if (Date.now() - dismissedAt < 86400000) return;
+      setTimeout(() => showIosInstallGuide(false), 900);
+    })();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  })();
+  </script>
+</body>
+</html>
