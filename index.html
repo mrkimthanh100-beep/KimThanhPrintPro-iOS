@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.1 — iOS Full</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
@@ -261,7 +261,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.1</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1336,10 +1336,71 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       try { document.execCommand("copy"); showToast(okMsg); } catch (e) { showToast("Hãy chạm giữ để sao chép"); }
       document.body.removeChild(ta);
     }
+    function buildStandalonePrintDoc(pagesHtml) {
+      return '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"/>' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0"/>' +
+        '<title>In AirPrint — Kim Thành Print Pro</title>' +
+        '<style>' +
+        '@page{size:A4 portrait;margin:0;}' +
+        '*{box-sizing:border-box;}' +
+        'html,body{margin:0;padding:0;background:#E2E8F0;font-family:-apple-system,sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
+        '.print-bar{position:sticky;top:0;z-index:50;background:#0F172A;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.2);}' +
+        '.print-bar button{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;}' +
+        '.btn-do-print{background:#2563EB;color:#fff;flex:1;}' +
+        '.btn-do-close{background:rgba(255,255,255,0.16);color:#fff;}' +
+        '.print-tip{background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700;padding:8px 14px;text-align:center;}' +
+        '.print-page{width:210mm;min-height:297mm;background:#fff;margin:10px auto;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.15);page-break-after:always;break-after:page;}' +
+        '.print-page:last-child{page-break-after:auto;break-after:auto;}' +
+        '@media print{.print-bar,.print-tip{display:none!important;}html,body{background:#fff!important;}.print-page{margin:0!important;box-shadow:none!important;width:210mm;height:297mm;}}' +
+        '</style></head><body>' +
+        '<div class="print-bar">' +
+        '<button type="button" class="btn-do-print" onclick="window.print()">🖨️ Bấm In Ngay (AirPrint)</button>' +
+        '<button type="button" class="btn-do-close" onclick="window.close()">Đóng</button>' +
+        '</div>' +
+        '<div class="print-tip">Nếu hộp thoại In chưa tự bật, bấm nút <b>In Ngay</b> ở trên hoặc nút <b>Chia sẻ → In</b> của Safari.</div>' +
+        pagesHtml +
+        '<script>window.addEventListener("load",function(){try{window.print();}catch(e){}});<\/script>' +
+        '</body></html>';
+    }
+
     function triggerAirPrint(pagesHtml) {
       if (!requirePro()) return;
-      document.getElementById("print-stage").innerHTML = pagesHtml;
-      setTimeout(() => { window.print(); }, 90);
+      const stage = document.getElementById("print-stage");
+      stage.innerHTML = pagesHtml;
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+      if (isIos && isStandalone) {
+        // Apple WebKit blocks window.print() inside Home Screen standalone PWAs.
+        // Opening a synchronous Safari print sheet restores native AirPrint immediately.
+        try {
+          const printWin = window.open("", "_blank");
+          if (printWin) {
+            printWin.document.open();
+            printWin.document.write(buildStandalonePrintDoc(pagesHtml));
+            printWin.document.close();
+            return;
+          }
+        } catch (e) {}
+        // Fallback if popup blocked: Blob URL in new tab
+        try {
+          const blob = new Blob([buildStandalonePrintDoc(pagesHtml)], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.target = "_blank"; a.rel = "noopener";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          return;
+        } catch (e) {}
+      }
+
+      // Synchronous print call (required by iOS Safari user-gesture policy)
+      try {
+        window.print();
+      } catch (e) {
+        showToast("Hãy bấm nút Chia sẻ của Safari → chọn In (AirPrint)");
+      }
     }
 
     // =========================================================================
