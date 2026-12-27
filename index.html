@@ -344,7 +344,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.12</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.14</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1363,18 +1363,18 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         <div id="sub-cash" style="display:none;">
           <div class="card">
             <div class="card-title">
-              <span>Kiểm Kê 9 Mệnh Giá VNĐ</span>
+              <span>Kiểm Kê 10 Mệnh Giá VNĐ</span>
               <button type="button" id="btnCashReset" class="btn btn-danger-soft btn-sm">Xóa trắng</button>
             </div>
             <div id="cashRows"></div>
             <div class="grid-2 mt-10">
               <div>
-                <label class="field-label">Tiền chuyển khoản (đ)</label>
-                <input type="number" id="cashBank" value="0" step="1000" />
+                <label class="field-label">Tiền chuyển khoản / lẻ (đ)</label>
+                <input type="text" inputmode="decimal" id="cashBank" value="" placeholder="VD: 2.520,763" />
               </div>
               <div>
-                <label class="field-label">Tiền trên sổ / phần mềm (đ)</label>
-                <input type="number" id="cashSystem" value="0" step="1000" />
+                <label class="field-label">Tiền trên sổ / PM (lẻ ,763)</label>
+                <input type="text" inputmode="decimal" id="cashSystem" value="" placeholder="VD: 12.502.520,763" />
               </div>
             </div>
             <div id="cashTotalBox" class="info-box mt-10"></div>
@@ -1583,7 +1583,10 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
       </div>
       <div id="auCamProgBadge" style="position:absolute;top:max(12px, env(safe-area-inset-top, 12px));left:12px;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;">Đã kiểm: 0 / 0</div>
-      <button type="button" id="btnAuCamTopClose" style="position:absolute;top:max(10px, env(safe-area-inset-top, 10px));right:12px;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;">✕ Đóng</button>
+      <div style="position:absolute;top:max(10px, env(safe-area-inset-top, 10px));right:12px;display:flex;gap:6px;">
+        <button type="button" id="btnAuCamZoom" style="background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;">🔍 1x</button>
+        <button type="button" id="btnAuCamTopClose" style="background:rgba(220,38,38,.88);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;">✕ Đóng</button>
+      </div>
     </div>
     <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:14px 18px max(22px, env(safe-area-inset-bottom, 22px));overflow:hidden;background:#fff;">
       <div id="auCamIdleArt" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
@@ -3344,12 +3347,67 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     }
 
     // Cash Counter + Offline History
-    const DENOMS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000];
+    const DENOMS = [500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000, 500];
+    function parseVnDecimalMoney(str) {
+      const s = String(str || "").trim();
+      if (!s) return 0;
+      let clean = s;
+      if (clean.includes(",")) {
+        clean = clean.replace(/\./g, "").replace(",", ".");
+      } else {
+        const dots = (clean.match(/\./g) || []).length;
+        if (dots > 1) clean = clean.replace(/\./g, "");
+        else if (dots === 1) {
+          const parts = clean.split(".");
+          if (parts[1] && parts[1].length === 3 && parts[0].length <= 3) clean = clean.replace(/\./g, "");
+        }
+      }
+      const n = parseFloat(clean.replace(/[^\d.-]/g, ""));
+      return Number.isFinite(n) ? n : 0;
+    }
+    function fmtVndExact(val) {
+      const n = Number(val) || 0;
+      const neg = n < -0.0005;
+      const scaled = Math.round(Math.abs(n) * 1000);
+      const intPart = Math.floor(scaled / 1000);
+      const fracPart = scaled % 1000;
+      const intStr = intPart.toLocaleString("vi-VN");
+      const sign = neg ? "-" : "";
+      if (fracPart === 0) return `${sign}${intStr}đ`;
+      const fracStr = String(fracPart).padStart(3, "0").replace(/0+$/, "");
+      return `${sign}${intStr},${fracStr}đ`;
+    }
+    function formatVnMoneyInputEl(el) {
+      const prev = el.dataset.prevVal || "";
+      let v = String(el.value || "").trim();
+      if (!v) { el.dataset.prevVal = ""; return; }
+      // Nếu người dùng vừa bấm '.' trên bàn phím iPhone tiếng Anh -> đổi thành ',' thập phân
+      if (!v.includes(",") && v.endsWith(".") && v.length === prev.length + 1) {
+        v = v.slice(0, -1) + ",";
+      }
+      let intDigits = "", decDigits = "", hasComma = false;
+      const hasCommaOrig = v.includes(",");
+      const cleaned = hasCommaOrig ? v.replace(/\./g, "") : ((v.match(/\./g) || []).length > 1 ? v.replace(/\./g, "") : v.replace(/\./g, ""));
+      for (const ch of cleaned) {
+        if (ch >= "0" && ch <= "9") {
+          if (!hasComma) { if (intDigits.length < 12) intDigits += ch; }
+          else { if (decDigits.length < 3) decDigits += ch; }
+        } else if (ch === "," && !hasComma) {
+          if (!intDigits) intDigits = "0";
+          hasComma = true;
+        }
+      }
+      const intFmt = intDigits ? intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+      const out = hasComma ? `${intFmt},${decDigits}` : intFmt;
+      el.value = out;
+      el.dataset.prevVal = out;
+    }
     function buildCashRows() {
       document.getElementById("cashRows").innerHTML = DENOMS.map(d => {
         const val = Number(state.cashCounts[d]) || 0;
+        const lbl = d >= 1000 ? `${(d/1000).toLocaleString("vi-VN")}k` : `${d}đ`;
         return `<div class="denom-row">
-          <div class="denom-label">${(d/1000).toLocaleString("vi-VN")}k</div>
+          <div class="denom-label">${lbl}</div>
           <input type="number" min="0" data-denom="${d}" value="${val || ""}" placeholder="0" style="padding:7px 10px;" />
           <div class="denom-sub" id="dsub-${d}">${fmtVnd(val * d)}</div>
         </div>`;
@@ -3363,18 +3421,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         const cnt = Number(state.cashCounts[d]) || 0; cashTotal += cnt * d;
         const sub = document.getElementById("dsub-" + d); if (sub) sub.textContent = fmtVnd(cnt * d);
       }
-      const bank = Number(document.getElementById("cashBank").value) || 0;
-      const sys = Number(document.getElementById("cashSystem").value) || 0;
+      const bank = parseVnDecimalMoney(document.getElementById("cashBank").value);
+      const sys = parseVnDecimalMoney(document.getElementById("cashSystem").value);
       const actual = cashTotal + bank, diff = actual - sys;
-      const status = sys <= 0 ? "" : diff === 0 ? `<br/><b>Đối chiếu:</b> <span style="color:var(--success);font-weight:900;">KHỚP HOÀN TOÀN (0đ)</span>` : `<br/><b>Đối chiếu:</b> <span style="color:var(--danger);font-weight:900;">${diff > 0 ? "DƯ +" : "THIẾU "}${fmtVnd(Math.abs(diff))}</span>`;
-      document.getElementById("cashTotalBox").innerHTML = `<b>Tổng tiền mặt:</b> ${fmtVnd(cashTotal)}<br/><b>Tổng thực tế (Mặt + CK):</b> <span style="color:var(--primary);font-size:15px;font-weight:900;">${fmtVnd(actual)}</span>${status}`;
+      const isMatch = Math.abs(diff) < 0.0005;
+      const status = sys <= 0 ? "" : isMatch ? `<br/><b>Đối chiếu:</b> <span style="color:var(--success);font-weight:900;">KHỚP HOÀN TOÀN (0đ)</span>` : `<br/><b>Đối chiếu:</b> <span style="color:var(--danger);font-weight:900;">${diff > 0 ? "DƯ +" : "THIẾU "}${fmtVndExact(Math.abs(diff))}</span>`;
+      document.getElementById("cashTotalBox").innerHTML = `<b>Tổng tiền mặt:</b> ${fmtVndExact(cashTotal)}<br/><b>Tổng thực tế (Mặt + CK):</b> <span style="color:var(--primary);font-size:15px;font-weight:900;">${fmtVndExact(actual)}</span>${status}`;
       return { cashTotal, bank, sys, actual, diff };
     }
     function renderCashHistory() {
       document.getElementById("cashHistTitle").textContent = `Lịch Sử Kiểm Tiền Offline (${state.cashHistory.length})`;
       document.getElementById("cashHistList").innerHTML = state.cashHistory.length ? state.cashHistory.map((h, i) => `
         <div class="list-row">
-          <div><b>${escHtml(h.time)}</b><br/>Thực tế: <b>${fmtVnd(h.actual)}</b> ${h.sys > 0 ? `• Lệch: <b>${h.diff>=0?"+":""}${fmtVnd(h.diff)}</b>` : ""}</div>
+          <div><b>${escHtml(h.time)}</b><br/>Thực tế: <b>${fmtVndExact(h.actual)}</b> ${h.sys > 0 ? `• Lệch: <b>${Math.abs(h.diff)<0.0005?"Khớp (0đ)":(h.diff>0?"+":"")+fmtVndExact(h.diff)}</b>` : ""}</div>
           <button type="button" class="btn btn-danger-soft btn-sm" data-del-hist="${i}">Xóa</button>
         </div>`).join("") : `<div style="font-size:12px;color:var(--muted);text-align:center;padding:6px;">Chưa có ca nào được lưu.</div>`;
     }
@@ -3389,10 +3448,10 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           <tbody>${rows}</tbody>
         </table>
         <div style="margin-top:6mm;padding:4mm;background:#EFF6FF;border-radius:3mm;font-size:14px;line-height:1.7;">
-          <div>Tổng tiền mặt: <b>${fmtVnd(t.cashTotal)}</b></div>
-          <div>Tiền chuyển khoản: <b>${fmtVnd(t.bank)}</b></div>
-          <div>Tổng thực tế: <b style="color:#1D4ED8;font-size:16px;">${fmtVnd(t.actual)}</b></div>
-          ${t.sys > 0 ? `<div>Sổ/Phần mềm: <b>${fmtVnd(t.sys)}</b> • Chênh lệch: <b>${t.diff>=0?"+":""}${fmtVnd(t.diff)}</b></div>` : ""}
+          <div>Tổng tiền mặt: <b>${fmtVndExact(t.cashTotal)}</b></div>
+          <div>Tiền chuyển khoản / lẻ: <b>${fmtVndExact(t.bank)}</b></div>
+          <div>Tổng thực tế: <b style="color:#1D4ED8;font-size:16px;">${fmtVndExact(t.actual)}</b></div>
+          ${t.sys > 0 ? `<div>Sổ/Phần mềm: <b>${fmtVndExact(t.sys)}</b> • Chênh lệch: <b>${Math.abs(t.diff)<0.0005?"Khớp (0đ)":(t.diff>0?"+":"")+fmtVndExact(t.diff)}</b></div>` : ""}
         </div>
         <div style="margin-top:12mm;display:flex;justify-content:space-around;text-align:center;font-size:13px;">
           <div><b>Người giao ca</b><br/><span style="color:#94A3B8;">(Ký, ghi rõ họ tên)</span></div>
@@ -4445,8 +4504,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const inp = e.target.closest("[data-denom]"); if (!inp) return;
       state.cashCounts[inp.dataset.denom] = Math.max(0, Number(inp.value) || 0); persist(); updateCashTotals();
     });
-    ["cashBank","cashSystem"].forEach(id => document.getElementById(id).addEventListener("input", updateCashTotals));
-    document.getElementById("btnCashReset").addEventListener("click", () => { state.cashCounts = {}; document.getElementById("cashBank").value = 0; document.getElementById("cashSystem").value = 0; persist(); buildCashRows(); });
+    ["cashBank","cashSystem"].forEach(id => document.getElementById(id).addEventListener("input", e => { formatVnMoneyInputEl(e.target); updateCashTotals(); }));
+    document.getElementById("btnCashReset").addEventListener("click", () => { state.cashCounts = {}; ["cashBank","cashSystem"].forEach(id => { const el = document.getElementById(id); el.value = ""; el.dataset.prevVal = ""; }); persist(); buildCashRows(); });
     document.getElementById("btnSaveCashHist").addEventListener("click", () => {
       const t = updateCashTotals();
       state.cashHistory.unshift({ time: new Date().toLocaleString("vi-VN"), actual: t.actual, sys: t.sys, diff: t.diff });
@@ -4918,12 +4977,53 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       }
       return typeof window.Html5Qrcode !== "undefined";
     }
+    function auBeep() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 1350;
+        g.gain.setValueAtTime(0.18, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.12);
+        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 200);
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
+    }
+    let auCamZoomOn = false;
+    function auApplyZoom(on) {
+      auCamZoomOn = on;
+      const btn = document.getElementById("btnAuCamZoom");
+      if (btn) btn.textContent = on ? "🔍 2x" : "🔍 1x";
+      const readerEl = document.getElementById("auCamReader");
+      const vid = readerEl ? readerEl.querySelector("video") : null;
+      if (!vid) return;
+      let appliedHw = false;
+      try {
+        const tr = vid.srcObject && vid.srcObject.getVideoTracks ? vid.srcObject.getVideoTracks()[0] : null;
+        if (tr && tr.getCapabilities) {
+          const caps = tr.getCapabilities();
+          if (caps && caps.zoom) {
+            const target = on ? Math.min(2.2, caps.zoom.max) : Math.max(1, caps.zoom.min);
+            tr.applyConstraints({ advanced: [{ zoom: target }] }).catch(() => {});
+            appliedHw = true;
+          }
+        }
+      } catch (e) {}
+      vid.style.transform = (!appliedHw && on) ? "scale(1.85)" : "";
+    }
+    const btnAuCamZoom = document.getElementById("btnAuCamZoom");
+    if (btnAuCamZoom) btnAuCamZoom.addEventListener("click", () => auApplyZoom(!auCamZoomOn));
     function auHandleDecodedText(txt) {
       const code = String(txt || "").trim();
       if (!code) return;
       const now = Date.now();
-      if (code === auLastScan && now - auLastTime < 1800) return;
+      if (code === auLastScan && now - auLastTime < 1500) return;
       auLastScan = code; auLastTime = now;
+      auBeep();
       const prevLen = state.auditItems.length;
       const norm = code.toLowerCase();
       const beforeIm = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
@@ -4991,19 +5091,23 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             experimentalFeatures: { useBarCodeDetectorIfSupported: true }
           });
           const scanCfg = {
-            fps: 12,
-            qrbox: (vw, vh) => ({
-              width: Math.max(180, Math.min(280, Math.floor(vw * 0.82))),
-              height: Math.max(110, Math.min(170, Math.floor(vh * 0.65)))
-            })
+            fps: 20,
+            disableFlip: true,
+            videoConstraints: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1920, min: 1280 },
+              height: { ideal: 1080, min: 720 },
+              focusMode: "continuous"
+            }
           };
+          auApplyZoom(false);
           try {
             await auHtml5Qr.start({ facingMode: "environment" }, scanCfg, auHandleDecodedText, () => {});
           } catch (firstErr) {
             const cams = await window.Html5Qrcode.getCameras().catch(() => []);
             const backCam = cams.find(c => /back|rear|sau|environment/i.test(c.label || "")) || cams[cams.length - 1];
             const camArg = backCam ? backCam.id : { facingMode: { ideal: "environment" } };
-            await auHtml5Qr.start(camArg, scanCfg, auHandleDecodedText, () => {});
+            await auHtml5Qr.start(camArg, { fps: 18, disableFlip: true }, auHandleDecodedText, () => {});
           }
           auCamOn = true;
           return;
@@ -5016,7 +5120,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       // Fallback 100% Native iOS (getUserMedia + BarcodeDetector khi không có mạng / CDN bị chặn)
       try {
         auNativeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false
         });
         if (readerEl) {
@@ -5143,7 +5247,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     }
 
     
-    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').then(r => { r.update().catch(() => {}); }).catch(() => {}); }); let swReloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!swReloaded) { swReloaded = true; window.location.reload(); } }); }
   })();
   </script>
 </body>

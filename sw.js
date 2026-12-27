@@ -1,4 +1,4 @@
-const CACHE = 'ktpp-ios-v2912';
+const CACHE = 'ktpp-ios-v2914';
 const LOCAL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
@@ -19,11 +19,26 @@ self.addEventListener('activate', e => {
   );
 });
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const isDoc = e.request.mode === 'navigate' || (e.request.url && e.request.url.endsWith('/index.html'));
+  if (isDoc) {
+    // Network-First cho trang chính: có mạng là tự cập nhật ngay bản mới nhất, mất mạng mới dùng cache!
+    e.respondWith(
+      fetch(e.request).then(resp => {
+        if (resp && resp.status === 200) {
+          const clone = resp.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
+        }
+        return resp;
+      }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(resp => {
-        if (resp && (resp.status === 200 || resp.type === 'opaque') && e.request.method === 'GET') {
+        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone)).catch(() => {});
         }
