@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.2 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.3 — iOS Full</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Baloo+2:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@700;900&family=Be+Vietnam+Pro:wght@600;800;900&family=Calistoga&family=Cormorant+Garamond:wght@700&family=Dancing+Script:wght@700&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Paytone+One&family=Quicksand:wght@700&family=Roboto+Mono:wght@700&family=Roboto+Slab:wght@700;900&family=Space+Grotesk:wght@700&family=VT323&display=swap" />
@@ -264,7 +265,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.2</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.3</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1171,6 +1172,23 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="iosPrintModal" class="modal-backdrop" style="display:none;align-items:center;justify-content:center;padding:14px;z-index:200;">
+    <div class="modal-sheet" style="max-width:420px;width:100%;border-radius:18px;padding:16px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-size:16px;font-weight:900;color:#0F172A;">🖨️ Bản In A4 (iOS AirPrint)</div>
+        <button type="button" id="btnCloseIosPrint" class="btn btn-soft btn-sm">Đóng</button>
+      </div>
+      <div id="iosPrintStatus" style="font-size:12.5px;color:#1D4ED8;font-weight:700;background:#EFF6FF;padding:9px 11px;border-radius:10px;margin-bottom:10px;">
+        Bấm nút bên dưới → chọn <b>"In" (AirPrint)</b> trong bảng Chia sẻ của iPhone.
+      </div>
+      <div id="iosPrintThumbWrap" style="background:#E2E8F0;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px;max-height:46vh;overflow-y:auto;"></div>
+      <button type="button" id="btnIosSharePdf" class="btn btn-primary" style="width:100%;margin-bottom:8px;">🖨️ Mở Bảng In AirPrint (PDF A4)</button>
+      <div class="grid-2">
+        <button type="button" id="btnIosDownloadPdf" class="btn btn-soft btn-sm" style="width:100%;">📄 Tải / Mở File PDF</button>
+        <button type="button" id="btnIosTryDirectPrint" class="btn btn-soft btn-sm" style="width:100%;">🌐 Thử In Safari</button>
+      </div>
+    </div>
+  </div>
   <div id="print-stage"></div>
 
   <script>
@@ -1551,34 +1569,142 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       try { document.execCommand("copy"); showToast(okMsg); } catch (e) { showToast("Hãy chạm giữ để sao chép"); }
       document.body.removeChild(ta);
     }
-    function buildStandalonePrintDoc(pagesHtml) {
-      return '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"/>' +
-        '<meta name="viewport" content="width=device-width,initial-scale=1.0"/>' +
-        '<title>In AirPrint — Kim Thành Print Pro</title>' +
-        '<style>' +
-        '@page{size:A4 portrait;margin:0;}' +
-        '*{box-sizing:border-box;}' +
-        'html,body{margin:0;padding:0;background:#E2E8F0;font-family:-apple-system,sans-serif;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}' +
-        '.print-bar{position:sticky;top:0;z-index:50;background:#0F172A;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,0.2);}' +
-        '.print-bar button{border:none;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;}' +
-        '.btn-do-print{background:#2563EB;color:#fff;flex:1;}' +
-        '.btn-do-close{background:rgba(255,255,255,0.16);color:#fff;}' +
-        '.print-tip{background:#FEF3C7;color:#92400E;font-size:12px;font-weight:700;padding:8px 14px;text-align:center;}' +
-        '.print-page{width:210mm;min-height:297mm;background:#fff;margin:10px auto;position:relative;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.15);page-break-after:always;break-after:page;}' +
-        '.print-page:last-child{page-break-after:auto;break-after:auto;}' +
-        '@media print{.print-bar,.print-tip{display:none!important;}html,body{background:#fff!important;}.print-page{margin:0!important;box-shadow:none!important;width:210mm;height:297mm;}}' +
-        '</style></head><body>' +
-        '<div class="print-bar">' +
-        '<button type="button" class="btn-do-print" onclick="window.print()">🖨️ Bấm In Ngay (AirPrint)</button>' +
-        '<button type="button" class="btn-do-close" onclick="window.close()">Đóng</button>' +
-        '</div>' +
-        '<div class="print-tip">Nếu hộp thoại In chưa tự bật, bấm nút <b>In Ngay</b> ở trên hoặc nút <b>Chia sẻ → In</b> của Safari.</div>' +
-        pagesHtml +
-        '<script>window.addEventListener("load",function(){try{window.print();}catch(e){}});<\/script>' +
-        '</body></html>';
+    // Pure-JS Zero-Dependency Multi-Page A4 PDF Builder from JPEG Data URLs
+    function buildPdfBytesFromJpegs(jpegDataUrls, pageWmm, pageHmm) {
+      const ptPerMm = 72 / 25.4;
+      const pw = ((pageWmm || 210) * ptPerMm).toFixed(2);
+      const ph = ((pageHmm || 297) * ptPerMm).toFixed(2);
+      const enc = s => new TextEncoder().encode(s);
+      const chunks = [];
+      let offset = 0;
+      const pushBytes = u8 => { chunks.push(u8); offset += u8.length; };
+      const pushStr = s => pushBytes(enc(s));
+
+      const decodeB64 = dataUrl => {
+        const b64 = dataUrl.split(",")[1] || "";
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      };
+      const getJpegDims = u8 => {
+        let i = 2;
+        while (i < u8.length - 8) {
+          if (u8[i] !== 0xFF) { i++; continue; }
+          const m = u8[i + 1];
+          if (m === 0xC0 || m === 0xC1 || m === 0xC2) {
+            return { h: (u8[i + 5] << 8) | u8[i + 6], w: (u8[i + 7] << 8) | u8[i + 8] };
+          }
+          const len = (u8[i + 2] << 8) | u8[i + 3];
+          i += 2 + len;
+        }
+        return { w: 1240, h: 1754 };
+      };
+
+      pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+      const offsets = [0];
+      const pageObjNums = [];
+      const n = jpegDataUrls.length;
+      // Obj 1: Catalog, Obj 2: Pages, then per page: ImgObj, ContentObj, PageObj
+      const writeObj = (num, bodyParts) => {
+        offsets[num] = offset;
+        pushStr(`${num} 0 obj\n`);
+        for (const part of bodyParts) {
+          if (typeof part === "string") pushStr(part);
+          else pushBytes(part);
+        }
+        pushStr("\nendobj\n");
+      };
+
+      for (let i = 0; i < n; i++) pageObjNums.push(3 + i * 3 + 2);
+      writeObj(1, [`<< /Type /Catalog /Pages 2 0 R >>`]);
+      writeObj(2, [`<< /Type /Pages /Kids [${pageObjNums.map(x => `${x} 0 R`).join(" ")}] /Count ${n} >>`]);
+
+      for (let i = 0; i < n; i++) {
+        const imgBytes = decodeB64(jpegDataUrls[i]);
+        const dims = getJpegDims(imgBytes);
+        const imgObj = 3 + i * 3;
+        const cntObj = imgObj + 1;
+        const pgObj = imgObj + 2;
+        writeObj(imgObj, [
+          `<< /Type /XObject /Subtype /Image /Width ${dims.w} /Height ${dims.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`,
+          imgBytes,
+          `\nendstream`
+        ]);
+        const streamStr = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q\n`;
+        writeObj(cntObj, [`<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream`]);
+        writeObj(pgObj, [
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${imgObj} 0 R >> >> /Contents ${cntObj} 0 R >>`
+        ]);
+      }
+
+      const xrefPos = offset;
+      const totalObjs = 2 + n * 3;
+      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+      for (let i = 1; i <= totalObjs; i++) {
+        pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+      }
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+      const totalLen = chunks.reduce((a, b) => a + b.length, 0);
+      const pdf = new Uint8Array(totalLen);
+      let pos = 0;
+      for (const c of chunks) { pdf.set(c, pos); pos += c.length; }
+      return pdf;
     }
 
-    function triggerAirPrint(pagesHtml) {
+    let currentIosPdfBlob = null;
+    let currentIosPdfName = "KimThanh_BanIn_A4.pdf";
+
+    async function sharePdfFile(blob, filename) {
+      try {
+        const file = new File([blob], filename, { type: "application/pdf" });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({ files: [file], title: "In AirPrint — Kim Thành Print Pro" });
+          return true;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return true;
+      }
+      return false;
+    }
+
+    function openIosPrintModal(pdfBlob, thumbUrls, filename) {
+      currentIosPdfBlob = pdfBlob;
+      currentIosPdfName = filename || "KimThanh_BanIn_A4.pdf";
+      const modal = document.getElementById("iosPrintModal");
+      const wrap = document.getElementById("iosPrintThumbWrap");
+      wrap.innerHTML = thumbUrls.map((u, idx) =>
+        `<div style="margin-bottom:${idx < thumbUrls.length - 1 ? 10 : 0}px;">
+          <img src="${u}" alt="Trang ${idx + 1}" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.18);background:#fff;display:block;margin:0 auto;" />
+          <div style="font-size:11px;color:#475569;font-weight:700;margin-top:4px;">Trang ${idx + 1} / ${thumbUrls.length} (Khổ A4 chuẩn)</div>
+        </div>`
+      ).join("");
+      document.getElementById("iosPrintStatus").innerHTML =
+        `Đã tạo xong <b>${thumbUrls.length} trang PDF A4</b>! Bấm nút xanh bên dưới → chọn <b>"In" (AirPrint)</b> trong bảng Chia sẻ iPhone.`;
+      modal.style.display = "flex";
+    }
+
+    async function triggerAirPrintFromCanvases(canvases, filename) {
+      if (!requirePro()) return;
+      const ua = navigator.userAgent || "";
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      const jpegs = canvases.map(c => c.toDataURL("image/jpeg", 0.94));
+      if (isIos) {
+        const pdfBytes = buildPdfBytesFromJpegs(jpegs, 210, 297);
+        const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+        if (isStandalone) {
+          openIosPrintModal(pdfBlob, jpegs, filename || "KimThanh_Poster_A4.pdf");
+          await sharePdfFile(pdfBlob, filename || "KimThanh_Poster_A4.pdf");
+          return;
+        }
+      }
+      const html = jpegs.map(u => `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${u}" style="max-width:202mm;max-height:289mm;width:auto;height:auto;display:block;" /></div>`).join("");
+      document.getElementById("print-stage").innerHTML = html;
+      try { window.print(); } catch (e) { showToast("Hãy bấm nút Chia sẻ của Safari → chọn In"); }
+    }
+
+    async function triggerAirPrint(pagesHtml) {
       if (!requirePro()) return;
       const stage = document.getElementById("print-stage");
       stage.innerHTML = pagesHtml;
@@ -1587,30 +1713,51 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
       if (isIos && isStandalone) {
-        // Apple WebKit blocks window.print() inside Home Screen standalone PWAs.
-        // Opening a synchronous Safari print sheet restores native AirPrint immediately.
-        try {
-          const printWin = window.open("", "_blank");
-          if (printWin) {
-            printWin.document.open();
-            printWin.document.write(buildStandalonePrintDoc(pagesHtml));
-            printWin.document.close();
+        // iOS Home Screen PWA disables window.print().
+        // Render exact A4 pages to a real PDF and open native iOS Share Sheet -> AirPrint!
+        showToast("Đang tạo bản in PDF A4 cho iPhone...");
+        if (typeof window.html2canvas === "function") {
+          const holder = document.createElement("div");
+          holder.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;";
+          holder.innerHTML = pagesHtml;
+          document.body.appendChild(holder);
+          try {
+            const pageEls = Array.from(holder.querySelectorAll(".print-page"));
+            const targets = pageEls.length ? pageEls : [holder];
+            const jpegs = [];
+            for (const el of targets) {
+              el.style.width = "794px";
+              el.style.minHeight = "1123px";
+              el.style.height = "1123px";
+              el.style.background = "#FFFFFF";
+              el.style.overflow = "hidden";
+              const cv = await window.html2canvas(el, {
+                scale: 1.8,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: "#FFFFFF",
+                width: 794,
+                height: 1123,
+                windowWidth: 794,
+                windowHeight: 1123
+              });
+              jpegs.push(cv.toDataURL("image/jpeg", 0.93));
+            }
+            document.body.removeChild(holder);
+            const pdfBytes = buildPdfBytesFromJpegs(jpegs, 210, 297);
+            const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+            openIosPrintModal(pdfBlob, jpegs, "KimThanh_BanIn_A4.pdf");
+            await sharePdfFile(pdfBlob, "KimThanh_BanIn_A4.pdf");
             return;
+          } catch (err) {
+            if (holder.parentNode) holder.parentNode.removeChild(holder);
           }
-        } catch (e) {}
-        // Fallback if popup blocked: Blob URL in new tab
-        try {
-          const blob = new Blob([buildStandalonePrintDoc(pagesHtml)], { type: "text/html;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url; a.target = "_blank"; a.rel = "noopener";
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
-          return;
-        } catch (e) {}
+        }
+        showToast("Mở link app bằng trình duyệt Safari để In AirPrint 1 chạm nhé anh!");
+        return;
       }
 
-      // Synchronous print call (required by iOS Safari user-gesture policy)
+      // Synchronous print call (works natively in Safari on iPhone/iPad & Desktop)
       try {
         window.print();
       } catch (e) {
@@ -2672,8 +2819,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (cv) drawSeasonalPosterToCanvas(cv, 0.72);
     }
 
-    function downloadCanvasPng(canvas, filename) {
+    async function downloadCanvasPng(canvas, filename) {
       try {
+        const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+        if (blob && navigator.share) {
+          const file = new File([blob], filename, { type: "image/png" });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            return;
+          }
+        }
         const url = canvas.toDataURL("image/png");
         const a = document.createElement("a");
         a.href = url;
@@ -2683,17 +2838,14 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         a.remove();
         showToast("Đã xuất ảnh PNG sắc nét!");
       } catch (e) {
-        showToast("Không thể lưu ảnh trên trình duyệt này.");
+        if (!e || e.name !== "AbortError") showToast("Không thể lưu ảnh trên trình duyệt này.");
       }
     }
 
     function printSeasonalPoster() {
       const hi = document.createElement("canvas");
       drawSeasonalPosterToCanvas(hi, 1.5);
-      const dataUrl = hi.toDataURL("image/png");
-      const pInfo = PAPER_DIMS_MM[state.spPaper] || PAPER_DIMS_MM.a4p;
-      const pageHtml = `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${dataUrl}" style="max-width:${Math.min(202, pInfo.w)}mm;max-height:${Math.min(289, pInfo.h)}mm;width:auto;height:auto;display:block;" /></div>`;
-      triggerAirPrint(pageHtml);
+      triggerAirPrintFromCanvases([hi], `Poster_${state.spTheme}_${state.spPaper}.pdf`);
     }
 
     // Free Text Lettering Engine
@@ -2794,15 +2946,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     function printFreeText() {
       const pages = getFtPages();
-      const dim = getFtPaperMm();
-      let html = "";
-      const hi = document.createElement("canvas");
-      for (const pg of pages) {
+      const canvases = pages.map(pg => {
+        const hi = document.createElement("canvas");
         drawFreeTextPageToCanvas(hi, pg, 1.45);
-        const url = hi.toDataURL("image/png");
-        html += `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${url}" style="max-width:${Math.min(202, dim.w)}mm;max-height:${Math.min(289, dim.h)}mm;width:auto;height:auto;display:block;" /></div>`;
-      }
-      triggerAirPrint(html);
+        return hi;
+      });
+      triggerAirPrintFromCanvases(canvases, "ChuTuDo_KimThanh_A4.pdf");
     }
 
     wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "poster", "freetext"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "poster") renderSeasonalPoster(); if (s === "freetext") renderFreeTextPreview(); });
@@ -2893,6 +3042,28 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
 
     // Barcode Tomy Paper selector
+
+    document.getElementById("btnCloseIosPrint").addEventListener("click", () => {
+      document.getElementById("iosPrintModal").style.display = "none";
+    });
+    document.getElementById("btnIosSharePdf").addEventListener("click", async () => {
+      if (!currentIosPdfBlob) return;
+      const ok = await sharePdfFile(currentIosPdfBlob, currentIosPdfName);
+      if (!ok) showToast("Bấm 'Tải / Mở File PDF' bên dưới rồi chọn Chia sẻ → In nhé anh!");
+    });
+    document.getElementById("btnIosDownloadPdf").addEventListener("click", () => {
+      if (!currentIosPdfBlob) return;
+      const url = URL.createObjectURL(currentIosPdfBlob);
+      const a = document.createElement("a");
+      a.href = url; a.download = currentIosPdfName; a.target = "_blank";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    });
+    document.getElementById("btnIosTryDirectPrint").addEventListener("click", () => {
+      document.getElementById("iosPrintModal").style.display = "none";
+      try { window.print(); } catch (e) { showToast("Hãy mở app bằng trình duyệt Safari để in trực tiếp!"); }
+    });
+
     document.getElementById("bcPaperChips").addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       state.bcPaper = c.dataset.bcpaper; persist();
