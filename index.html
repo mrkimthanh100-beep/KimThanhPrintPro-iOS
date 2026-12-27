@@ -10,10 +10,11 @@
   <title>Kim Thành Print Pro v2.9.6 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Baloo+2:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@700;900&family=Be+Vietnam+Pro:wght@600;800;900&family=Calistoga&family=Cormorant+Garamond:wght@700&family=Dancing+Script:wght@700&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Paytone+One&family=Quicksand:wght@700&family=Roboto+Mono:wght@700&family=Roboto+Slab:wght@700;900&family=Space+Grotesk:wght@700&family=VT323&display=swap" />
+  
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <style>
@@ -332,6 +333,9 @@
       }
       .print-page:last-child { page-break-after: auto; break-after: auto; }
     }
+    #auCamReader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+    #auCamReader > div { width: 100% !important; height: 100% !important; }
+    #auCamReader img { display: none !important; }
   </style>
 </head>
 <body>
@@ -340,7 +344,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.10</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.11</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -4883,40 +4887,151 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         <span style="font-size:10.5px;font-weight:900;color:${l.fg};white-space:nowrap;">${escHtml(l.badge)}</span>
       </div>`).join("")}`;
     }
+    let auNativeStream = null;
+    let auNativeTimer = null;
+    function auLoadScript(url, timeoutMs = 6000) {
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = url;
+        sc.async = true;
+        const t = setTimeout(() => { sc.remove(); reject(new Error("timeout")); }, timeoutMs);
+        sc.onload = () => { clearTimeout(t); resolve(); };
+        sc.onerror = () => { clearTimeout(t); sc.remove(); reject(new Error("load_error")); };
+        document.head.appendChild(sc);
+      });
+    }
+    async function auEnsureScannerLib() {
+      if (typeof window.Html5Qrcode !== "undefined") return true;
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js",
+        "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+      ];
+      for (const u of urls) {
+        try {
+          await auLoadScript(u, 6000);
+          if (typeof window.Html5Qrcode !== "undefined") return true;
+        } catch (e) {}
+      }
+      return typeof window.Html5Qrcode !== "undefined";
+    }
+    function auHandleDecodedText(txt) {
+      const code = String(txt || "").trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === auLastScan && now - auLastTime < 1800) return;
+      auLastScan = code; auLastTime = now;
+      const prevLen = state.auditItems.length;
+      const norm = code.toLowerCase();
+      const beforeIm = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
+      const wasDup = beforeIm && beforeIm.actual >= 1;
+      auProcessCode(code);
+      const afterHit = state.auditItems.find(it => (it.hasImei && String(it.imei || "").trim().toLowerCase() === norm) || (!it.hasImei && String(it.sku || "").trim().toLowerCase() === norm));
+      if (wasDup) {
+        auUpdateCamFeed({ code, title: beforeIm.name, badge: "TRÙNG IMEI", fg: "#B45309", bg: "#FFFBEB" });
+      } else if (afterHit && state.auditItems.length === prevLen) {
+        const st = auStatus(afterHit);
+        auUpdateCamFeed({ code, title: afterHit.name, badge: st.badge, fg: st.fg, bg: st.bg });
+      } else {
+        auUpdateCamFeed({ code, title: `Hàng ngoài sổ (${code})`, badge: "NGOÀI SỔ (+1)", fg: "#DC2626", bg: "#FEF2F2" });
+      }
+    }
     async function auCloseSplitCam() {
       const ov = document.getElementById("auCamOverlay");
+      if (auNativeTimer) { clearInterval(auNativeTimer); auNativeTimer = null; }
+      if (auNativeStream) {
+        try { auNativeStream.getTracks().forEach(tr => tr.stop()); } catch (e) {}
+        auNativeStream = null;
+      }
       try { if (auHtml5Qr && auCamOn) { await auHtml5Qr.stop(); await auHtml5Qr.clear(); } } catch (e) {}
+      auHtml5Qr = null;
+      const readerEl = document.getElementById("auCamReader");
+      if (readerEl) readerEl.innerHTML = "";
       auCamOn = false;
       if (ov) ov.style.display = "none";
     }
     document.getElementById("btnAuCamClose").addEventListener("click", auCloseSplitCam);
     document.getElementById("btnAuCam").addEventListener("click", async () => {
-      if (typeof window.Html5Qrcode === "undefined") { showToast("Chưa tải được camera, anh nhập tay nhé!"); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Trình duyệt chưa hỗ trợ camera (cần mở qua link https:// bằng Safari iPhone).");
+        return;
+      }
       const ov = document.getElementById("auCamOverlay");
+      const readerEl = document.getElementById("auCamReader");
       auCamLogs = []; auUpdateCamFeed(null);
       if (ov) ov.style.display = "flex";
-      try {
-        auHtml5Qr = new window.Html5Qrcode("auCamReader");
-        await auHtml5Qr.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 140 } }, txt => {
-          const now = Date.now(); if (txt === auLastScan && now - auLastTime < 1800) return;
-          auLastScan = txt; auLastTime = now;
-          const prevLen = state.auditItems.length;
-          const norm = String(txt || "").trim().toLowerCase();
-          const beforeIm = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
-          const wasDup = beforeIm && beforeIm.actual >= 1;
-          auProcessCode(txt);
-          const afterHit = state.auditItems.find(it => (it.hasImei && String(it.imei || "").trim().toLowerCase() === norm) || (!it.hasImei && String(it.sku || "").trim().toLowerCase() === norm));
-          if (wasDup) {
-            auUpdateCamFeed({ code: txt, title: beforeIm.name, badge: "TRÙNG IMEI", fg: "#B45309", bg: "#FFFBEB" });
-          } else if (afterHit && state.auditItems.length === prevLen) {
-            const st = auStatus(afterHit);
-            auUpdateCamFeed({ code: txt, title: afterHit.name, badge: st.badge, fg: st.fg, bg: st.bg });
-          } else {
-            auUpdateCamFeed({ code: txt, title: `Hàng ngoài sổ (${txt})`, badge: "NGOÀI SỔ (+1)", fg: "#DC2626", bg: "#FEF2F2" });
+      showToast("Đang bật camera quét mã...");
+
+      const hasLib = await auEnsureScannerLib();
+      if (hasLib) {
+        try {
+          if (readerEl) readerEl.innerHTML = "";
+          auHtml5Qr = new window.Html5Qrcode("auCamReader", {
+            verbose: false,
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+          });
+          const scanCfg = {
+            fps: 12,
+            qrbox: (vw, vh) => ({
+              width: Math.max(180, Math.min(280, Math.floor(vw * 0.82))),
+              height: Math.max(110, Math.min(170, Math.floor(vh * 0.65)))
+            })
+          };
+          try {
+            await auHtml5Qr.start({ facingMode: "environment" }, scanCfg, auHandleDecodedText, () => {});
+          } catch (firstErr) {
+            const cams = await window.Html5Qrcode.getCameras().catch(() => []);
+            const backCam = cams.find(c => /back|rear|sau|environment/i.test(c.label || "")) || cams[cams.length - 1];
+            const camArg = backCam ? backCam.id : { facingMode: { ideal: "environment" } };
+            await auHtml5Qr.start(camArg, scanCfg, auHandleDecodedText, () => {});
           }
-        }, () => {});
+          auCamOn = true;
+          return;
+        } catch (libErr) {
+          try { if (auHtml5Qr) { await auHtml5Qr.clear(); } } catch (e) {}
+          auHtml5Qr = null;
+        }
+      }
+
+      // Fallback 100% Native iOS (getUserMedia + BarcodeDetector khi không có mạng / CDN bị chặn)
+      try {
+        auNativeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        if (readerEl) {
+          readerEl.innerHTML = "";
+          const vid = document.createElement("video");
+          vid.setAttribute("playsinline", "true");
+          vid.setAttribute("webkit-playsinline", "true");
+          vid.muted = true;
+          vid.autoplay = true;
+          vid.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+          vid.srcObject = auNativeStream;
+          readerEl.appendChild(vid);
+          await vid.play();
+          if ("BarcodeDetector" in window) {
+            const det = new window.BarcodeDetector({
+              formats: ["qr_code", "code_128", "code_39", "ean_13", "ean_8", "upc_a", "upc_e", "itf", "codabar"]
+            });
+            auNativeTimer = setInterval(async () => {
+              if (!auCamOn || vid.readyState < 2) return;
+              try {
+                const hits = await det.detect(vid);
+                if (hits && hits.length > 0 && hits[0].rawValue) {
+                  auHandleDecodedText(hits[0].rawValue);
+                }
+              } catch (e) {}
+            }, 260);
+          } else {
+            showToast("Camera đã mở! Hãy bật mạng 1 lần để nạp bộ giải mã vạch ngoại tuyến.");
+          }
+        }
         auCamOn = true;
-      } catch (e) { await auCloseSplitCam(); showToast("Không mở được camera (hãy cấp quyền Camera trong Cài đặt iPhone)."); }
+      } catch (e) {
+        await auCloseSplitCam();
+        showToast("Không mở được camera. Anh vào Cài đặt iPhone → Safari → Camera → Cho phép nhé!");
+      }
     });
     document.getElementById("btnAuAddManual").addEventListener("click", () => {
       const name = document.getElementById("auAddName").value.trim(), sku = document.getElementById("auAddSku").value.trim(), imei = document.getElementById("auAddImei").value.trim();
@@ -5007,6 +5122,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.fonts.ready.then(() => { renderStickerPreview(); renderOctPreview(); renderSeasonalPoster(); renderFreeTextPreview(); }).catch(() => {});
     }
 
+    
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
   })();
   </script>
