@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.4 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.5 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -338,7 +338,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.4</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.5</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -361,8 +361,35 @@
           <button type="button" class="sub-tab-btn" data-sub="freetext" style="flex:0 0 auto;white-space:nowrap;">In Chữ Tự Do</button>
         </div>
 
-        <!-- Sub-tab 1A: Bảng Giá v2.2+ (Đầy Đủ Chuẩn Android) -->
+        <!-- Sub-tab 1A: Bảng Giá v2.2+ (100% Chuẩn Android + Hàng Đợi Nhiều SP) -->
         <div id="sub-bg">
+          <div class="card">
+            <div class="card-title">
+              <span>Xem trước bảng giá trực tiếp</span>
+              <button type="button" id="btnBgBwToggle" class="btn btn-sm" style="background:#0F172A;color:#FFFFFF;padding:5px 11px;font-size:11.5px;">Đang: Đen Trắng</button>
+            </div>
+            <div class="preview-frame" style="padding:8px;background:#F1F5F9;">
+              <canvas id="bgCanvas" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 4px 16px rgba(15,23,42,0.14);display:block;margin:0 auto;"></canvas>
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnAddBgQueue" class="btn btn-outline btn-sm" style="width:100%;">➕ Thêm SP vào DS in</button>
+              <button type="button" id="btnPrintSticker" class="btn btn-primary btn-sm" style="width:100%;">🖨️ In Ngay (AirPrint)</button>
+            </div>
+            <div class="grid-2 mt-6">
+              <button type="button" id="btnSaveBgPng" class="btn btn-soft btn-sm" style="width:100%;">💾 Lưu Ảnh PNG</button>
+              <button type="button" id="btnClearStImg" class="btn btn-soft btn-sm" style="width:100%;">Xóa ảnh SP</button>
+            </div>
+          </div>
+
+          <div class="card" id="bgQueueCard">
+            <div class="card-title">
+              <span>📋 Danh sách SP chờ in (<b id="bgQueueCount">0</b> SP)</span>
+              <button type="button" id="btnClearBgQueue" class="btn btn-danger-soft btn-sm" style="padding:4px 9px;font-size:11px;">Xóa hết</button>
+            </div>
+            <div id="bgQueueList" style="font-size:12px;color:var(--muted);">Chưa có SP nào trong hàng đợi. Bấm <b>"➕ Thêm SP vào DS in"</b> để ghép nhiều sản phẩm khác nhau lên cùng 1 tờ A4.</div>
+            <button type="button" id="btnPrintBgQueue" class="btn btn-primary mt-8" style="display:none;width:100%;">🖨️ In Danh Sách Chờ (AirPrint A4)</button>
+          </div>
+
           <div class="card">
             <div class="card-title">
               <span>1. Font chữ, cỡ chữ từng dòng &amp; hình KM</span>
@@ -378,10 +405,10 @@
               <button type="button" class="chip" data-style="popup">Popup Đồ Họa</button>
             </div>
             <div class="chip-row mt-8" id="bgThemeChips">
-              <button type="button" class="chip active" data-theme="blue">Xanh Hiện Đại</button>
+              <button type="button" class="chip active" data-theme="bw">🖨️ Đen Trắng (Laser)</button>
+              <button type="button" class="chip" data-theme="blue">Xanh Hiện Đại</button>
               <button type="button" class="chip" data-theme="red">Đỏ Vàng Tết</button>
               <button type="button" class="chip" data-theme="green">Xanh Siêu Thị</button>
-              <button type="button" class="chip" data-theme="bw">🖨️ Laser Đen Trắng (Giấy Màu)</button>
             </div>
 
             <div class="mt-8">
@@ -392,22 +419,22 @@
             <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
               <div class="grid-2">
                 <div>
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tiêu đề</span><span id="bgTitleSzVal" style="color:var(--primary);">38px</span></div>
-                  <input type="range" id="bgTitleSz" min="20" max="64" step="2" value="38" style="width:100%;" />
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tiêu đề</span><span id="bgTitleSzVal" style="color:var(--primary);">42px</span></div>
+                  <input type="range" id="bgTitleSz" min="22" max="68" step="2" value="42" style="width:100%;" />
                 </div>
                 <div>
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Giá KM</span><span id="bgPriceSzVal" style="color:var(--primary);">74px</span></div>
-                  <input type="range" id="bgPriceSz" min="36" max="116" step="2" value="74" style="width:100%;" />
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Giá KM</span><span id="bgPriceSzVal" style="color:var(--primary);">84px</span></div>
+                  <input type="range" id="bgPriceSz" min="40" max="126" step="2" value="84" style="width:100%;" />
                 </div>
               </div>
               <div class="grid-2 mt-6">
                 <div>
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tên SP</span><span id="bgNameSzVal" style="color:var(--primary);">24px</span></div>
-                  <input type="range" id="bgNameSz" min="12" max="42" step="1" value="24" style="width:100%;" />
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tên SP</span><span id="bgNameSzVal" style="color:var(--primary);">26px</span></div>
+                  <input type="range" id="bgNameSz" min="14" max="44" step="1" value="26" style="width:100%;" />
                 </div>
                 <div>
-                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Khuyến mãi</span><span id="bgPromoSzVal" style="color:var(--primary);">19px</span></div>
-                  <input type="range" id="bgPromoSz" min="10" max="34" step="1" value="19" style="width:100%;" />
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Khuyến mãi</span><span id="bgPromoSzVal" style="color:var(--primary);">20px</span></div>
+                  <input type="range" id="bgPromoSz" min="12" max="34" step="1" value="20" style="width:100%;" />
                 </div>
               </div>
             </div>
@@ -439,7 +466,17 @@
 
           <div class="card">
             <div class="card-title"><span>2. Nội dung bảng giá</span></div>
-            <div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Tên Cửa Hàng / Chi Nhánh</label>
+                <input type="text" id="stStore" value="CỬA HÀNG KIM THÀNH" />
+              </div>
+              <div>
+                <label class="field-label">Thời gian áp dụng</label>
+                <input type="text" id="stDate" value="24/12 - 31/12" />
+              </div>
+            </div>
+            <div class="mt-8">
               <label class="field-label">Tên sản phẩm</label>
               <input type="text" id="stName" value="Nồi Chiên Không Dầu 6.5L Cao Cấp" />
             </div>
@@ -463,9 +500,15 @@
                 <input type="text" id="stBanner" value="GIÁ RẺ QUÁ" />
               </div>
             </div>
-            <div class="mt-8">
-              <label class="field-label">Ưu đãi / Ghi chú</label>
-              <input type="text" id="stPromo" value="Trả chậm 0% • Bảo hành chính hãng 24 tháng" />
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Ưu đãi / Ghi chú</label>
+                <input type="text" id="stPromo" value="Trả chậm 0% • Bảo hành 24 tháng" />
+              </div>
+              <div>
+                <label class="field-label">Mã vạch / QR SP (tuỳ chọn)</label>
+                <input type="text" id="stBarcode" value="8936123456789" placeholder="Để trống nếu tắt mã" />
+              </div>
             </div>
             <div class="grid-2 mt-8">
               <div>
@@ -482,27 +525,42 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Sub-tab 1B: Sticker Bát Giác (5 Mẫu Chuẩn Android + Hàng Đợi Nhiều Tem) -->
+        <div id="sub-oct" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>Xem trước tem trực tiếp</span>
+              <button type="button" id="btnOctBwToggle" class="btn btn-sm" style="background:#0F172A;color:#FFFFFF;padding:5px 11px;font-size:11.5px;">Đang: Đen Trắng</button>
+            </div>
+            <div class="preview-frame" style="padding:10px;background:#F1F5F9;">
+              <canvas id="octCanvas" style="max-width:300px;width:100%;height:auto;display:block;margin:0 auto;"></canvas>
+            </div>
+            <div class="grid-2 mt-8">
+              <label class="btn btn-outline btn-sm" style="width:100%;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+                🖼️ Đổi Logo đỉnh tem
+                <input type="file" id="octLogoFile" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" id="btnClearOctLogo" class="btn btn-soft btn-sm" style="width:100%;">Xóa Logo</button>
+            </div>
+            <div class="grid-2 mt-6">
+              <button type="button" id="btnAddOctQueue" class="btn btn-outline btn-sm" style="width:100%;">➕ Thêm Tem vào DS in</button>
+              <button type="button" id="btnPrintOct" class="btn btn-primary btn-sm" style="width:100%;">🖨️ In Tem (AirPrint)</button>
+            </div>
+          </div>
 
           <div class="card">
             <div class="card-title">
-              <span>3. Xem Trước Bảng Giá (Chuẩn Tỉ Lệ In)</span>
-              <button type="button" id="btnClearStImg" class="btn btn-soft btn-sm">Xóa ảnh SP</button>
+              <span>📋 Danh sách Tem Bát Giác chờ in (<b id="octQueueCount">0</b> tem)</span>
+              <button type="button" id="btnClearOctQueue" class="btn btn-danger-soft btn-sm" style="padding:4px 9px;font-size:11px;">Xóa hết</button>
             </div>
-            <div class="preview-frame" style="padding:8px;">
-              <div id="stickerPreview" class="preview-paper" style="width:100%;"></div>
-            </div>
-            <div class="grid-2 mt-10">
-              <button type="button" id="btnPrintSticker" class="btn btn-primary">🖨️ In Bảng Giá (AirPrint)</button>
-              <button type="button" id="btnSaveBgPng" class="btn btn-soft">💾 Lưu Ảnh PNG</button>
-            </div>
+            <div id="octQueueList" style="font-size:12px;color:var(--muted);">Chưa có tem nào trong hàng đợi. Bấm <b>"➕ Thêm Tem vào DS in"</b> để ghép nhiều tem khác nhau trên 1 tờ A4.</div>
+            <button type="button" id="btnPrintOctQueue" class="btn btn-primary mt-8" style="display:none;width:100%;">🖨️ In Danh Sách Tem Chờ (AirPrint A4)</button>
           </div>
-        </div>
 
-        <!-- Sub-tab 1B: Sticker Bát Giác (5 Mẫu) -->
-        <div id="sub-oct" style="display:none;">
           <div class="card">
-            <div class="card-title"><span>Sticker Bát Giác (Đủ 5 Mẫu Android)</span></div>
-            <label class="field-label">Chọn mẫu Bát Giác</label>
+            <div class="card-title"><span>1. Mẫu Bát Giác (5 kiểu) &amp; phông chữ</span></div>
             <div class="chip-row" id="octModelChips">
               <button type="button" class="chip active" data-oct="pct">Phần Trăm (-00%)</button>
               <button type="button" class="chip" data-oct="under1m">Gạch Giá (&lt;1Tr)</button>
@@ -512,25 +570,26 @@
             </div>
 
             <div class="chip-row mt-8" id="octColorChips">
-              <button type="button" class="chip active" data-ocol="red">Đỏ Vàng Tết</button>
+              <button type="button" class="chip active" data-ocol="bw">🖨️ Đen Trắng (Laser)</button>
+              <button type="button" class="chip" data-ocol="red">Đỏ Vàng Tết</button>
               <button type="button" class="chip" data-ocol="yellow">Vàng Chữ Đỏ</button>
               <button type="button" class="chip" data-ocol="blue">Xanh Hiện Đại</button>
               <button type="button" class="chip" data-ocol="orange">Cam Sale Sốc</button>
             </div>
 
-            <div class="grid-2 mt-10">
+            <div class="mt-8">
+              <label class="field-label">Chọn Font chữ nổi bật (18 font Tiếng Việt):</label>
+              <select id="octFontSelect"></select>
+            </div>
+
+            <div class="grid-2 mt-8">
               <div>
                 <label class="field-label">Dòng đỉnh / Tiêu đề</label>
-                <input type="text" id="octTop" value="GIẢM SỐC" />
+                <input type="text" id="octTop" value="GIÁ RẺ QUÁ" />
               </div>
               <div>
-                <label class="field-label">Icon trang trí</label>
-                <select id="octIcon">
-                  <option value="gift">🎁 Hộp Quà</option>
-                  <option value="fire">🔥 Sale Sốc</option>
-                  <option value="tag">🏷️ Nhãn %</option>
-                  <option value="none">Tắt hình</option>
-                </select>
+                <label class="field-label">Tên sản phẩm (dòng phụ)</label>
+                <input type="text" id="octProdName" value="NỒI CHIÊN KHÔNG DẦU 6.5L CAO" />
               </div>
             </div>
             <div class="grid-2 mt-8">
@@ -540,13 +599,28 @@
               </div>
               <div>
                 <label class="field-label">Giá bán / Trị giá PMH (đ)</label>
-                <input type="number" id="octNew" value="1690000" step="10000" />
+                <input type="number" id="octNew" value="1620000" step="10000" />
               </div>
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Dòng dưới / Ghi chú</label>
-                <input type="text" id="octSub" value="TRẢ CHẬM 0%" />
+                <label class="field-label">Viên thuốc (Tên cửa hàng)</label>
+                <input type="text" id="octSub" value="CỬA HÀNG KIM THÀNH" />
+              </div>
+              <div>
+                <label class="field-label">Thời gian áp dụng</label>
+                <input type="text" id="octDate" value="24/12 - 31/12" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Icon trang trí</label>
+                <select id="octIcon">
+                  <option value="gift">🎁 Hộp Quà</option>
+                  <option value="fire">🔥 Sale Sốc</option>
+                  <option value="tag">🏷️ Nhãn %</option>
+                  <option value="none">Tắt hình</option>
+                </select>
               </div>
               <div>
                 <label class="field-label">Số tem Bát Giác / tờ A4</label>
@@ -559,21 +633,6 @@
                 </select>
               </div>
             </div>
-            <div class="mt-8">
-              <label class="field-label">Chèn Logo đỉnh tem Bát Giác (tuỳ chọn)</label>
-              <div style="display:flex;gap:8px;align-items:center;">
-                <input type="file" id="octLogoFile" accept="image/*" style="font-size:12px;padding:6px;" />
-                <button type="button" id="btnClearOctLogo" class="btn btn-soft btn-sm">Xóa</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>Xem Trước Sticker Bát Giác</span></div>
-            <div class="preview-frame">
-              <div id="octPreview" class="preview-paper" style="max-width:270px;background:transparent;box-shadow:none;"></div>
-            </div>
-            <button type="button" id="btnPrintOct" class="btn btn-primary mt-10">🖨️ In Sticker Bát Giác (AirPrint A4)</button>
           </div>
         </div>
 
@@ -1600,7 +1659,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         for (let r=0; r<size; r++) for (let c=0; c<size; c++) if (mat[r][c]===1) d += `M${c+q},${r+q}h1v1h-1z`;
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" style="width:100%;height:100%;display:block;shape-rendering:crispEdges;"><rect width="${total}" height="${total}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
       }
-      return { toSvg };
+      return { toSvg, buildMatrix };
     })();
 
     const CODE128_PATTERNS = [
@@ -1677,22 +1736,25 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       cashHistory: Array.isArray(saved.cashHistory) ? saved.cashHistory : [],
       tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : JSON.parse(JSON.stringify(DEFAULT_TASKS)),
       bgStyle: saved.bgStyle || "giacheo",
-      bgTheme: saved.bgTheme || "blue",
+      bgTheme: saved.bgTheme || "bw",
       bgFont: saved.bgFont || "Anton",
       bgIcon: saved.bgIcon || "gift",
-      bgTitleSz: typeof saved.bgTitleSz === "number" ? saved.bgTitleSz : 38,
-      bgPriceSz: typeof saved.bgPriceSz === "number" ? saved.bgPriceSz : 74,
-      bgNameSz: typeof saved.bgNameSz === "number" ? saved.bgNameSz : 24,
-      bgPromoSz: typeof saved.bgPromoSz === "number" ? saved.bgPromoSz : 19,
+      bgTitleSz: typeof saved.bgTitleSz === "number" ? saved.bgTitleSz : 42,
+      bgPriceSz: typeof saved.bgPriceSz === "number" ? saved.bgPriceSz : 84,
+      bgNameSz: typeof saved.bgNameSz === "number" ? saved.bgNameSz : 26,
+      bgPromoSz: typeof saved.bgPromoSz === "number" ? saved.bgPromoSz : 20,
+      bgQueue: Array.isArray(saved.bgQueue) ? saved.bgQueue : [],
+      octFont: saved.octFont || "Anton",
+      octQueue: Array.isArray(saved.octQueue) ? saved.octQueue : [],
       muEnabled: !!saved.muEnabled,
       muShowBanner: saved.muShowBanner !== false,
       muAlpha: typeof saved.muAlpha === "number" ? saved.muAlpha : 55,
       muBgData: saved.muBgData || "",
       octModel: saved.octModel || "pct",
-      octColor: saved.octColor || "red",
+      octColor: saved.octColor || "bw",
       qsType: saved.qsType || "qr"
     };
-    let stImgDataUrl = "", octLogoDataUrl = "", spPhotoImg = null, ftPageIdx = 0, alarmFilter = "today";
+    let stImgDataUrl = "", stImgObj = null, octLogoDataUrl = "", octLogoImg = null, spPhotoImg = null, ftPageIdx = 0, alarmFilter = "today";
     safeSave(state);
     const persist = () => safeSave(state);
 
@@ -1949,121 +2011,362 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     // 5. TAB 1A — BẢNG GIÁ v2.2+ (7 MẪU + 3 BỘ MÀU + ẢNH SP)
     // =========================================================================
     const BG_THEMES = {
-      blue:  { head: "#0046B8", head2: "#1D4ED8", accent: "#FFF200", price: "#D80000", soft: "#EFF6FF", border: "#0046B8", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#0046B8", promoFg: "#FFF200", bw: false },
-      red:   { head: "#B91C1C", head2: "#DC2626", accent: "#FEF08A", price: "#B91C1C", soft: "#FEF2F2", border: "#B91C1C", badgeBg: "#FACC15", badgeFg: "#7F1D1D", promoBg: "#991B1B", promoFg: "#FEF08A", bw: false },
-      green: { head: "#047857", head2: "#059669", accent: "#FEF08A", price: "#D80000", soft: "#ECFDF5", border: "#047857", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#047857", promoFg: "#FFFFFF", bw: false },
-      bw:    { head: "#000000", head2: "#111111", accent: "#FFFFFF", price: "#000000", soft: "#FFFFFF", border: "#000000", badgeBg: "#000000", badgeFg: "#FFFFFF", promoBg: "#000000", promoFg: "#FFFFFF", bw: true }
+      bw:    { headBg: "#FFFFFF", headFg: "#000000", border: "#000000", price: "#000000", badgeBg: "#000000", badgeFg: "#FFFFFF", promoBg: "#FFFFFF", promoFg: "#000000", promoBorder: "#000000", bw: true },
+      blue:  { headBg: "#0046B8", headFg: "#FFF200", border: "#0046B8", price: "#D80000", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#EFF6FF", promoFg: "#0F172A", promoBorder: "#0046B8", bw: false },
+      red:   { headBg: "#B91C1C", headFg: "#FEF08A", border: "#B91C1C", price: "#B91C1C", badgeBg: "#FACC15", badgeFg: "#7F1D1D", promoBg: "#FEF2F2", promoFg: "#7F1D1D", promoBorder: "#DC2626", bw: false },
+      green: { headBg: "#047857", headFg: "#FEF08A", border: "#047857", price: "#D80000", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#ECFDF5", promoFg: "#064E3B", promoBorder: "#047857", bw: false }
     };
 
-    function getBgPromoSvg(iconType, sizePx, color) {
-      if (!iconType || iconType === "none") return "";
-      const s = Math.round(sizePx);
-      const c = color || "#FFF200";
-      const paths = {
-        gift: `<rect x="3" y="8" width="18" height="4" rx="1" fill="${c}"/><path d="M5 12h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9z" fill="none" stroke="${c}" stroke-width="2.2"/><line x1="12" y1="8" x2="12" y2="22" stroke="${c}" stroke-width="2.2"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" fill="none" stroke="${c}" stroke-width="2"/>`,
-        burst: `<polygon points="12,1 14.9,6.2 20.8,5.2 18.2,10.5 23,14 17.2,15.6 18.4,21.5 13,18.7 8.5,22.5 8.1,16.6 2.2,15.5 6.4,11.2 4.2,5.6 10,6.6" fill="${c}"/>`,
-        tag: `<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="7.5" cy="7.5" r="2" fill="${c}"/>`,
-        flash: `<polygon points="13,2 3,14 11.5,14 10.5,22 21,10 12.5,10" fill="${c}"/>`,
-        megaphone: `<path d="M3 11v2a1 1 0 0 0 1 1h2l5 5v-6l8 3V6l-8 3H4a1 1 0 0 0-1 1z" fill="${c}"/><path d="M21 9c1.2 1 1.2 5 0 6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`
-      };
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:0 0 auto;display:inline-block;vertical-align:middle;">${paths[iconType] || ""}</svg>`;
+    function drawCanvasPromoIcon(ctx, iconType, cx, cy, sz, color) {
+      if (!iconType || iconType === "none") return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      const r = sz * 0.5;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = Math.max(2, sz * 0.09);
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (iconType === "gift") {
+        // Box body
+        ctx.strokeRect(-r * 0.72, -r * 0.12, r * 1.44, r * 0.92);
+        // Box lid
+        ctx.strokeRect(-r * 0.84, -r * 0.44, r * 1.68, r * 0.32);
+        // Center ribbon
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.44); ctx.lineTo(0, r * 0.8); ctx.stroke();
+        // Bow loops
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.32, -r * 0.62, r * 0.3, r * 0.18, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.32, -r * 0.62, r * 0.3, r * 0.18, 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (iconType === "burst") {
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const rr = i % 2 === 0 ? r * 0.92 : r * 0.48;
+          const a = (i * Math.PI) / 8;
+          if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+          else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+      } else if (iconType === "tag") {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.75, -r * 0.75); ctx.lineTo(r * 0.05, -r * 0.75);
+        ctx.lineTo(r * 0.82, r * 0.02); ctx.lineTo(r * 0.02, r * 0.82);
+        ctx.lineTo(-r * 0.75, r * 0.05); ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.32, r * 0.15, 0, Math.PI * 2); ctx.fill();
+      } else if (iconType === "flash") {
+        ctx.beginPath();
+        ctx.moveTo(r * 0.1, -r * 0.88); ctx.lineTo(-r * 0.65, r * 0.08);
+        ctx.lineTo(0, r * 0.08); ctx.lineTo(-r * 0.15, r * 0.88);
+        ctx.lineTo(r * 0.65, -r * 0.08); ctx.lineTo(0, -r * 0.08);
+        ctx.closePath(); ctx.fill();
+      } else if (iconType === "megaphone") {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.75, -r * 0.25); ctx.lineTo(-r * 0.2, -r * 0.25);
+        ctx.lineTo(r * 0.65, -r * 0.72); ctx.lineTo(r * 0.65, r * 0.72);
+        ctx.lineTo(-r * 0.2, r * 0.25); ctx.lineTo(-r * 0.75, r * 0.25);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
     }
 
-    function buildBgCardHtml(data, scale) {
-      const th = BG_THEMES[state.bgTheme] || BG_THEMES.blue;
-      const s = scale || 1;
-      const fontFam = `"${state.bgFont || "Anton"}", "Be Vietnam Pro", sans-serif`;
-      const bodyFam = `"Be Vietnam Pro", -apple-system, sans-serif`;
+    function drawCode128OnCanvas(ctx, text, x, y, w, h) {
+      const clean = String(text || "").replace(/[^\x20-\x7E]/g, "").slice(0, 24);
+      if (!clean) return;
+      const bits = [CODE128_PATTERNS[104]];
+      let check = 104;
+      for (let i = 0; i < clean.length; i++) {
+        const code = clean.charCodeAt(i) - 32;
+        if (code >= 0 && code < 95) { bits.push(CODE128_PATTERNS[code]); check += code * (i + 1); }
+      }
+      bits.push(CODE128_PATTERNS[check % 103], CODE128_PATTERNS[106]);
+      const pattern = bits.join("");
+      let total = 0;
+      for (let i = 0; i < pattern.length; i++) total += Number(pattern[i]);
+      const barH = h * 0.74;
+      const unit = w / total;
+      let cx = x;
+      ctx.fillStyle = "#000000";
+      for (let i = 0; i < pattern.length; i++) {
+        const bw = Number(pattern[i]) * unit;
+        if (i % 2 === 0) ctx.fillRect(cx, y, bw + 0.2, barH);
+        cx += bw;
+      }
+      ctx.fillStyle = "#000000";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.22))}px "Roboto Mono", monospace`;
+      ctx.fillText(clean, x + w / 2, y + h);
+    }
+
+    function drawQrOnCanvas(ctx, text, x, y, size) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      try {
+        const { size: n, mat } = QR.buildMatrix(clean);
+        const q = 1, total = n + q * 2, unit = size / total;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(x, y, size, size);
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c] === 1) {
+              ctx.fillRect(x + (c + q) * unit, y + (r + q) * unit, unit + 0.35, unit + 0.35);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function drawBgCardOnCanvas(ctx, x, y, W, H, data) {
+      const th = BG_THEMES[data.theme || state.bgTheme] || BG_THEMES.bw;
+      const fontFam = data.font || state.bgFont || "Anton";
+      const style = data.style || state.bgStyle || "giacheo";
+      const iconType = data.icon !== undefined ? data.icon : state.bgIcon;
       const pct = (data.oldP > data.newP && data.oldP > 0) ? Math.round(((data.oldP - data.newP) / data.oldP) * 100) : 0;
       const badgeMap = {
-        giacheo: "GIÁ RẺ QUÁ", samtet: "SẮM TẾT NHÂN ĐÔI ƯU ĐÃI",
+        giacheo: "GIÁ RẺ QUÁ", samtet: "SẮM TẾT X2 ƯU ĐÃI",
         baogia: "TRẢ CHẬM 0% • BAO GIÁ RẺ", tang3: "3 TẦNG GIÁ ƯU ĐÃI",
         phieuqua: "TẶNG PHIẾU MUA HÀNG", tragop0: "TRẢ CHẬM 0% LÃI SUẤT", popup: "SIÊU SALE ĐỒ HỌA"
       };
-      const topBanner = escHtml((data.banner || badgeMap[state.bgStyle] || "GIÁ RẺ QUÁ").toUpperCase());
+      const bannerTxt = (data.banner || badgeMap[style] || "GIÁ RẺ QUÁ").trim().toUpperCase();
+      const scaleRef = W / 840;
 
-      // Exact scaled font sizes driven by the 4 Android-parity sliders
-      const titlePx = Math.round((state.bgTitleSz || 38) * 0.62 * s);
-      const namePx  = Math.round((state.bgNameSz || 24) * 0.62 * s);
-      const pricePx = Math.round((state.bgPriceSz || 74) * 0.64 * s);
-      const promoPx = Math.round((state.bgPromoSz || 19) * 0.62 * s);
-      const oldPx   = Math.max(11, Math.round(pricePx * 0.34));
-      const iconSvg = getBgPromoSvg(state.bgIcon, titlePx * 1.05, th.accent);
+      ctx.save();
+      ctx.translate(x, y);
 
-      const isDoubleFrame = state.bgStyle === "samtet" || state.bgStyle === "popup";
-      const frameStyle = isDoubleFrame
-        ? `border:${Math.max(4, 4.5*s)}px solid ${th.border};outline:${Math.max(2, 2.2*s)}px solid ${th.bw ? "#000" : "#FACC15"};outline-offset:-${Math.max(6, 7*s)}px;`
-        : `border:${Math.max(3.5, 4*s)}px solid ${th.border};`;
+      // Card outer rounded white background + crisp border
+      const rad = Math.round(24 * scaleRef);
+      roundRectPath(ctx, 0, 0, W, H, rad);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
 
-      const imgBlock = data.img
-        ? `<img src="${data.img}" alt="SP" style="max-height:${72*s}px;max-width:64%;object-fit:contain;margin-bottom:${4*s}px;border-radius:${6*s}px;${th.bw ? "filter:grayscale(100%) contrast(125%);" : ""}" />`
-        : "";
+      // Header section (Clean white header with bold black text in B&W mode like Android 1000019121.jpg!)
+      const hdrH = H * 0.19;
+      ctx.fillStyle = th.headBg;
+      ctx.fillRect(0, 0, W, hdrH);
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = Math.max(2, 3.2 * scaleRef);
+      ctx.beginPath(); ctx.moveTo(0, hdrH); ctx.lineTo(W, hdrH); ctx.stroke();
 
-      // Style-specific extra ribbon/block
-      let styleExtraTop = "";
-      let styleExtraMid = "";
-      if (state.bgStyle === "tragop0" || state.bgStyle === "baogia") {
-        styleExtraTop = `<div style="display:flex;justify-content:center;gap:${8*s}px;margin-bottom:${4*s}px;width:100%;">
-          <div style="background:${th.head};color:${th.accent};font-family:${fontFam};font-size:${Math.round(promoPx*1.12)}px;padding:${3*s}px ${10*s}px;border-radius:${6*s}px;letter-spacing:0.03em;">0đ TRẢ TRƯỚC</div>
-          <div style="background:${th.badgeBg};color:${th.badgeFg};font-family:${fontFam};font-size:${Math.round(promoPx*1.12)}px;padding:${3*s}px ${10*s}px;border-radius:${6*s}px;letter-spacing:0.03em;">0% LÃI SUẤT</div>
-        </div>`;
-      } else if (state.bgStyle === "samtet") {
-        styleExtraTop = `<div style="display:inline-block;background:${th.badgeBg};color:${th.badgeFg};font-family:${bodyFam};font-weight:900;font-size:${Math.round(promoPx*0.92)}px;padding:${2.5*s}px ${12*s}px;border-radius:999px;margin-bottom:${4*s}px;border:${1.5*s}px solid ${th.border};">★ SẮM TẾT X2 ƯU ĐÃI ★</div>`;
-      } else if (state.bgStyle === "popup") {
-        styleExtraTop = `<div style="display:inline-block;background:${th.bw ? "#000" : "#FACC15"};color:${th.bw ? "#FFF" : "#991B1B"};font-family:${fontFam};font-size:${Math.round(promoPx*1.05)}px;padding:${2*s}px ${14*s}px;border-radius:${6*s}px;transform:rotate(-2deg);margin-bottom:${4*s}px;letter-spacing:0.04em;">⚡ GIÁ SỐC HÔM NAY ⚡</div>`;
+      // Header title + promo icon (measured together so icon sits right next to text like Android!)
+      const titleBase = Math.round((data.titleSz || state.bgTitleSz || 42) * 1.48 * scaleRef);
+      ctx.font = `900 ${titleBase}px "${fontFam}", Impact, "Arial Black", sans-serif`;
+      let tw = ctx.measureText(bannerTxt).width;
+      const iconSz = (iconType && iconType !== "none") ? titleBase * 0.85 : 0;
+      const maxHdrW = W * 0.86 - (iconSz ? iconSz + 18 * scaleRef : 0);
+      let effTitle = titleBase;
+      if (tw > maxHdrW && tw > 0) {
+        effTitle = Math.max(18, Math.floor(titleBase * (maxHdrW / tw)));
+        ctx.font = `900 ${effTitle}px "${fontFam}", Impact, "Arial Black", sans-serif`;
+        tw = ctx.measureText(bannerTxt).width;
+      }
+      const effIconSz = (iconType && iconType !== "none") ? effTitle * 0.82 : 0;
+      const totalHdrW = tw + (effIconSz ? effIconSz + 16 * scaleRef : 0);
+      const startX = (W - totalHdrW) / 2;
+      if (effIconSz) {
+        drawCanvasPromoIcon(ctx, iconType, startX + effIconSz / 2, hdrH / 2, effIconSz, th.headFg);
+      }
+      ctx.fillStyle = th.headFg;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(bannerTxt, startX + (effIconSz ? effIconSz + 16 * scaleRef : 0), hdrH / 2 + 2 * scaleRef);
+
+      // Store Name (like ĐMX-VÕ THỊ SÁU in Android 1000019121.jpg)
+      let cy = hdrH + H * 0.055;
+      const storeTxt = (data.store || "").trim().toUpperCase();
+      if (storeTxt) {
+        ctx.fillStyle = th.bw ? "#475569" : th.border;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 ${Math.round(20 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+        ctx.fillText(storeTxt, W / 2, cy);
+        cy += H * 0.052;
       }
 
-      if ((state.bgStyle === "tang3" || state.bgStyle === "phieuqua") && data.extra) {
-        const lbl = state.bgStyle === "phieuqua" ? `🎁 TẶNG PMH: ${escHtml(data.extra)}` : `🔥 GIÁ CUỐI CHỈ CÒN: ${escHtml(data.extra)}`;
-        styleExtraMid = `<div style="margin-top:${5*s}px;background:${th.badgeBg};color:${th.badgeFg};font-family:${bodyFam};font-weight:900;font-size:${Math.round(promoPx*1.1)}px;padding:${4*s}px ${14*s}px;border-radius:${8*s}px;border:${2*s}px dashed ${th.bw ? "#FFF" : "#FEF08A"};">${lbl}</div>`;
+      // Optional product image
+      if (data.imgObj) {
+        const maxIH = H * 0.14, maxIW = W * 0.35;
+        const r = Math.min(maxIW / data.imgObj.width, maxIH / data.imgObj.height);
+        const dw = data.imgObj.width * r, dh = data.imgObj.height * r;
+        ctx.save();
+        if (th.bw) ctx.filter = "grayscale(100%) contrast(125%)";
+        ctx.drawImage(data.imgObj, (W - dw) / 2, cy - dh * 0.2, dw, dh);
+        ctx.restore();
+        cy += dh + H * 0.025;
       }
 
-      // Diagonal strike old price + bold % badge
-      const oldPriceRow = data.oldP > data.newP
-        ? `<div style="display:flex;align-items:center;justify-content:center;gap:${10*s}px;margin-bottom:${2*s}px;">
-            <span style="position:relative;display:inline-block;font-family:${bodyFam};font-size:${oldPx}px;color:${th.bw ? "#111" : "#475569"};font-weight:900;padding:0 ${4*s}px;">
-              ${fmtVnd(data.oldP)}
-              <span style="position:absolute;left:-${2*s}px;right:-${2*s}px;top:50%;height:${Math.max(2.5, 3*s)}px;background:${th.bw ? "#000" : "#DC2626"};transform:rotate(-5deg);"></span>
-            </span>
-            <span style="background:${th.badgeBg};color:${th.badgeFg};font-family:${fontFam};font-size:${Math.round(oldPx*0.95)}px;padding:${2*s}px ${9*s}px;border-radius:${7*s}px;letter-spacing:0.03em;">-${pct}%</span>
-          </div>`
-        : "";
+      // Product Name (bold, clean)
+      const nameBase = Math.round((data.nameSz || state.bgNameSz || 26) * 1.18 * scaleRef);
+      drawFitText(ctx, data.name || "Sản phẩm", W / 2, cy, W * 0.88, nameBase, "Be Vietnam Pro", "900", "#000000", null, 0, null);
+      cy += H * 0.075;
 
-      const promoFooter = data.promo
-        ? `<div style="margin-top:${6*s}px;background:${th.bw ? "#000" : th.promoBg};color:${th.bw ? "#FFF" : th.promoFg};font-family:${bodyFam};font-size:${promoPx}px;font-weight:900;padding:${6*s}px ${12*s}px;border-radius:${9*s}px;width:100%;line-height:1.25;">${escHtml(data.promo)}</div>`
-        : "";
+      // Style-specific extra badge (Trả chậm 0%, Sắm Tết, Popup)
+      if (style === "tragop0" || style === "baogia") {
+        const bw2 = W * 0.34, bh2 = H * 0.052;
+        roundRectPath(ctx, W / 2 - bw2 - 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
+        ctx.fillStyle = th.bw ? "#000000" : th.headBg; ctx.fill();
+        drawFitText(ctx, "0đ TRẢ TRƯỚC", W / 2 - bw2 / 2 - 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.62, fontFam, "900", "#FFFFFF", null, 0, null);
+        roundRectPath(ctx, W / 2 + 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
+        ctx.fillStyle = th.badgeBg; ctx.fill();
+        drawFitText(ctx, "0% LÃI SUẤT", W / 2 + bw2 / 2 + 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.62, fontFam, "900", th.badgeFg, null, 0, null);
+        cy += H * 0.068;
+      }
 
-      return `
-        <div style="width:100%;height:100%;${frameStyle}border-radius:${12*s}px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF;font-family:${bodyFam};">
-          <div style="background:linear-gradient(90deg,${th.head},${th.head2});color:${th.accent};padding:${9*s}px ${10*s}px;display:flex;align-items:center;justify-content:center;gap:${10*s}px;border-bottom:${Math.max(3, 3.5*s)}px solid ${th.bw ? "#000" : "#FACC15"};">
-            ${iconSvg}
-            <span style="font-family:${fontFam};font-size:${titlePx}px;line-height:1.05;letter-spacing:0.04em;text-align:center;">${topBanner}</span>
-            ${iconSvg}
-          </div>
-          <div style="flex:1;padding:${10*s}px ${14*s}px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;text-align:center;">
-            ${styleExtraTop}
-            ${imgBlock}
-            <div style="font-family:${bodyFam};font-size:${namePx}px;font-weight:900;color:#000000;line-height:1.2;max-width:100%;">${escHtml(data.name)}</div>
-            <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
-              ${oldPriceRow}
-              <div style="font-family:${fontFam};font-size:${pricePx}px;color:${th.price};letter-spacing:0.01em;line-height:0.98;margin-top:${2*s}px;${th.bw ? "" : "text-shadow:0 2px 0 rgba(0,0,0,0.08);"}">${fmtVnd(data.newP)}</div>
-              ${styleExtraMid}
-            </div>
-            ${promoFooter}
-          </div>
-          <div style="background:${th.bw ? "#FFFFFF" : "#F8FAFC"};border-top:${Math.max(1.5, 1.5*s)}px solid ${th.bw ? "#000" : "#E2E8F0"};text-align:center;font-size:${Math.round(9.5*s)}px;font-weight:800;color:${th.bw ? "#000" : "#475569"};padding:${3.5*s}px;">App được thực hiện bởi 23185 - Kim Thành</div>
-        </div>`;
+      // Old price + dark pill -32% badge (exact Android 1000019121.jpg!)
+      if (data.oldP > data.newP) {
+        const oldStr = fmtVnd(data.oldP);
+        const pctStr = `-${pct}%`;
+        const oldSz = Math.round(28 * scaleRef);
+        ctx.font = `800 ${oldSz}px "Be Vietnam Pro", -apple-system, sans-serif`;
+        const ow = ctx.measureText(oldStr).width;
+        const pillW = Math.round(92 * scaleRef), pillH = Math.round(38 * scaleRef);
+        const gap = Math.round(14 * scaleRef);
+        const rowStartX = (W - (ow + gap + pillW)) / 2;
+
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(oldStr, rowStartX, cy);
+        // Strikethrough line
+        ctx.strokeStyle = th.bw ? "#000000" : "#DC2626";
+        ctx.lineWidth = Math.max(2, 3 * scaleRef);
+        ctx.beginPath(); ctx.moveTo(rowStartX - 4 * scaleRef, cy + 2 * scaleRef); ctx.lineTo(rowStartX + ow + 4 * scaleRef, cy - 3 * scaleRef); ctx.stroke();
+
+        // Pill -32%
+        const px = rowStartX + ow + gap;
+        roundRectPath(ctx, px, cy - pillH / 2, pillW, pillH, pillH / 2);
+        ctx.fillStyle = th.badgeBg; ctx.fill();
+        ctx.fillStyle = th.badgeFg;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `900 ${Math.round(21 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+        ctx.fillText(pctStr, px + pillW / 2, cy);
+        cy += H * 0.095;
+      } else {
+        cy += H * 0.03;
+      }
+
+      // GIANT PROMO PRICE (exact Android 1000019121.jpg!)
+      const priceStr = fmtVnd(data.newP);
+      const priceBase = Math.round((data.priceSz || state.bgPriceSz || 84) * 1.48 * scaleRef);
+      drawFitText(ctx, priceStr, W / 2, cy + H * 0.035, W * 0.88, priceBase, fontFam, "900", th.price, null, 0, null);
+      cy += H * 0.145;
+
+      // Tier 3 / PMH ribbon if tang3 or phieuqua
+      if ((style === "tang3" || style === "phieuqua") && data.extra) {
+        const lbl = style === "phieuqua" ? `TẶNG PMH: ${data.extra}` : `GIÁ CUỐI CHỈ CÒN: ${data.extra}`;
+        const rw = W * 0.72, rh = H * 0.056;
+        roundRectPath(ctx, (W - rw) / 2, cy - rh / 2, rw, rh, 10 * scaleRef);
+        ctx.fillStyle = th.badgeBg; ctx.fill();
+        drawFitText(ctx, lbl, W / 2, cy, rw * 0.9, rh * 0.56, "Be Vietnam Pro", "900", th.badgeFg, null, 0, null);
+        cy += H * 0.068;
+      }
+
+      // Date line: "Áp dụng: 24/12 - 31/12"
+      const dateStr = (data.date || "").trim();
+      if (dateStr) {
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = `700 ${Math.round(20 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+        ctx.fillText(`Áp dụng: ${dateStr}`, W / 2, cy);
+      }
+
+      // Bottom Footer Row: [Promo Box with Gift Icon] + [Code128 Barcode] + [QR Code] (EXACT Android 1000019121.jpg!)
+      const footY = H * 0.77;
+      const footH = H * 0.155;
+      const padX = W * 0.045;
+      const bcVal = (data.barcode || "").trim();
+      const qrSize = bcVal ? footH * 0.92 : 0;
+      const bcW = bcVal ? W * 0.24 : 0;
+      const gapF = 12 * scaleRef;
+      const promoW = W - padX * 2 - (bcVal ? (bcW + qrSize + gapF * 2) : 0);
+
+      // Promo Box
+      roundRectPath(ctx, padX, footY, promoW, footH, 14 * scaleRef);
+      ctx.fillStyle = th.promoBg;
+      ctx.fill();
+      ctx.strokeStyle = th.promoBorder;
+      ctx.lineWidth = Math.max(2, 3 * scaleRef);
+      ctx.stroke();
+
+      const pIconSz = footH * 0.38;
+      drawCanvasPromoIcon(ctx, iconType === "none" ? "gift" : iconType, padX + pIconSz * 0.85, footY + footH / 2, pIconSz, th.promoFg);
+      // Wrap promo text cleanly into 1–2 lines
+      const promoText = (data.promo || "Trả chậm 0% • Bảo hành 24 tháng").trim();
+      const pTextX = padX + pIconSz * 1.65;
+      const pTextMaxW = promoW - pIconSz * 1.9;
+      const promoSz = Math.round((data.promoSz || state.bgPromoSz || 20) * 1.15 * scaleRef);
+      ctx.fillStyle = th.promoFg;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.font = `900 ${promoSz}px "Be Vietnam Pro", -apple-system, sans-serif`;
+      const words = promoText.split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width > pTextMaxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      const showLines = lines.slice(0, 2);
+      const lh = promoSz * 1.24;
+      const sy = footY + footH / 2 - ((showLines.length - 1) * lh) / 2;
+      showLines.forEach((ln, idx) => {
+        ctx.fillText(ln, pTextX, sy + idx * lh, pTextMaxW);
+      });
+
+      // Barcode + QR boxes
+      if (bcVal) {
+        const bcX = padX + promoW + gapF;
+        roundRectPath(ctx, bcX, footY, bcW, footH, 10 * scaleRef);
+        ctx.fillStyle = "#FFFFFF"; ctx.fill();
+        ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = Math.max(1, 1.5 * scaleRef); ctx.stroke();
+        drawCode128OnCanvas(ctx, bcVal, bcX + 8 * scaleRef, footY + 10 * scaleRef, bcW - 16 * scaleRef, footH - 18 * scaleRef);
+
+        const qrX = bcX + bcW + gapF;
+        roundRectPath(ctx, qrX, footY + (footH - qrSize) / 2, qrSize, qrSize, 8 * scaleRef);
+        ctx.fillStyle = "#FFFFFF"; ctx.fill();
+        ctx.strokeStyle = "#CBD5E1"; ctx.stroke();
+        drawQrOnCanvas(ctx, bcVal, qrX + 5 * scaleRef, footY + (footH - qrSize) / 2 + 5 * scaleRef, qrSize - 10 * scaleRef);
+      }
+
+      // Signature bottom line
+      ctx.fillStyle = "#64748B";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `700 ${Math.round(16 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
+      ctx.fillText("23185 - Kim Thành", W / 2, H * 0.96);
+
+      ctx.restore();
+      // Outer crisp border stroke
+      roundRectPath(ctx, 1.5 * scaleRef, 1.5 * scaleRef, W - 3 * scaleRef, H - 3 * scaleRef, rad);
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = Math.max(3, 4.5 * scaleRef);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function currentBgData() {
       return {
+        store: document.getElementById("stStore").value || "",
+        date: document.getElementById("stDate").value || "",
         name: document.getElementById("stName").value || "Sản phẩm",
         oldP: Number(document.getElementById("stOldPrice").value) || 0,
         newP: Number(document.getElementById("stNewPrice").value) || 0,
         extra: document.getElementById("stExtraPrice").value || "",
         promo: document.getElementById("stPromo").value || "",
         banner: document.getElementById("stBanner").value || "",
-        img: stImgDataUrl
+        barcode: document.getElementById("stBarcode").value || "",
+        style: state.bgStyle,
+        theme: state.bgTheme,
+        font: state.bgFont,
+        icon: state.bgIcon,
+        titleSz: state.bgTitleSz,
+        priceSz: state.bgPriceSz,
+        nameSz: state.bgNameSz,
+        promoSz: state.bgPromoSz,
+        imgObj: stImgObj
       };
     }
 
@@ -2072,133 +2375,312 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.getElementById("bgPriceSzVal").textContent = state.bgPriceSz + "px";
       document.getElementById("bgNameSzVal").textContent = state.bgNameSz + "px";
       document.getElementById("bgPromoSzVal").textContent = state.bgPromoSz + "px";
+      const isBw = state.bgTheme === "bw";
+      const btnBw = document.getElementById("btnBgBwToggle");
+      if (btnBw) {
+        btnBw.textContent = isBw ? "Đang: Đen Trắng" : "Đang: Có Màu";
+        btnBw.style.background = isBw ? "#0F172A" : "#1D4ED8";
+      }
+      const cv = document.getElementById("bgCanvas");
+      if (!cv) return;
       const layout = document.getElementById("stLayout").value;
-      const ratio = layout === "A4" ? "210/297" : "210/148";
-      document.getElementById("stickerPreview").innerHTML = `<div style="aspect-ratio:${ratio};width:100%;">${buildBgCardHtml(currentBgData(), layout === "A4" ? 1.08 : 0.92)}</div>`;
+      cv.width = 840;
+      cv.height = layout === "A4" ? 1120 : 620;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      drawBgCardOnCanvas(ctx, 8, 8, cv.width - 16, cv.height - 16, currentBgData());
+    }
+
+    function renderBgQueueUI() {
+      const q = state.bgQueue || [];
+      document.getElementById("bgQueueCount").textContent = String(q.length);
+      const list = document.getElementById("bgQueueList");
+      const btnP = document.getElementById("btnPrintBgQueue");
+      if (!q.length) {
+        list.innerHTML = 'Chưa có SP nào trong hàng đợi. Bấm <b>"➕ Thêm SP vào DS in"</b> để ghép nhiều sản phẩm khác nhau lên cùng 1 tờ A4.';
+        btnP.style.display = "none";
+        return;
+      }
+      btnP.style.display = "block";
+      btnP.textContent = `🖨️ In Danh Sách Chờ (${q.length} SP) Lên A4`;
+      list.innerHTML = q.map((item, idx) => `
+        <div class="list-row">
+          <div style="min-width:0;flex:1;"><b>${idx + 1}. ${escHtml(item.name)}</b><div style="font-size:11px;color:#DC2626;font-weight:800;">${fmtVnd(item.newP)} ${item.oldP > item.newP ? `<span style="color:#64748B;text-decoration:line-through;font-weight:600;">${fmtVnd(item.oldP)}</span>` : ""}</div></div>
+          <button type="button" class="btn btn-danger-soft btn-sm" data-del-bgq="${idx}">Xóa</button>
+        </div>`).join("");
+    }
+
+    function buildBgPrintCanvases(items, layout) {
+      const perPage = layout === "A4" ? 1 : layout === "A5" ? 2 : 4;
+      const canvases = [];
+      const PW = 1654, PH = 2339, pad = 48, gap = 36;
+      for (let i = 0; i < items.length; i += perPage) {
+        const chunk = items.slice(i, i + perPage);
+        const cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, PW, PH);
+        if (layout === "A4") {
+          drawBgCardOnCanvas(ctx, pad, pad, PW - pad * 2, PH - pad * 2, chunk[0]);
+        } else if (layout === "A5") {
+          const cw = PW - pad * 2, ch = (PH - pad * 2 - gap) / 2;
+          chunk.forEach((it, idx) => drawBgCardOnCanvas(ctx, pad, pad + idx * (ch + gap), cw, ch, it));
+        } else {
+          const cw = (PW - pad * 2 - gap) / 2, ch = (PH - pad * 2 - gap) / 2;
+          chunk.forEach((it, idx) => {
+            const r = Math.floor(idx / 2), c = idx % 2;
+            drawBgCardOnCanvas(ctx, pad + c * (cw + gap), pad + r * (ch + gap), cw, ch, it);
+          });
+        }
+        canvases.push(cv);
+      }
+      return canvases;
     }
 
     function printSticker() {
       const layout = document.getElementById("stLayout").value;
-      const d = currentBgData();
-      let inner = "";
-      if (layout === "A4") inner = `<div style="padding:7mm;width:210mm;height:297mm;">${buildBgCardHtml(d, 2.35)}</div>`;
-      else if (layout === "A5") inner = `<div style="padding:6mm;width:210mm;height:297mm;display:grid;grid-template-rows:1fr 1fr;gap:5mm;">${buildBgCardHtml(d, 1.65)}${buildBgCardHtml(d, 1.65)}</div>`;
-      else inner = `<div style="padding:6mm;width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5mm;">${buildBgCardHtml(d, 1.08).repeat(4)}</div>`;
-      triggerAirPrint(`<div class="print-page">${inner}</div>`);
+      const perPage = layout === "A4" ? 1 : layout === "A5" ? 2 : 4;
+      const cur = currentBgData();
+      const items = Array.from({ length: perPage }, () => cur);
+      const canvases = buildBgPrintCanvases(items, layout);
+      triggerAirPrintFromCanvases(canvases, `BangGia_${layout}_KimThanh.pdf`);
+    }
+
+    function printBgQueue() {
+      const q = state.bgQueue || [];
+      if (!q.length) { showToast("Danh sách chờ in đang trống!"); return; }
+      const layout = document.getElementById("stLayout").value;
+      const canvases = buildBgPrintCanvases(q, layout);
+      triggerAirPrintFromCanvases(canvases, `BangGia_DS_${q.length}SP_KimThanh.pdf`);
     }
 
     async function saveBgAsPng() {
-      if (typeof window.html2canvas !== "function") {
-        showToast("Đang tải bộ xuất ảnh, anh thử lại sau 2 giây nhé!");
-        return;
-      }
-      const holder = document.createElement("div");
-      holder.style.cssText = "position:fixed;left:-9999px;top:0;width:840px;height:592px;background:#fff;";
-      holder.innerHTML = buildBgCardHtml(currentBgData(), 2.1);
-      document.body.appendChild(holder);
-      try {
-        const cv = await window.html2canvas(holder, { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", width: 840, height: 592 });
-        document.body.removeChild(holder);
-        await downloadCanvasPng(cv, "BangGia_KimThanh.png");
-      } catch (e) {
-        if (holder.parentNode) holder.parentNode.removeChild(holder);
-        showToast("Không thể xuất ảnh PNG lúc này.");
-      }
+      const cv = document.createElement("canvas");
+      const layout = document.getElementById("stLayout").value;
+      cv.width = 1260;
+      cv.height = layout === "A4" ? 1680 : 930;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      drawBgCardOnCanvas(ctx, 16, 16, cv.width - 32, cv.height - 32, currentBgData());
+      await downloadCanvasPng(cv, "BangGia_KimThanh.png");
     }
 
     // =========================================================================
     // 6. TAB 1B — STICKER BÁT GIÁC (5 MẪU CHUẨN ANDROID)
     // =========================================================================
     const OCT_COLORS = {
-      red:    { fill: "#DC2626", stroke: "#FACC15", text: "#FFFFFF", hi: "#FEF08A", badgeBg: "#FACC15", badgeFg: "#991B1B" },
-      yellow: { fill: "#FACC15", stroke: "#DC2626", text: "#0F172A", hi: "#DC2626", badgeBg: "#DC2626", badgeFg: "#FFFFFF" },
-      blue:   { fill: "#1D4ED8", stroke: "#FACC15", text: "#FFFFFF", hi: "#FEF08A", badgeBg: "#FACC15", badgeFg: "#1E3A8A" },
-      orange: { fill: "#EA580C", stroke: "#FEF08A", text: "#FFFFFF", hi: "#FEF08A", badgeBg: "#FFFFFF", badgeFg: "#C2410C" }
+      bw:     { fill: "#FFFFFF", stroke: "#000000", hi: "#000000", text: "#000000", badgeBg: "#000000", badgeFg: "#FFFFFF", bw: true },
+      red:    { fill: "#DC2626", stroke: "#FACC15", hi: "#FEF08A", text: "#FFFFFF", badgeBg: "#FACC15", badgeFg: "#991B1B", bw: false },
+      yellow: { fill: "#FACC15", stroke: "#DC2626", hi: "#DC2626", text: "#7F1D1D", badgeBg: "#DC2626", badgeFg: "#FFFFFF", bw: false },
+      blue:   { fill: "#1D4ED8", stroke: "#93C5FD", hi: "#FEF08A", text: "#FFFFFF", badgeBg: "#FACC15", badgeFg: "#1E3A8A", bw: false },
+      orange: { fill: "#EA580C", stroke: "#FEF08A", hi: "#FFFFFF", text: "#FEF08A", badgeBg: "#7C2D12", badgeFg: "#FEF08A", bw: false }
     };
 
-    function fmtShortPrice(val) {
-      const n = Math.round(Number(val) || 0);
-      if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 2).replace(/\.?0+$/, "").replace(".", ",") + " Tr";
-      if (n >= 1000) return Math.round(n / 1000).toLocaleString("vi-VN") + "K";
-      return n + "đ";
+    function octPolygonPath(ctx, cx, cy, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        // Vertical top-point octagon (matches Android 1000019122.jpg!)
+        const a = -Math.PI / 2 + (i * Math.PI) / 4;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
     }
 
-    function buildOctagonSvg() {
-      const col = OCT_COLORS[state.octColor] || OCT_COLORS.red;
-      const model = state.octModel;
-      const topTxt = escHtml(document.getElementById("octTop").value || "GIẢM SỐC");
-      const oldP = Number(document.getElementById("octOld").value) || 0;
-      const newP = Number(document.getElementById("octNew").value) || 0;
-      const subTxt = escHtml(document.getElementById("octSub").value || "");
-      const iconKey = document.getElementById("octIcon").value;
-      const iconMap = { gift: "🎁", fire: "🔥", tag: "🏷️", none: "" };
-      const iconChar = iconMap[iconKey] || "";
-      const pct = (oldP > newP && oldP > 0) ? Math.round(((oldP - newP) / oldP) * 100) : 25;
+    function drawOctagonOnCanvas(ctx, x, y, S, data) {
+      const col = OCT_COLORS[data.color || state.octColor] || OCT_COLORS.bw;
+      const model = data.model || state.octModel || "pct";
+      const fontFam = data.font || state.octFont || "Anton";
+      const topTxt = (data.top || "GIÁ RẺ QUÁ").trim().toUpperCase();
+      const prodTxt = (data.prodName || "").trim().toUpperCase();
+      const oldP = Number(data.oldP) || 0;
+      const newP = Number(data.newP) || 0;
+      const subTxt = (data.sub || "").trim().toUpperCase();
+      const dateTxt = (data.date || "").trim();
+      const pct = (oldP > newP && oldP > 0) ? Math.round(((oldP - newP) / oldP) * 100) : 35;
 
-      // Octagon polygon points in 200x200 viewBox
-      const outerPts = "60,6 140,6 194,60 194,140 140,194 60,194 6,140 6,60";
-      const innerPts = "64,14 136,14 186,64 186,136 136,186 64,186 14,136 14,64";
+      ctx.save();
+      ctx.translate(x, y);
+      const cx = S / 2, cy = S / 2;
 
-      const logoEl = octLogoDataUrl
-        ? `<image href="${octLogoDataUrl}" x="76" y="18" width="48" height="22" preserveAspectRatio="xMidYMid meet"/>`
-        : `<text x="100" y="38" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="14" fill="${col.hi}">${iconChar} ${topTxt}</text>`;
+      // Triple concentric octagon border (EXACT Android 1000019122.jpg!)
+      octPolygonPath(ctx, cx, cy, S * 0.465);
+      ctx.fillStyle = col.fill;
+      ctx.fill();
+      ctx.strokeStyle = col.stroke;
+      ctx.lineWidth = Math.max(4, S * 0.015);
+      ctx.lineJoin = "miter";
+      ctx.stroke();
 
-      let centerEl = "";
-      if (model === "pct") {
-        centerEl = `
-          <text x="100" y="114" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="56" fill="${col.hi}">-${pct}%</text>
-          <text x="100" y="142" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="16" fill="${col.text}">CHỈ CÒN ${escHtml(fmtVnd(newP))}</text>`;
-      } else if (model === "under1m") {
-        centerEl = `
-          <text x="100" y="76" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="17" fill="${col.text}" text-decoration="line-through" opacity="0.85">${escHtml(fmtVnd(oldP))}</text>
-          <text x="100" y="124" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="44" fill="${col.hi}">${escHtml(fmtShortPrice(newP))}</text>`;
-      } else if (model === "over1m") {
-        const trieu = Math.floor(newP / 1000000);
-        const nghin = String(Math.floor((newP % 1000000) / 1000)).padStart(3, "0");
-        centerEl = `
-          <text x="100" y="72" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="15" fill="${col.text}" text-decoration="line-through" opacity="0.85">${escHtml(fmtVnd(oldP))}</text>
-          <text x="100" y="120" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="38" fill="${col.hi}">${trieu}.${nghin}<tspan font-size="18">K</tspan></text>
-          <text x="100" y="141" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="13" fill="${col.text}">TIẾT KIỆM -${pct}%</text>`;
-      } else if (model === "pmh") {
-        centerEl = `
-          <text x="100" y="74" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="16" fill="${col.text}">TẶNG PHIẾU MUA HÀNG</text>
-          <text x="100" y="122" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="36" fill="${col.hi}">${escHtml(fmtShortPrice(newP))}</text>
-          <text x="100" y="142" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="13" fill="${col.text}">TRỪ THẲNG VÀO GIÁ</text>`;
+      octPolygonPath(ctx, cx, cy, S * 0.435);
+      ctx.lineWidth = Math.max(2, S * 0.007);
+      ctx.stroke();
+
+      octPolygonPath(ctx, cx, cy, S * 0.412);
+      ctx.lineWidth = Math.max(2.5, S * 0.009);
+      ctx.stroke();
+
+      // Top Logo Circle Badge (exact Android 1000019122.jpg!)
+      const logoR = S * 0.056;
+      const logoY = S * 0.145;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, logoY, logoR, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF"; ctx.fill();
+      ctx.strokeStyle = col.stroke; ctx.lineWidth = Math.max(2, S * 0.008); ctx.stroke();
+      if (data.logoImg) {
+        ctx.clip();
+        ctx.drawImage(data.logoImg, cx - logoR, logoY - logoR, logoR * 2, logoR * 2);
       } else {
-        centerEl = `
-          <text x="100" y="74" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="20" fill="${col.hi}">GIÁ RẺ QUÁ</text>
-          <text x="100" y="116" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="30" fill="${col.text}">${escHtml(fmtVnd(newP))}</text>
-          <text x="100" y="139" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="13" fill="${col.hi}">BAO GIÁ TOÀN THỊ TRƯỜNG</text>`;
+        drawCanvasPromoIcon(ctx, data.icon === "none" ? "gift" : (data.icon || "gift"), cx, logoY, logoR * 1.2, col.stroke);
+      }
+      ctx.restore();
+
+      // Top Headline ("GIÁ RẺ QUÁ")
+      drawFitText(ctx, topTxt, cx, S * 0.265, S * 0.56, S * 0.105, fontFam, "900", col.hi, null, 0, null);
+
+      // Product Name sub-line
+      if (prodTxt) {
+        drawFitText(ctx, prodTxt, cx, S * 0.345, S * 0.64, S * 0.036, "Be Vietnam Pro", "900", col.text, null, 0, null);
       }
 
-      const bottomBadge = subTxt ? `
-        <rect x="40" y="152" width="120" height="22" rx="11" fill="${col.badgeBg}"/>
-        <text x="100" y="167" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="11.5" fill="${col.badgeFg}">${subTxt}</text>` : "";
+      // Main Giant Center (5 Models)
+      if (model === "pct") {
+        drawFitText(ctx, `-${pct}%`, cx, S * 0.505, S * 0.68, S * 0.245, fontFam, "900", col.hi, null, 0, null);
+      } else if (model === "under1m") {
+        if (oldP > newP) {
+          drawFitText(ctx, fmtVnd(oldP), cx, S * 0.41, S * 0.5, S * 0.052, "Be Vietnam Pro", "800", col.text, null, 0, null);
+          ctx.strokeStyle = col.hi; ctx.lineWidth = Math.max(2, S * 0.008);
+          ctx.beginPath(); ctx.moveTo(cx - S * 0.16, S * 0.41); ctx.lineTo(cx + S * 0.16, S * 0.41); ctx.stroke();
+        }
+        drawFitText(ctx, fmtShortPrice(newP), cx, S * 0.535, S * 0.68, S * 0.195, fontFam, "900", col.hi, null, 0, null);
+      } else if (model === "over1m") {
+        if (oldP > newP) {
+          drawFitText(ctx, fmtVnd(oldP), cx, S * 0.405, S * 0.5, S * 0.048, "Be Vietnam Pro", "800", col.text, null, 0, null);
+        }
+        drawFitText(ctx, fmtVnd(newP), cx, S * 0.525, S * 0.68, S * 0.145, fontFam, "900", col.hi, null, 0, null);
+      } else if (model === "pmh") {
+        drawFitText(ctx, "TẶNG PMH", cx, S * 0.415, S * 0.56, S * 0.068, fontFam, "900", col.text, null, 0, null);
+        drawFitText(ctx, fmtShortPrice(newP), cx, S * 0.54, S * 0.68, S * 0.185, fontFam, "900", col.hi, null, 0, null);
+      } else {
+        drawFitText(ctx, fmtVnd(newP), cx, S * 0.515, S * 0.68, S * 0.155, fontFam, "900", col.hi, null, 0, null);
+      }
 
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" style="width:100%;height:100%;display:block;">
-        <polygon points="${outerPts}" fill="${col.fill}" stroke="${col.stroke}" stroke-width="5" stroke-linejoin="round"/>
-        <polygon points="${innerPts}" fill="none" stroke="${col.stroke}" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/>
-        ${logoEl}${centerEl}${bottomBadge}
-      </svg>`;
+      // Store Pill ("CỬA HÀNG KIM THÀNH")
+      if (subTxt) {
+        const pw = S * 0.54, ph = S * 0.072, py = S * 0.685;
+        roundRectPath(ctx, cx - pw / 2, py - ph / 2, pw, ph, 12 * (S / 600));
+        ctx.fillStyle = col.badgeBg; ctx.fill();
+        drawFitText(ctx, subTxt, cx, py, pw * 0.9, ph * 0.56, "Be Vietnam Pro", "900", col.badgeFg, null, 0, null);
+      }
+
+      // Date lines ("THỜI GIAN ÁP DỤNG: 24/12 - 31/12")
+      if (dateTxt) {
+        drawFitText(ctx, "THỜI GIAN ÁP DỤNG:", cx, S * 0.765, S * 0.52, S * 0.032, "Be Vietnam Pro", "900", col.text, null, 0, null);
+        drawFitText(ctx, dateTxt, cx, S * 0.812, S * 0.48, S * 0.042, "Be Vietnam Pro", "900", col.text, null, 0, null);
+      }
+
+      // Signature bottom
+      drawFitText(ctx, "23185 - Kim Thành", cx, S * 0.865, S * 0.36, S * 0.024, "Be Vietnam Pro", "700", "#64748B", null, 0, null);
+
+      ctx.restore();
+    }
+
+    function currentOctData() {
+      return {
+        model: state.octModel,
+        color: state.octColor,
+        font: state.octFont,
+        top: document.getElementById("octTop").value || "GIÁ RẺ QUÁ",
+        prodName: document.getElementById("octProdName").value || "",
+        oldP: Number(document.getElementById("octOld").value) || 0,
+        newP: Number(document.getElementById("octNew").value) || 0,
+        sub: document.getElementById("octSub").value || "",
+        date: document.getElementById("octDate").value || "",
+        icon: document.getElementById("octIcon").value || "gift",
+        logoImg: octLogoImg
+      };
     }
 
     function renderOctPreview() {
-      document.getElementById("octPreview").innerHTML = `<div style="aspect-ratio:1/1;width:100%;">${buildOctagonSvg()}</div>`;
+      const isBw = state.octColor === "bw";
+      const btnBw = document.getElementById("btnOctBwToggle");
+      if (btnBw) {
+        btnBw.textContent = isBw ? "Đang: Đen Trắng" : "Đang: Có Màu";
+        btnBw.style.background = isBw ? "#0F172A" : "#DC2626";
+      }
+      const cv = document.getElementById("octCanvas");
+      if (!cv) return;
+      cv.width = 640; cv.height = 640;
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, 640, 640);
+      drawOctagonOnCanvas(ctx, 0, 0, 640, currentOctData());
+    }
+
+    function renderOctQueueUI() {
+      const q = state.octQueue || [];
+      document.getElementById("octQueueCount").textContent = String(q.length);
+      const list = document.getElementById("octQueueList");
+      const btnP = document.getElementById("btnPrintOctQueue");
+      if (!q.length) {
+        list.innerHTML = 'Chưa có tem nào trong hàng đợi. Bấm <b>"➕ Thêm Tem vào DS in"</b> để ghép nhiều tem khác nhau trên 1 tờ A4.';
+        btnP.style.display = "none";
+        return;
+      }
+      btnP.style.display = "block";
+      btnP.textContent = `🖨️ In Danh Sách Tem Chờ (${q.length} tem) Lên A4`;
+      list.innerHTML = q.map((item, idx) => `
+        <div class="list-row">
+          <div style="min-width:0;flex:1;"><b>${idx + 1}. ${escHtml(item.top)}</b> • ${escHtml(item.prodName || fmtVnd(item.newP))}</div>
+          <button type="button" class="btn btn-danger-soft btn-sm" data-del-octq="${idx}">Xóa</button>
+        </div>`).join("");
+    }
+
+    function buildOctPrintCanvases(items, perPage) {
+      const cfg = {
+        1: { cols: 1, rows: 1 },
+        2: { cols: 1, rows: 2 },
+        4: { cols: 2, rows: 2 },
+        6: { cols: 2, rows: 3 },
+        9: { cols: 3, rows: 3 }
+      }[perPage] || { cols: 2, rows: 2 };
+      const canvases = [];
+      const PW = 1654, PH = 2339, pad = 56, gap = 28;
+      const cellW = (PW - pad * 2 - gap * (cfg.cols - 1)) / cfg.cols;
+      const cellH = (PH - pad * 2 - gap * (cfg.rows - 1)) / cfg.rows;
+      const S = Math.min(cellW, cellH);
+      for (let i = 0; i < items.length; i += perPage) {
+        const chunk = items.slice(i, i + perPage);
+        const cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, PW, PH);
+        chunk.forEach((it, idx) => {
+          const r = Math.floor(idx / cfg.cols), c = idx % cfg.cols;
+          const cx = pad + c * (cellW + gap) + (cellW - S) / 2;
+          const cy = pad + r * (cellH + gap) + (cellH - S) / 2;
+          drawOctagonOnCanvas(ctx, cx, cy, S, it);
+        });
+        canvases.push(cv);
+      }
+      return canvases;
     }
 
     function printOctagon() {
       const cnt = Number(document.getElementById("octCount").value) || 4;
-      const svg = buildOctagonSvg();
-      const cfg = {
-        1: { cols: 1, rows: 1, size: "175mm" },
-        2: { cols: 1, rows: 2, size: "132mm" },
-        4: { cols: 2, rows: 2, size: "92mm" },
-        6: { cols: 2, rows: 3, size: "86mm" },
-        9: { cols: 3, rows: 3, size: "62mm" }
-      }[cnt] || { cols: 2, rows: 2, size: "92mm" };
-      let cells = "";
-      for (let i = 0; i < cnt; i++) cells += `<div style="width:${cfg.size};height:${cfg.size};">${svg}</div>`;
-      triggerAirPrint(`<div class="print-page" style="padding:8mm;display:grid;grid-template-columns:repeat(${cfg.cols},1fr);grid-template-rows:repeat(${cfg.rows},1fr);align-items:center;justify-items:center;gap:4mm;">${cells}</div>`);
+      const cur = currentOctData();
+      const items = Array.from({ length: cnt }, () => cur);
+      triggerAirPrintFromCanvases(buildOctPrintCanvases(items, cnt), `BatGiac_${cnt}tem_KimThanh.pdf`);
+    }
+
+    function printOctQueue() {
+      const q = state.octQueue || [];
+      if (!q.length) { showToast("Danh sách tem chờ đang trống!"); return; }
+      const cnt = Number(document.getElementById("octCount").value) || 4;
+      triggerAirPrintFromCanvases(buildOctPrintCanvases(q, cnt), `BatGiac_DS_${q.length}tem_KimThanh.pdf`);
     }
 
     // =========================================================================
@@ -2795,11 +3277,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     function populateFontSelects() {
       const opts = VN_FONTS.map(f => `<option value="${f.id}">${escHtml(f.label)}</option>`).join("");
-      ["bgFontSelect", "spFontSelect", "ftFontSelect"].forEach(id => {
+      ["bgFontSelect", "octFontSelect", "spFontSelect", "ftFontSelect"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
       document.getElementById("bgFontSelect").value = state.bgFont;
+      document.getElementById("octFontSelect").value = state.octFont;
       document.getElementById("spFontSelect").value = state.spFont;
       document.getElementById("ftFontSelect").value = state.ftFont;
     }
@@ -3247,12 +3730,17 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.querySelectorAll("#bgThemeChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderStickerPreview();
     });
-    ["stName","stOldPrice","stNewPrice","stExtraPrice","stPromo","stBanner"].forEach(id => document.getElementById(id).addEventListener("input", renderStickerPreview));
+    ["stStore","stDate","stName","stOldPrice","stNewPrice","stExtraPrice","stBanner","stPromo","stBarcode"].forEach(id => document.getElementById(id).addEventListener("input", renderStickerPreview));
     document.getElementById("stImgFile").addEventListener("change", e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { stImgDataUrl = r.result; renderStickerPreview(); showToast("Đã chèn ảnh sản phẩm!"); }; r.readAsDataURL(f);
+      const rd = new FileReader();
+      rd.onload = () => {
+        stImgDataUrl = rd.result;
+        const im = new Image(); im.onload = () => { stImgObj = im; renderStickerPreview(); }; im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
     });
-    document.getElementById("btnClearStImg").addEventListener("click", () => { stImgDataUrl = ""; document.getElementById("stImgFile").value = ""; renderStickerPreview(); });
+    document.getElementById("btnClearStImg").addEventListener("click", () => { stImgDataUrl = ""; stImgObj = null; document.getElementById("stImgFile").value = ""; renderStickerPreview(); });
     document.getElementById("btnPrintSticker").addEventListener("click", printSticker);
 
     // Octagon events
@@ -3268,12 +3756,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.querySelectorAll("#octColorChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderOctPreview();
     });
-    ["octTop","octOld","octNew","octSub","octIcon"].forEach(id => document.getElementById(id).addEventListener("input", renderOctPreview));
+    ["octTop","octProdName","octOld","octNew","octSub","octDate"].forEach(id => document.getElementById(id).addEventListener("input", renderOctPreview));
+    document.getElementById("octIcon").addEventListener("change", renderOctPreview);
+    document.getElementById("octFontSelect").addEventListener("change", e => { state.octFont = e.target.value; persist(); renderOctPreview(); });
     document.getElementById("octLogoFile").addEventListener("change", e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { octLogoDataUrl = r.result; renderOctPreview(); showToast("Đã cập nhật logo đỉnh tem Bát Giác!"); }; r.readAsDataURL(f);
+      const rd = new FileReader();
+      rd.onload = () => {
+        octLogoDataUrl = rd.result;
+        const im = new Image(); im.onload = () => { octLogoImg = im; renderOctPreview(); }; im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
     });
-    document.getElementById("btnClearOctLogo").addEventListener("click", () => { octLogoDataUrl = ""; document.getElementById("octLogoFile").value = ""; renderOctPreview(); });
+    document.getElementById("btnClearOctLogo").addEventListener("click", () => { octLogoDataUrl = ""; octLogoImg = null; document.getElementById("octLogoFile").value = ""; renderOctPreview(); });
     document.getElementById("btnPrintOct").addEventListener("click", printOctagon);
 
     // Bulk events
@@ -3418,6 +3913,53 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       showToast("Đã đặt lại cỡ chữ & kiểu Bảng Giá về mặc định!");
     });
     document.getElementById("btnSaveBgPng").addEventListener("click", saveBgAsPng);
+    // Quick B&W / Color toggles + Print Queues (Bảng Giá & Bát Giác)
+    document.getElementById("btnBgBwToggle").addEventListener("click", () => {
+      state.bgTheme = state.bgTheme === "bw" ? "blue" : "bw"; persist();
+      document.querySelectorAll("#bgThemeChips .chip").forEach(x => x.classList.toggle("active", x.dataset.theme === state.bgTheme));
+      renderStickerPreview();
+    });
+    document.getElementById("btnAddBgQueue").addEventListener("click", () => {
+      const d = currentBgData();
+      const copy = Object.assign({}, d, { imgObj: null });
+      state.bgQueue = state.bgQueue || [];
+      state.bgQueue.push(copy);
+      persist(); renderBgQueueUI();
+      showToast(`Đã thêm "${d.name}" vào danh sách in (${state.bgQueue.length} SP)!`);
+    });
+    document.getElementById("bgQueueList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-del-bgq]"); if (!btn) return;
+      state.bgQueue.splice(Number(btn.dataset.delBgq), 1);
+      persist(); renderBgQueueUI();
+    });
+    document.getElementById("btnClearBgQueue").addEventListener("click", () => {
+      state.bgQueue = []; persist(); renderBgQueueUI(); showToast("Đã xóa danh sách SP chờ in");
+    });
+    document.getElementById("btnPrintBgQueue").addEventListener("click", printBgQueue);
+
+    document.getElementById("btnOctBwToggle").addEventListener("click", () => {
+      state.octColor = state.octColor === "bw" ? "red" : "bw"; persist();
+      document.querySelectorAll("#octColorChips .chip").forEach(x => x.classList.toggle("active", x.dataset.ocol === state.octColor));
+      renderOctPreview();
+    });
+    document.getElementById("btnAddOctQueue").addEventListener("click", () => {
+      const d = currentOctData();
+      const copy = Object.assign({}, d, { logoImg: null });
+      state.octQueue = state.octQueue || [];
+      state.octQueue.push(copy);
+      persist(); renderOctQueueUI();
+      showToast(`Đã thêm tem vào danh sách in (${state.octQueue.length} tem)!`);
+    });
+    document.getElementById("octQueueList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-del-octq]"); if (!btn) return;
+      state.octQueue.splice(Number(btn.dataset.delOctq), 1);
+      persist(); renderOctQueueUI();
+    });
+    document.getElementById("btnClearOctQueue").addEventListener("click", () => {
+      state.octQueue = []; persist(); renderOctQueueUI(); showToast("Đã xóa danh sách tem chờ in");
+    });
+    document.getElementById("btnPrintOctQueue").addEventListener("click", printOctQueue);
+
 
     document.getElementById("btnCloseIosPrint").addEventListener("click", () => {
       document.getElementById("iosPrintModal").style.display = "none";
@@ -3698,7 +4240,9 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     updateLicenseUI();
     renderStickerPreview();
+    renderBgQueueUI();
     renderOctPreview();
+    renderOctQueueUI();
     renderBulkList();
     renderFifoUI();
     renderBarcodePreview();
@@ -3711,7 +4255,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     renderSeasonalPoster();
     renderFreeTextPreview();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { renderStickerPreview(); renderSeasonalPoster(); renderFreeTextPreview(); }).catch(() => {});
+      document.fonts.ready.then(() => { renderStickerPreview(); renderOctPreview(); renderSeasonalPoster(); renderFreeTextPreview(); }).catch(() => {});
     }
 
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
