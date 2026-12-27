@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.3 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.4 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -243,6 +243,78 @@
     }
     .toast.show { opacity: 1; }
 
+
+    /* MU PREMIUM — KỶ NGUYÊN SIR ALEX THEME */
+    body.mu-theme {
+      background: #111318;
+      color: #F8FAFC;
+    }
+    body.mu-theme .topbar {
+      background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 45%, #111827 100%);
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.45);
+    }
+    body.mu-theme .brand-title::after {
+      content: "MU";
+      display: inline-block;
+      margin-left: 7px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #FACC15;
+      background: #B91C1C;
+      border: 1px solid #FACC15;
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+    body.mu-theme .brand-sub { color: #FDE047; }
+    body.mu-theme .bottom-nav {
+      background: rgba(15, 18, 24, 0.96);
+      border-top: 1px solid rgba(250, 204, 21, 0.28);
+    }
+    body.mu-theme .nav-btn { color: #94A3B8; }
+    body.mu-theme .nav-btn.active { color: #FACC15; background: rgba(185, 28, 28, 0.32); }
+    body.mu-theme .card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    body.mu-theme .btn-primary {
+      background: linear-gradient(135deg, #DC2626, #991B1B);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    body.mu-theme .chip.active {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #DC2626;
+    }
+    body.mu-theme .sub-tab-btn.active {
+      background: #DC2626;
+      color: #FEF08A;
+    }
+    #muBgLayer {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-size: cover; background-position: center; display: none;
+    }
+    body.mu-theme #muBgLayer { display: block; }
+    .app-shell { position: relative; z-index: 1; }
+    #muBanner {
+      display: none;
+      margin: 10px 12px 0;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(127,29,29,0.95), rgba(15,23,42,0.94));
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+    }
+    body.mu-theme #muBanner.show { display: block; }
+    .mu-badge {
+      display: inline-block; background: #DC2626; color: #FEF08A;
+      border: 1px solid #FACC15; border-radius: 6px; padding: 2px 7px;
+      font-size: 10.5px; font-weight: 900; letter-spacing: 0.04em;
+    }
+    .mu-quote { font-size: 12.5px; font-style: italic; font-weight: 700; color: #FEF9C3; margin-top: 6px; }
+
     #print-stage { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
@@ -261,14 +333,22 @@
   </style>
 </head>
 <body>
+  <div id="muBgLayer"></div>
   <div class="app-shell">
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.3</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.4</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
+    <div id="muBanner" class="show" title="Bấm để đổi câu nói Sir Alex">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="mu-badge">★ MU PREMIUM • SIR ALEX ERA</span>
+        <span style="font-size:11px;color:#CBD5E1;font-weight:700;">1986 – 2013</span>
+      </div>
+      <div id="muQuoteText" class="mu-quote">Glory Glory Man United — 23185 Kim Thành Edition</div>
+    </div>
 
     <main class="content">
       <!-- ==================== TAB 1: BẢNG GIÁ (3 SUB-TABS) ==================== -->
@@ -281,14 +361,17 @@
           <button type="button" class="sub-tab-btn" data-sub="freetext" style="flex:0 0 auto;white-space:nowrap;">In Chữ Tự Do</button>
         </div>
 
-        <!-- Sub-tab 1A: Bảng Giá v2.2+ -->
+        <!-- Sub-tab 1A: Bảng Giá v2.2+ (Đầy Đủ Chuẩn Android) -->
         <div id="sub-bg">
           <div class="card">
-            <div class="card-title"><span>7 Mẫu Bảng Giá & 3 Bộ Màu</span></div>
+            <div class="card-title">
+              <span>1. Font chữ, cỡ chữ từng dòng &amp; hình KM</span>
+              <button type="button" id="btnBgResetStyle" class="btn btn-soft btn-sm" style="padding:4px 10px;font-size:11.5px;">Mặc định</button>
+            </div>
             <div class="chip-row" id="bgStyleChips">
               <button type="button" class="chip active" data-style="giacheo">Giá Chéo</button>
               <button type="button" class="chip" data-style="samtet">Sắm Tết X2</button>
-              <button type="button" class="chip" data-style="baogia">Trả Chậm & Bao Giá</button>
+              <button type="button" class="chip" data-style="baogia">Trả Chậm &amp; Bao Giá</button>
               <button type="button" class="chip" data-style="tang3">3 Tầng Giá</button>
               <button type="button" class="chip" data-style="phieuqua">Phiếu Quà</button>
               <button type="button" class="chip" data-style="tragop0">Trả Chậm 0%</button>
@@ -298,9 +381,65 @@
               <button type="button" class="chip active" data-theme="blue">Xanh Hiện Đại</button>
               <button type="button" class="chip" data-theme="red">Đỏ Vàng Tết</button>
               <button type="button" class="chip" data-theme="green">Xanh Siêu Thị</button>
+              <button type="button" class="chip" data-theme="bw">🖨️ Laser Đen Trắng (Giấy Màu)</button>
             </div>
 
-            <div class="mt-10">
+            <div class="mt-8">
+              <label class="field-label">Chọn Font chữ nổi bật (18 font Tiếng Việt):</label>
+              <select id="bgFontSelect"></select>
+            </div>
+
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:8px;">
+              <div class="grid-2">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tiêu đề</span><span id="bgTitleSzVal" style="color:var(--primary);">38px</span></div>
+                  <input type="range" id="bgTitleSz" min="20" max="64" step="2" value="38" style="width:100%;" />
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Giá KM</span><span id="bgPriceSzVal" style="color:var(--primary);">74px</span></div>
+                  <input type="range" id="bgPriceSz" min="36" max="116" step="2" value="74" style="width:100%;" />
+                </div>
+              </div>
+              <div class="grid-2 mt-6">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Tên SP</span><span id="bgNameSzVal" style="color:var(--primary);">24px</span></div>
+                  <input type="range" id="bgNameSz" min="12" max="42" step="1" value="24" style="width:100%;" />
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;"><span>Cỡ Khuyến mãi</span><span id="bgPromoSzVal" style="color:var(--primary);">19px</span></div>
+                  <input type="range" id="bgPromoSz" min="10" max="34" step="1" value="19" style="width:100%;" />
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <label class="field-label">Hình trang trí (Hộp quà / Khuyến mãi):</label>
+              <div class="chip-row" id="bgIconChips">
+                <button type="button" class="chip active" data-bgicon="gift">🎁 Hộp Quà</button>
+                <button type="button" class="chip" data-bgicon="burst">💥 Sale Sốc</button>
+                <button type="button" class="chip" data-bgicon="tag">🏷️ Nhãn %</button>
+                <button type="button" class="chip" data-bgicon="flash">⚡ Flash Sale</button>
+                <button type="button" class="chip" data-bgicon="megaphone">📢 Loa KM</button>
+                <button type="button" class="chip" data-bgicon="none">Tắt hình</button>
+              </div>
+            </div>
+
+            <div class="mt-8">
+              <label class="field-label">Chọn nhanh Tiêu đề Banner:</label>
+              <div class="chip-row" id="bgQuickBannerChips">
+                <button type="button" class="chip" data-qban="GIÁ RẺ QUÁ">GIÁ RẺ QUÁ</button>
+                <button type="button" class="chip" data-qban="GIẢM SỐC">GIẢM SỐC</button>
+                <button type="button" class="chip" data-qban="GIỜ VÀNG GIÁ SỐC">GIỜ VÀNG GIÁ SỐC</button>
+                <button type="button" class="chip" data-qban="SALE KHỦNG">SALE KHỦNG</button>
+                <button type="button" class="chip" data-qban="XẢ KHO GIÁ GỐC">XẢ KHO GIÁ GỐC</button>
+                <button type="button" class="chip" data-qban="TRẢ GÓP 0%">TRẢ GÓP 0%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>2. Nội dung bảng giá</span></div>
+            <div>
               <label class="field-label">Tên sản phẩm</label>
               <input type="text" id="stName" value="Nồi Chiên Không Dầu 6.5L Cao Cấp" />
             </div>
@@ -333,7 +472,7 @@
                 <label class="field-label">Khổ giấy in (AirPrint)</label>
                 <select id="stLayout">
                   <option value="A4">1 Bảng / Tờ A4 Đứng</option>
-                  <option value="A5">2 Bảng A5 / Tờ A4</option>
+                  <option value="A5" selected>2 Bảng A5 / Tờ A4</option>
                   <option value="A6">4 Bảng A6 / Tờ A4</option>
                 </select>
               </div>
@@ -346,13 +485,16 @@
 
           <div class="card">
             <div class="card-title">
-              <span>Xem Trước Bảng Giá</span>
+              <span>3. Xem Trước Bảng Giá (Chuẩn Tỉ Lệ In)</span>
               <button type="button" id="btnClearStImg" class="btn btn-soft btn-sm">Xóa ảnh SP</button>
             </div>
-            <div class="preview-frame">
-              <div id="stickerPreview" class="preview-paper"></div>
+            <div class="preview-frame" style="padding:8px;">
+              <div id="stickerPreview" class="preview-paper" style="width:100%;"></div>
             </div>
-            <button type="button" id="btnPrintSticker" class="btn btn-primary mt-10">🖨️ In Bảng Giá Qua AirPrint (A4)</button>
+            <div class="grid-2 mt-10">
+              <button type="button" id="btnPrintSticker" class="btn btn-primary">🖨️ In Bảng Giá (AirPrint)</button>
+              <button type="button" id="btnSaveBgPng" class="btn btn-soft">💾 Lưu Ảnh PNG</button>
+            </div>
           </div>
         </div>
 
@@ -1069,6 +1211,34 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
       <!-- ==================== TAB 4: CÀI ĐẶT ==================== -->
       <section id="tab-settings" class="tab-pane">
+        <div class="card" style="background:linear-gradient(135deg,#18181B,#1F2937);color:#F8FAFC;border:1.5px solid #FACC15;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <span class="mu-badge">★ MU PREMIUM</span>
+              <div style="font-size:16px;font-weight:900;color:#FFFFFF;margin-top:4px;">Kỷ Nguyên Sir Alex</div>
+              <div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">Tông Đỏ – Đen – Vàng Gold • Bản in vẫn giữ giấy trắng chuẩn</div>
+            </div>
+            <button type="button" id="btnToggleMu" class="btn btn-sm" style="background:#DC2626;color:#FEF08A;border:1px solid #FACC15;min-width:74px;">Đang Tắt</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);">
+            <span style="font-size:12.5px;font-weight:700;color:#E2E8F0;">Hiện Banner Sir Alex trên đầu trang</span>
+            <button type="button" id="btnToggleMuBanner" class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#FEF08A;min-width:64px;">Bật</button>
+          </div>
+          <div class="mt-8">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#E2E8F0;">
+              <span>Độ rõ ảnh nền MU</span><span id="muAlphaVal" style="color:#FACC15;">55%</span>
+            </div>
+            <input type="range" id="muAlphaRange" min="15" max="85" step="5" value="55" style="width:100%;" />
+          </div>
+          <div class="grid-2 mt-8">
+            <label class="btn btn-sm" style="background:#DC2626;color:#FFFFFF;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+              🖼️ Chọn Ảnh MU Từ Máy
+              <input type="file" id="muBgFile" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" id="btnResetMuBg" class="btn btn-sm" style="background:transparent;color:#FACC15;border:1px solid #FACC15;">↺ Mặc định</button>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-title"><span>1. Bản Quyền PRO (30.000đ/tháng)</span></div>
           <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:12px;padding:11px;">
@@ -1508,6 +1678,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       tasks: Array.isArray(saved.tasks) && saved.tasks.length ? saved.tasks : JSON.parse(JSON.stringify(DEFAULT_TASKS)),
       bgStyle: saved.bgStyle || "giacheo",
       bgTheme: saved.bgTheme || "blue",
+      bgFont: saved.bgFont || "Anton",
+      bgIcon: saved.bgIcon || "gift",
+      bgTitleSz: typeof saved.bgTitleSz === "number" ? saved.bgTitleSz : 38,
+      bgPriceSz: typeof saved.bgPriceSz === "number" ? saved.bgPriceSz : 74,
+      bgNameSz: typeof saved.bgNameSz === "number" ? saved.bgNameSz : 24,
+      bgPromoSz: typeof saved.bgPromoSz === "number" ? saved.bgPromoSz : 19,
+      muEnabled: !!saved.muEnabled,
+      muShowBanner: saved.muShowBanner !== false,
+      muAlpha: typeof saved.muAlpha === "number" ? saved.muAlpha : 55,
+      muBgData: saved.muBgData || "",
       octModel: saved.octModel || "pct",
       octColor: saved.octColor || "red",
       qsType: saved.qsType || "qr"
@@ -1769,39 +1949,109 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     // 5. TAB 1A — BẢNG GIÁ v2.2+ (7 MẪU + 3 BỘ MÀU + ẢNH SP)
     // =========================================================================
     const BG_THEMES = {
-      blue:  { head: "#1D4ED8", accent: "#FACC15", price: "#DC2626", soft: "#EFF6FF", border: "#1D4ED8" },
-      red:   { head: "#B91C1C", accent: "#FEF08A", price: "#B91C1C", soft: "#FEF2F2", border: "#DC2626" },
-      green: { head: "#047857", accent: "#FEF08A", price: "#DC2626", soft: "#ECFDF5", border: "#059669" }
+      blue:  { head: "#0046B8", head2: "#1D4ED8", accent: "#FFF200", price: "#D80000", soft: "#EFF6FF", border: "#0046B8", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#0046B8", promoFg: "#FFF200", bw: false },
+      red:   { head: "#B91C1C", head2: "#DC2626", accent: "#FEF08A", price: "#B91C1C", soft: "#FEF2F2", border: "#B91C1C", badgeBg: "#FACC15", badgeFg: "#7F1D1D", promoBg: "#991B1B", promoFg: "#FEF08A", bw: false },
+      green: { head: "#047857", head2: "#059669", accent: "#FEF08A", price: "#D80000", soft: "#ECFDF5", border: "#047857", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#047857", promoFg: "#FFFFFF", bw: false },
+      bw:    { head: "#000000", head2: "#111111", accent: "#FFFFFF", price: "#000000", soft: "#FFFFFF", border: "#000000", badgeBg: "#000000", badgeFg: "#FFFFFF", promoBg: "#000000", promoFg: "#FFFFFF", bw: true }
     };
+
+    function getBgPromoSvg(iconType, sizePx, color) {
+      if (!iconType || iconType === "none") return "";
+      const s = Math.round(sizePx);
+      const c = color || "#FFF200";
+      const paths = {
+        gift: `<rect x="3" y="8" width="18" height="4" rx="1" fill="${c}"/><path d="M5 12h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9z" fill="none" stroke="${c}" stroke-width="2.2"/><line x1="12" y1="8" x2="12" y2="22" stroke="${c}" stroke-width="2.2"/><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z" fill="none" stroke="${c}" stroke-width="2"/>`,
+        burst: `<polygon points="12,1 14.9,6.2 20.8,5.2 18.2,10.5 23,14 17.2,15.6 18.4,21.5 13,18.7 8.5,22.5 8.1,16.6 2.2,15.5 6.4,11.2 4.2,5.6 10,6.6" fill="${c}"/>`,
+        tag: `<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="7.5" cy="7.5" r="2" fill="${c}"/>`,
+        flash: `<polygon points="13,2 3,14 11.5,14 10.5,22 21,10 12.5,10" fill="${c}"/>`,
+        megaphone: `<path d="M3 11v2a1 1 0 0 0 1 1h2l5 5v-6l8 3V6l-8 3H4a1 1 0 0 0-1 1z" fill="${c}"/><path d="M21 9c1.2 1 1.2 5 0 6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`
+      };
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 24 24" style="flex:0 0 auto;display:inline-block;vertical-align:middle;">${paths[iconType] || ""}</svg>`;
+    }
 
     function buildBgCardHtml(data, scale) {
       const th = BG_THEMES[state.bgTheme] || BG_THEMES.blue;
       const s = scale || 1;
+      const fontFam = `"${state.bgFont || "Anton"}", "Be Vietnam Pro", sans-serif`;
+      const bodyFam = `"Be Vietnam Pro", -apple-system, sans-serif`;
       const pct = (data.oldP > data.newP && data.oldP > 0) ? Math.round(((data.oldP - data.newP) / data.oldP) * 100) : 0;
       const badgeMap = {
-        giacheo: "GIÁ CHÉO SIÊU RẺ", samtet: "SẮM TẾT NHÂN ĐÔI ƯU ĐÃI",
+        giacheo: "GIÁ RẺ QUÁ", samtet: "SẮM TẾT NHÂN ĐÔI ƯU ĐÃI",
         baogia: "TRẢ CHẬM 0% • BAO GIÁ RẺ", tang3: "3 TẦNG GIÁ ƯU ĐÃI",
         phieuqua: "TẶNG PHIẾU MUA HÀNG", tragop0: "TRẢ CHẬM 0% LÃI SUẤT", popup: "SIÊU SALE ĐỒ HỌA"
       };
-      const topBanner = escHtml(data.banner || badgeMap[state.bgStyle] || "GIÁ RẺ QUÁ");
-      const imgBlock = data.img ? `<img src="${data.img}" alt="SP" style="max-height:${54*s}px;max-width:70%;object-fit:contain;margin-bottom:${5*s}px;border-radius:${5*s}px;" />` : "";
-      const tier3 = (state.bgStyle === "tang3" || state.bgStyle === "phieuqua") && data.extra
-        ? `<div style="margin-top:${4*s}px;background:#DC2626;color:#FEF08A;font-weight:900;font-size:${11*s}px;padding:${3*s}px ${8*s}px;border-radius:${6*s}px;">${state.bgStyle === "phieuqua" ? "🎁 " : "🔥 Giá cuối: "}${escHtml(data.extra)}</div>` : "";
+      const topBanner = escHtml((data.banner || badgeMap[state.bgStyle] || "GIÁ RẺ QUÁ").toUpperCase());
+
+      // Exact scaled font sizes driven by the 4 Android-parity sliders
+      const titlePx = Math.round((state.bgTitleSz || 38) * 0.62 * s);
+      const namePx  = Math.round((state.bgNameSz || 24) * 0.62 * s);
+      const pricePx = Math.round((state.bgPriceSz || 74) * 0.64 * s);
+      const promoPx = Math.round((state.bgPromoSz || 19) * 0.62 * s);
+      const oldPx   = Math.max(11, Math.round(pricePx * 0.34));
+      const iconSvg = getBgPromoSvg(state.bgIcon, titlePx * 1.05, th.accent);
+
+      const isDoubleFrame = state.bgStyle === "samtet" || state.bgStyle === "popup";
+      const frameStyle = isDoubleFrame
+        ? `border:${Math.max(4, 4.5*s)}px solid ${th.border};outline:${Math.max(2, 2.2*s)}px solid ${th.bw ? "#000" : "#FACC15"};outline-offset:-${Math.max(6, 7*s)}px;`
+        : `border:${Math.max(3.5, 4*s)}px solid ${th.border};`;
+
+      const imgBlock = data.img
+        ? `<img src="${data.img}" alt="SP" style="max-height:${72*s}px;max-width:64%;object-fit:contain;margin-bottom:${4*s}px;border-radius:${6*s}px;${th.bw ? "filter:grayscale(100%) contrast(125%);" : ""}" />`
+        : "";
+
+      // Style-specific extra ribbon/block
+      let styleExtraTop = "";
+      let styleExtraMid = "";
+      if (state.bgStyle === "tragop0" || state.bgStyle === "baogia") {
+        styleExtraTop = `<div style="display:flex;justify-content:center;gap:${8*s}px;margin-bottom:${4*s}px;width:100%;">
+          <div style="background:${th.head};color:${th.accent};font-family:${fontFam};font-size:${Math.round(promoPx*1.12)}px;padding:${3*s}px ${10*s}px;border-radius:${6*s}px;letter-spacing:0.03em;">0đ TRẢ TRƯỚC</div>
+          <div style="background:${th.badgeBg};color:${th.badgeFg};font-family:${fontFam};font-size:${Math.round(promoPx*1.12)}px;padding:${3*s}px ${10*s}px;border-radius:${6*s}px;letter-spacing:0.03em;">0% LÃI SUẤT</div>
+        </div>`;
+      } else if (state.bgStyle === "samtet") {
+        styleExtraTop = `<div style="display:inline-block;background:${th.badgeBg};color:${th.badgeFg};font-family:${bodyFam};font-weight:900;font-size:${Math.round(promoPx*0.92)}px;padding:${2.5*s}px ${12*s}px;border-radius:999px;margin-bottom:${4*s}px;border:${1.5*s}px solid ${th.border};">★ SẮM TẾT X2 ƯU ĐÃI ★</div>`;
+      } else if (state.bgStyle === "popup") {
+        styleExtraTop = `<div style="display:inline-block;background:${th.bw ? "#000" : "#FACC15"};color:${th.bw ? "#FFF" : "#991B1B"};font-family:${fontFam};font-size:${Math.round(promoPx*1.05)}px;padding:${2*s}px ${14*s}px;border-radius:${6*s}px;transform:rotate(-2deg);margin-bottom:${4*s}px;letter-spacing:0.04em;">⚡ GIÁ SỐC HÔM NAY ⚡</div>`;
+      }
+
+      if ((state.bgStyle === "tang3" || state.bgStyle === "phieuqua") && data.extra) {
+        const lbl = state.bgStyle === "phieuqua" ? `🎁 TẶNG PMH: ${escHtml(data.extra)}` : `🔥 GIÁ CUỐI CHỈ CÒN: ${escHtml(data.extra)}`;
+        styleExtraMid = `<div style="margin-top:${5*s}px;background:${th.badgeBg};color:${th.badgeFg};font-family:${bodyFam};font-weight:900;font-size:${Math.round(promoPx*1.1)}px;padding:${4*s}px ${14*s}px;border-radius:${8*s}px;border:${2*s}px dashed ${th.bw ? "#FFF" : "#FEF08A"};">${lbl}</div>`;
+      }
+
+      // Diagonal strike old price + bold % badge
+      const oldPriceRow = data.oldP > data.newP
+        ? `<div style="display:flex;align-items:center;justify-content:center;gap:${10*s}px;margin-bottom:${2*s}px;">
+            <span style="position:relative;display:inline-block;font-family:${bodyFam};font-size:${oldPx}px;color:${th.bw ? "#111" : "#475569"};font-weight:900;padding:0 ${4*s}px;">
+              ${fmtVnd(data.oldP)}
+              <span style="position:absolute;left:-${2*s}px;right:-${2*s}px;top:50%;height:${Math.max(2.5, 3*s)}px;background:${th.bw ? "#000" : "#DC2626"};transform:rotate(-5deg);"></span>
+            </span>
+            <span style="background:${th.badgeBg};color:${th.badgeFg};font-family:${fontFam};font-size:${Math.round(oldPx*0.95)}px;padding:${2*s}px ${9*s}px;border-radius:${7*s}px;letter-spacing:0.03em;">-${pct}%</span>
+          </div>`
+        : "";
+
+      const promoFooter = data.promo
+        ? `<div style="margin-top:${6*s}px;background:${th.bw ? "#000" : th.promoBg};color:${th.bw ? "#FFF" : th.promoFg};font-family:${bodyFam};font-size:${promoPx}px;font-weight:900;padding:${6*s}px ${12*s}px;border-radius:${9*s}px;width:100%;line-height:1.25;">${escHtml(data.promo)}</div>`
+        : "";
+
       return `
-        <div style="width:100%;height:100%;border:${3*s}px solid ${th.border};border-radius:${10*s}px;overflow:hidden;display:flex;flex-direction:column;background:#fff;font-family:-apple-system,sans-serif;">
-          <div style="background:${th.head};color:${th.accent};text-align:center;font-weight:900;font-size:${15*s}px;padding:${8*s}px ${6*s}px;letter-spacing:0.03em;">${topBanner}</div>
-          <div style="flex:1;padding:${9*s}px ${11*s}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;">
-            ${imgBlock}
-            <div style="font-size:${14*s}px;font-weight:800;color:#0F172A;line-height:1.28;margin-bottom:${6*s}px;">${escHtml(data.name)}</div>
-            ${data.oldP > data.newP ? `<div style="display:flex;align-items:center;gap:${6*s}px;margin-bottom:${2*s}px;">
-              <span style="font-size:${12*s}px;color:#64748B;text-decoration:line-through;font-weight:700;">${fmtVnd(data.oldP)}</span>
-              <span style="background:#DC2626;color:#fff;font-size:${10.5*s}px;font-weight:900;padding:${2*s}px ${5*s}px;border-radius:${5*s}px;">-${pct}%</span>
-            </div>` : ""}
-            <div style="font-size:${26*s}px;font-weight:900;color:${th.price};letter-spacing:-0.02em;line-height:1.08;">${fmtVnd(data.newP)}</div>
-            ${tier3}
-            ${data.promo ? `<div style="margin-top:${7*s}px;background:${th.soft};border:${1*s}px solid ${th.border};color:#0F172A;font-size:${10.5*s}px;font-weight:700;padding:${5*s}px ${8*s}px;border-radius:${7*s}px;width:100%;">${escHtml(data.promo)}</div>` : ""}
+        <div style="width:100%;height:100%;${frameStyle}border-radius:${12*s}px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF;font-family:${bodyFam};">
+          <div style="background:linear-gradient(90deg,${th.head},${th.head2});color:${th.accent};padding:${9*s}px ${10*s}px;display:flex;align-items:center;justify-content:center;gap:${10*s}px;border-bottom:${Math.max(3, 3.5*s)}px solid ${th.bw ? "#000" : "#FACC15"};">
+            ${iconSvg}
+            <span style="font-family:${fontFam};font-size:${titlePx}px;line-height:1.05;letter-spacing:0.04em;text-align:center;">${topBanner}</span>
+            ${iconSvg}
           </div>
-          <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;text-align:center;font-size:${9*s}px;color:#64748B;padding:${4*s}px;">Kim Thành Print Pro</div>
+          <div style="flex:1;padding:${10*s}px ${14*s}px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;text-align:center;">
+            ${styleExtraTop}
+            ${imgBlock}
+            <div style="font-family:${bodyFam};font-size:${namePx}px;font-weight:900;color:#000000;line-height:1.2;max-width:100%;">${escHtml(data.name)}</div>
+            <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+              ${oldPriceRow}
+              <div style="font-family:${fontFam};font-size:${pricePx}px;color:${th.price};letter-spacing:0.01em;line-height:0.98;margin-top:${2*s}px;${th.bw ? "" : "text-shadow:0 2px 0 rgba(0,0,0,0.08);"}">${fmtVnd(data.newP)}</div>
+              ${styleExtraMid}
+            </div>
+            ${promoFooter}
+          </div>
+          <div style="background:${th.bw ? "#FFFFFF" : "#F8FAFC"};border-top:${Math.max(1.5, 1.5*s)}px solid ${th.bw ? "#000" : "#E2E8F0"};text-align:center;font-size:${Math.round(9.5*s)}px;font-weight:800;color:${th.bw ? "#000" : "#475569"};padding:${3.5*s}px;">App được thực hiện bởi 23185 - Kim Thành</div>
         </div>`;
     }
 
@@ -1818,17 +2068,42 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     }
 
     function renderStickerPreview() {
-      document.getElementById("stickerPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildBgCardHtml(currentBgData(), 1)}</div>`;
+      document.getElementById("bgTitleSzVal").textContent = state.bgTitleSz + "px";
+      document.getElementById("bgPriceSzVal").textContent = state.bgPriceSz + "px";
+      document.getElementById("bgNameSzVal").textContent = state.bgNameSz + "px";
+      document.getElementById("bgPromoSzVal").textContent = state.bgPromoSz + "px";
+      const layout = document.getElementById("stLayout").value;
+      const ratio = layout === "A4" ? "210/297" : "210/148";
+      document.getElementById("stickerPreview").innerHTML = `<div style="aspect-ratio:${ratio};width:100%;">${buildBgCardHtml(currentBgData(), layout === "A4" ? 1.08 : 0.92)}</div>`;
     }
 
     function printSticker() {
       const layout = document.getElementById("stLayout").value;
       const d = currentBgData();
       let inner = "";
-      if (layout === "A4") inner = `<div style="padding:12mm;width:210mm;height:297mm;">${buildBgCardHtml(d, 2.2)}</div>`;
-      else if (layout === "A5") inner = `<div style="padding:8mm;width:210mm;height:297mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${buildBgCardHtml(d, 1.55)}${buildBgCardHtml(d, 1.55)}</div>`;
-      else inner = `<div style="padding:8mm;width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;">${buildBgCardHtml(d, 1.05).repeat(4)}</div>`;
+      if (layout === "A4") inner = `<div style="padding:7mm;width:210mm;height:297mm;">${buildBgCardHtml(d, 2.35)}</div>`;
+      else if (layout === "A5") inner = `<div style="padding:6mm;width:210mm;height:297mm;display:grid;grid-template-rows:1fr 1fr;gap:5mm;">${buildBgCardHtml(d, 1.65)}${buildBgCardHtml(d, 1.65)}</div>`;
+      else inner = `<div style="padding:6mm;width:210mm;height:297mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5mm;">${buildBgCardHtml(d, 1.08).repeat(4)}</div>`;
       triggerAirPrint(`<div class="print-page">${inner}</div>`);
+    }
+
+    async function saveBgAsPng() {
+      if (typeof window.html2canvas !== "function") {
+        showToast("Đang tải bộ xuất ảnh, anh thử lại sau 2 giây nhé!");
+        return;
+      }
+      const holder = document.createElement("div");
+      holder.style.cssText = "position:fixed;left:-9999px;top:0;width:840px;height:592px;background:#fff;";
+      holder.innerHTML = buildBgCardHtml(currentBgData(), 2.1);
+      document.body.appendChild(holder);
+      try {
+        const cv = await window.html2canvas(holder, { scale: 2, useCORS: true, backgroundColor: "#FFFFFF", width: 840, height: 592 });
+        document.body.removeChild(holder);
+        await downloadCanvasPng(cv, "BangGia_KimThanh.png");
+      } catch (e) {
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+        showToast("Không thể xuất ảnh PNG lúc này.");
+      }
     }
 
     // =========================================================================
@@ -2520,10 +2795,11 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     function populateFontSelects() {
       const opts = VN_FONTS.map(f => `<option value="${f.id}">${escHtml(f.label)}</option>`).join("");
-      ["spFontSelect", "ftFontSelect"].forEach(id => {
+      ["bgFontSelect", "spFontSelect", "ftFontSelect"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
+      document.getElementById("bgFontSelect").value = state.bgFont;
       document.getElementById("spFontSelect").value = state.spFont;
       document.getElementById("ftFontSelect").value = state.ftFont;
     }
@@ -3043,6 +3319,106 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     // Barcode Tomy Paper selector
 
+
+    // MU PREMIUM — Sir Alex Era Theme Engine
+    const MU_QUOTES = [
+      "Glory Glory Man United — 23185 Kim Thành Edition",
+      "Theatre of Dreams • Cú ăn ba 1999 & Đêm Moscow 2008",
+      "Sir Alex Ferguson & Thế Hệ Huyền Thoại (1986 – 2013)",
+      "Attack, Attack, Attack! — Tinh thần Quỷ Đỏ bất diệt",
+      "Fergie Time — Không bao giờ bỏ cuộc đến giây cuối cùng!"
+    ];
+    let muQuoteIdx = 0;
+
+    function applyMuThemeUI() {
+      document.body.classList.toggle("mu-theme", !!state.muEnabled);
+      document.getElementById("btnToggleMu").textContent = state.muEnabled ? "Đang Bật" : "Đang Tắt";
+      document.getElementById("btnToggleMu").style.background = state.muEnabled ? "#15803D" : "#DC2626";
+      document.getElementById("btnToggleMuBanner").textContent = state.muShowBanner ? "Bật" : "Tắt";
+      document.getElementById("muBanner").classList.toggle("show", !!state.muShowBanner);
+      document.getElementById("muAlphaVal").textContent = state.muAlpha + "%";
+      document.getElementById("muAlphaRange").value = state.muAlpha;
+      const bg = document.getElementById("muBgLayer");
+      if (state.muBgData) {
+        bg.style.backgroundImage = `linear-gradient(rgba(10,10,14,${(100 - state.muAlpha) / 100}), rgba(10,10,14,${(100 - state.muAlpha) / 100})), url(${state.muBgData})`;
+      } else {
+        bg.style.backgroundImage = "radial-gradient(circle at 50% 10%, rgba(185,28,28,0.45), rgba(15,18,24,0.96) 70%)";
+      }
+    }
+
+    document.getElementById("muBanner").addEventListener("click", () => {
+      muQuoteIdx = (muQuoteIdx + 1) % MU_QUOTES.length;
+      document.getElementById("muQuoteText").textContent = MU_QUOTES[muQuoteIdx];
+    });
+    document.getElementById("btnToggleMu").addEventListener("click", () => {
+      state.muEnabled = !state.muEnabled; persist(); applyMuThemeUI();
+      showToast(state.muEnabled ? "Đã bật giao diện MU Premium — Sir Alex Era!" : "Đã tắt giao diện MU Premium");
+    });
+    document.getElementById("btnToggleMuBanner").addEventListener("click", () => {
+      state.muShowBanner = !state.muShowBanner; persist(); applyMuThemeUI();
+    });
+    document.getElementById("muAlphaRange").addEventListener("input", e => {
+      state.muAlpha = Number(e.target.value); persist(); applyMuThemeUI();
+    });
+    document.getElementById("muBgFile").addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        // Compress slightly via canvas so localStorage never overflows
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement("canvas");
+          const maxW = 900;
+          const sc = Math.min(1, maxW / img.width);
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          state.muBgData = cv.toDataURL("image/jpeg", 0.78);
+          state.muEnabled = true;
+          persist(); applyMuThemeUI();
+          showToast("Đã đặt ảnh nền MU từ iPhone!");
+        };
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+    document.getElementById("btnResetMuBg").addEventListener("click", () => {
+      state.muBgData = ""; state.muAlpha = 55; persist(); applyMuThemeUI();
+      showToast("Đã đặt lại ảnh nền MU mặc định!");
+    });
+
+    // Bảng Giá v2.2+ new controls (Font, 4 Sliders, Icon, Quick Banner, Reset, PNG)
+    document.getElementById("bgFontSelect").addEventListener("change", e => { state.bgFont = e.target.value; persist(); renderStickerPreview(); });
+    document.getElementById("bgTitleSz").addEventListener("input", e => { state.bgTitleSz = Number(e.target.value); persist(); renderStickerPreview(); });
+    document.getElementById("bgPriceSz").addEventListener("input", e => { state.bgPriceSz = Number(e.target.value); persist(); renderStickerPreview(); });
+    document.getElementById("bgNameSz").addEventListener("input", e => { state.bgNameSz = Number(e.target.value); persist(); renderStickerPreview(); });
+    document.getElementById("bgPromoSz").addEventListener("input", e => { state.bgPromoSz = Number(e.target.value); persist(); renderStickerPreview(); });
+    document.getElementById("stLayout").addEventListener("change", renderStickerPreview);
+    document.getElementById("bgIconChips").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      state.bgIcon = c.dataset.bgicon; persist();
+      document.querySelectorAll("#bgIconChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderStickerPreview();
+    });
+    document.getElementById("bgQuickBannerChips").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      document.getElementById("stBanner").value = c.dataset.qban;
+      renderStickerPreview();
+    });
+    document.getElementById("btnBgResetStyle").addEventListener("click", () => {
+      state.bgFont = "Anton"; state.bgIcon = "gift";
+      state.bgTitleSz = 38; state.bgPriceSz = 74; state.bgNameSz = 24; state.bgPromoSz = 19;
+      persist();
+      document.getElementById("bgFontSelect").value = state.bgFont;
+      document.getElementById("bgTitleSz").value = state.bgTitleSz;
+      document.getElementById("bgPriceSz").value = state.bgPriceSz;
+      document.getElementById("bgNameSz").value = state.bgNameSz;
+      document.getElementById("bgPromoSz").value = state.bgPromoSz;
+      document.querySelectorAll("#bgIconChips .chip").forEach(x => x.classList.toggle("active", x.dataset.bgicon === state.bgIcon));
+      renderStickerPreview();
+      showToast("Đã đặt lại cỡ chữ & kiểu Bảng Giá về mặc định!");
+    });
+    document.getElementById("btnSaveBgPng").addEventListener("click", saveBgAsPng);
+
     document.getElementById("btnCloseIosPrint").addEventListener("click", () => {
       document.getElementById("iosPrintModal").style.display = "none";
     });
@@ -3311,6 +3687,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("ftSizeCm").value = state.ftSizeCm;
     document.getElementById("ftStrokeRange").value = state.ftStroke;
     populateFontSelects();
+    document.getElementById("bgTitleSz").value = state.bgTitleSz;
+    document.getElementById("bgPriceSz").value = state.bgPriceSz;
+    document.getElementById("bgNameSz").value = state.bgNameSz;
+    document.getElementById("bgPromoSz").value = state.bgPromoSz;
+    document.querySelectorAll("#bgIconChips .chip").forEach(c => c.classList.toggle("active", c.dataset.bgicon === state.bgIcon));
+    applyMuThemeUI();
     document.querySelectorAll("#qsTypeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.qstype === state.qsType));
     document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c.dataset.co === state.a7Company));
 
@@ -3329,7 +3711,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     renderSeasonalPoster();
     renderFreeTextPreview();
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { renderSeasonalPoster(); renderFreeTextPreview(); }).catch(() => {});
+      document.fonts.ready.then(() => { renderStickerPreview(); renderSeasonalPoster(); renderFreeTextPreview(); }).catch(() => {});
     }
 
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
