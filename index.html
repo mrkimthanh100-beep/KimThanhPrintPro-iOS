@@ -335,7 +335,7 @@
     }
     #auCamReader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
     #auCamReader > div { width: 100% !important; height: 100% !important; }
-    #auCamReader img { display: none !important; }
+    #auCamReader img, #auCamReader #qr-shaded-region, #auCamReader [id*="shaded"] { display: none !important; }
   </style>
 </head>
 <body>
@@ -344,7 +344,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.11</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.12</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1166,42 +1166,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <input type="text" id="auScanInput" placeholder="Quét hoặc gõ IMEI / Mã SP thực tế..." />
               <button type="button" id="btnAuScanOk" class="btn btn-primary btn-sm" style="white-space:nowrap;">✓ Kiểm/+1</button>
             </div>
-            <div id="auCamOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#fff;flex-direction:column;">
-              <div style="position:relative;flex:0 0 36%;background:#000;overflow:hidden;">
-                <div id="auCamReader" style="width:100%;height:100%;"></div>
-                <div style="pointer-events:none;position:absolute;inset:12% 6%;">
-                  <div style="position:absolute;top:0;left:0;width:28px;height:28px;border-top:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
-                  <div style="position:absolute;top:0;right:0;width:28px;height:28px;border-top:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
-                  <div style="position:absolute;bottom:0;left:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
-                  <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
-                </div>
-                <div id="auCamProgBadge" style="position:absolute;top:10px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;">Đã kiểm: 0 / 0</div>
-              </div>
-              <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 20px 24px;overflow:hidden;background:#fff;">
-                <div id="auCamIdleArt" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-                  <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="90" cy="94" r="74" fill="#E3F2FD"/>
-                    <circle cx="154" cy="82" r="7" fill="#BBDEFB"/>
-                    <circle cx="30" cy="46" r="5" fill="#BBDEFB"/>
-                    <rect x="50" y="24" width="80" height="132" rx="14" fill="#1E3A8A"/>
-                    <rect x="56" y="32" width="68" height="116" rx="10" fill="#FFFFFF"/>
-                    <path d="M66 56V48H74M114 56V48H106M66 94V102H74M114 94V102H106" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="square"/>
-                    <rect x="72" y="54" width="4" height="40" fill="#1E3A8A"/>
-                    <rect x="79" y="54" width="2" height="40" fill="#1E3A8A"/>
-                    <rect x="84" y="54" width="5" height="40" fill="#1E3A8A"/>
-                    <rect x="92" y="54" width="2.5" height="40" fill="#1E3A8A"/>
-                    <rect x="97" y="54" width="4" height="40" fill="#1E3A8A"/>
-                    <rect x="104" y="54" width="3" height="40" fill="#1E3A8A"/>
-                    <rect x="65" y="118" width="50" height="16" rx="8" fill="#F59E0B"/>
-                    <text x="90" y="129.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="sans-serif">scan</text>
-                  </svg>
-                  <div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:8px;">Đưa mã vạch / IMEI / QR vào khung phía trên</div>
-                  <div style="font-size:11.5px;color:#64748B;margin-top:3px;">Quét liên tục từng máy — Kết quả hiện ngay tại đây</div>
-                </div>
-                <div id="auCamLiveFeed" style="display:none;flex:1;width:100%;overflow-y:auto;"></div>
-                <button type="button" id="btnAuCamClose" style="margin-top:14px;width:190px;height:46px;border:none;border-radius:8px;background:#1E88E5;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">Đóng</button>
-              </div>
-            </div>
+
             <div id="auFeedback" class="info-box mt-8">Sẵn sàng! Nạp file Excel tồn kho rồi quét camera để đối chiếu thực tế.</div>
 
             <div style="border-top:1px dashed #CBD5E1;margin-top:10px;padding-top:8px;">
@@ -1608,6 +1573,44 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
   </div>
 
   <div id="toast" class="toast"></div>
+  <div id="auCamOverlay" style="display:none;position:fixed;inset:0;width:100%;height:100dvh;z-index:99999;background:#fff;flex-direction:column;overflow:hidden;">
+    <div style="position:relative;flex:0 0 38%;min-height:220px;background:#000;overflow:hidden;">
+      <div id="auCamReader" style="width:100%;height:100%;"></div>
+      <div style="pointer-events:none;position:absolute;top:max(44px, calc(env(safe-area-inset-top, 12px) + 34px));left:7%;right:7%;bottom:12%;">
+        <div style="position:absolute;top:0;left:0;width:28px;height:28px;border-top:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
+        <div style="position:absolute;top:0;right:0;width:28px;height:28px;border-top:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
+        <div style="position:absolute;bottom:0;left:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
+        <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
+      </div>
+      <div id="auCamProgBadge" style="position:absolute;top:max(12px, env(safe-area-inset-top, 12px));left:12px;background:rgba(0,0,0,.62);color:#fff;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;">Đã kiểm: 0 / 0</div>
+      <button type="button" id="btnAuCamTopClose" style="position:absolute;top:max(10px, env(safe-area-inset-top, 10px));right:12px;background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer;">✕ Đóng</button>
+    </div>
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:14px 18px max(22px, env(safe-area-inset-bottom, 22px));overflow:hidden;background:#fff;">
+      <div id="auCamIdleArt" style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+        <svg width="160" height="160" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="90" cy="94" r="74" fill="#E3F2FD"/>
+          <circle cx="154" cy="82" r="7" fill="#BBDEFB"/>
+          <circle cx="30" cy="46" r="5" fill="#BBDEFB"/>
+          <rect x="50" y="24" width="80" height="132" rx="14" fill="#1E3A8A"/>
+          <rect x="56" y="32" width="68" height="116" rx="10" fill="#FFFFFF"/>
+          <path d="M66 56V48H74M114 56V48H106M66 94V102H74M114 94V102H106" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="square"/>
+          <rect x="72" y="54" width="4" height="40" fill="#1E3A8A"/>
+          <rect x="79" y="54" width="2" height="40" fill="#1E3A8A"/>
+          <rect x="84" y="54" width="5" height="40" fill="#1E3A8A"/>
+          <rect x="92" y="54" width="2.5" height="40" fill="#1E3A8A"/>
+          <rect x="97" y="54" width="4" height="40" fill="#1E3A8A"/>
+          <rect x="104" y="54" width="3" height="40" fill="#1E3A8A"/>
+          <rect x="65" y="118" width="50" height="16" rx="8" fill="#F59E0B"/>
+          <text x="90" y="129.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="sans-serif">scan</text>
+        </svg>
+        <div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:8px;">Đưa mã vạch / IMEI / QR vào khung phía trên</div>
+        <div style="font-size:11.5px;color:#64748B;margin-top:3px;">Quét liên tục từng máy — Kết quả hiện ngay tại đây</div>
+      </div>
+      <div id="auCamLiveFeed" style="display:none;flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;"></div>
+      <button type="button" id="btnAuCamClose" style="flex-shrink:0;margin-top:12px;width:200px;height:46px;border:none;border-radius:10px;background:#1E88E5;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(30,136,229,.28);">Đóng</button>
+    </div>
+  </div>
+
   <div id="iosPrintModal" class="modal-backdrop" style="display:none;align-items:center;justify-content:center;padding:14px;z-index:200;">
     <div class="modal-sheet" style="max-width:420px;width:100%;border-radius:18px;padding:16px;max-height:90vh;overflow-y:auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -4938,19 +4941,36 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     }
     async function auCloseSplitCam() {
       const ov = document.getElementById("auCamOverlay");
+      auCamOn = false;
+      if (ov) ov.style.display = "none";
       if (auNativeTimer) { clearInterval(auNativeTimer); auNativeTimer = null; }
       if (auNativeStream) {
         try { auNativeStream.getTracks().forEach(tr => tr.stop()); } catch (e) {}
         auNativeStream = null;
       }
-      try { if (auHtml5Qr && auCamOn) { await auHtml5Qr.stop(); await auHtml5Qr.clear(); } } catch (e) {}
-      auHtml5Qr = null;
       const readerEl = document.getElementById("auCamReader");
-      if (readerEl) readerEl.innerHTML = "";
-      auCamOn = false;
-      if (ov) ov.style.display = "none";
+      if (readerEl) {
+        readerEl.querySelectorAll("video").forEach(v => {
+          try {
+            if (v.srcObject && v.srcObject.getTracks) v.srcObject.getTracks().forEach(tr => tr.stop());
+            v.srcObject = null;
+          } catch (e) {}
+        });
+      }
+      const inst = auHtml5Qr;
+      auHtml5Qr = null;
+      if (inst) {
+        Promise.resolve().then(() => inst.stop()).catch(() => {}).finally(() => {
+          try { inst.clear(); } catch (e) {}
+          if (readerEl) readerEl.innerHTML = "";
+        });
+      } else if (readerEl) {
+        readerEl.innerHTML = "";
+      }
     }
     document.getElementById("btnAuCamClose").addEventListener("click", auCloseSplitCam);
+    const btnAuCamTopClose = document.getElementById("btnAuCamTopClose");
+    if (btnAuCamTopClose) btnAuCamTopClose.addEventListener("click", auCloseSplitCam);
     document.getElementById("btnAuCam").addEventListener("click", async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast("Trình duyệt chưa hỗ trợ camera (cần mở qua link https:// bằng Safari iPhone).");

@@ -1,4 +1,4 @@
-const CACHE = 'ktpp-ios-v2911';
+const CACHE = 'ktpp-ios-v2912';
 const LOCAL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
