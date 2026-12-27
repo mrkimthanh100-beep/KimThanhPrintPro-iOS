@@ -7,8 +7,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.5 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.6 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Baloo+2:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@700;900&family=Be+Vietnam+Pro:wght@600;800;900&family=Calistoga&family=Cormorant+Garamond:wght@700&family=Dancing+Script:wght@700&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Paytone+One&family=Quicksand:wght@700&family=Roboto+Mono:wght@700&family=Roboto+Slab:wght@700;900&family=Space+Grotesk:wght@700&family=VT323&display=swap" />
@@ -338,7 +340,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.5</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.10</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -854,11 +856,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
       <!-- ==================== TAB 2: TEM & MÃ (4 SUB-TABS) ==================== -->
       <section id="tab-label" class="tab-pane">
-        <div class="sub-tabs" id="labelSubTabs">
-          <button type="button" class="sub-tab-btn active" data-sub="fifo">Tem FIFO</button>
-          <button type="button" class="sub-tab-btn" data-sub="barcode">Mã Hàng Loạt</button>
-          <button type="button" class="sub-tab-btn" data-sub="parcel">Tem Kiện Hàng</button>
-          <button type="button" class="sub-tab-btn" data-sub="qrsize">QR / Vạch Size</button>
+        <div class="sub-tabs" id="labelSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
+          <button type="button" class="sub-tab-btn active" data-sub="fifo" style="flex:0 0 auto;white-space:nowrap;">Tem FIFO</button>
+          <button type="button" class="sub-tab-btn" data-sub="barcode" style="flex:0 0 auto;white-space:nowrap;">Mã Hàng Loạt</button>
+          <button type="button" class="sub-tab-btn" data-sub="parcel" style="flex:0 0 auto;white-space:nowrap;">Tem Kiện Hàng</button>
+          <button type="button" class="sub-tab-btn" data-sub="qrsize" style="flex:0 0 auto;white-space:nowrap;">QR / Vạch Size</button>
+          <button type="button" class="sub-tab-btn" data-sub="audit" style="flex:0 0 auto;white-space:nowrap;">📦 Kiểm Kê Kho</button>
         </div>
 
         <!-- Sub-tab 2A: Tem FIFO -->
@@ -877,20 +880,33 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
                 <input type="text" id="fifoDate" value="25/12" />
               </div>
               <div>
-                <label class="field-label">Màu / Nhóm</label>
+                <label class="field-label">Màu có sẵn</label>
                 <select id="fifoColor">
                   <option value="VÀNG|#FEF08A|#0F172A">Vàng</option>
                   <option value="ĐEN|#0F172A|#FFFFFF">Đen</option>
                   <option value="BẠC|#E2E8F0|#0F172A">Bạc</option>
-                  <option value="XANH|#DBEAFE|#1E3A8A">Xanh</option>
+                  <option value="XANH|#DBEAFE|#1E3A8A">Xanh Dương</option>
+                  <option value="XANH LÁ|#DCFCE7|#166534">Xanh Lá</option>
                   <option value="ĐỎ|#FEE2E2|#991B1B">Đỏ</option>
                   <option value="TRẮNG|#FFFFFF|#0F172A">Trắng</option>
+                  <option value="HỒNG|#FCE7F3|#9D174D">Hồng</option>
+                  <option value="TÍM|#F3E8FF|#6B21A8">Tím</option>
+                  <option value="XÁM|#E5E7EB|#1F2937">Xám</option>
+                  <option value="TITAN|#E2E8F0|#0F172A">Titan</option>
+                  <option value="KEM|#FEF3C7|#78350F">Kem</option>
+                  <option value="CAM|#FFEDD5|#9A3412">Cam</option>
+                  <option value="NÂU|#EFEBE9|#4E342E">Nâu</option>
+                  <option value="CUSTOM">✏️ Tự nhập màu...</option>
                 </select>
               </div>
               <div>
                 <label class="field-label">Số lượng</label>
                 <input type="number" id="fifoQty" value="6" min="1" max="70" />
               </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label">Tự điền tên màu (bỏ trống nếu dùng màu có sẵn ở trên)</label>
+              <input type="text" id="fifoCustomColor" placeholder="VD: Titan Sa Mạc, Xanh Rêu, Tím Nhạt, Vàng Đồng..." />
             </div>
             <div class="grid-2 mt-8">
               <div>
@@ -900,6 +916,10 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <div style="display:flex;align-items:flex-end;">
                 <button type="button" id="btnAddFifo" class="btn btn-outline" style="padding:9px;">+ Thêm Nhóm Tem</button>
               </div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;background:#F8FAFC;border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:700;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chkFifoBw" checked style="width:16px;height:16px;" /> In Trắng Đen Laser (không nền màu)</label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="chkFifoBorder" style="width:16px;height:16px;" /> Hiện viền tem</label>
             </div>
             <div id="fifoBatchList" class="mt-6"></div>
           </div>
@@ -1052,6 +1072,189 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="card-title"><span>Xem Trước Mã Tùy Chỉnh</span></div>
             <div class="preview-frame"><div id="qsPreview" class="preview-paper" style="padding:14px;text-align:center;"></div></div>
             <button type="button" id="btnPrintQrSize" class="btn btn-primary mt-10">🖨️ In Mã Cỡ Chuẩn (AirPrint A4)</button>
+          </div>
+        </div>
+        <!-- Sub-tab 2E: Kiểm Kê Kho (Excel Tồn Kho + Camera IMEI/Mã SP + Tự Tạo QR + In A4) -->
+        <div id="sub-audit" style="display:none;">
+          <div id="auPledgeModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.68);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px;">
+            <div style="background:#fff;border-radius:18px;max-width:370px;width:100%;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);">
+              <div style="width:58px;height:58px;border-radius:50%;background:#EFF6FF;color:#1D4ED8;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 10px;">🛡️</div>
+              <div style="font-size:18px;font-weight:900;color:#1D4ED8;line-height:1.25;letter-spacing:.3px;">KIỂM KÊ TRUNG THỰC<br>TRÁCH NHIỆM</div>
+              <div style="font-size:12.5px;color:#334155;margin-top:10px;line-height:1.45;">
+                Số liệu quét thực tế sẽ được đối chiếu trực tiếp với tồn kho hệ thống đã nạp.
+              </div>
+              <div style="text-align:left;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;margin:12px 0 16px;font-size:11.5px;color:#475569;line-height:1.5;">
+                • Hàng có IMEI bắt buộc quét Camera hoặc nhập đúng IMEI thực tế.<br>
+                • Không tích khống, không tự ý xóa dòng tồn hệ thống.
+              </div>
+              <button type="button" id="btnAuPledgeOk" class="btn btn-primary" style="width:100%;padding:12px;font-size:13.5px;font-weight:900;">Tôi Cam Kết • Bắt Đầu Kiểm Kê</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:9px 12px;margin-bottom:8px;">
+            <span style="font-size:16px;">🛡️</span>
+            <span style="font-size:12px;font-weight:900;color:#1D4ED8;letter-spacing:.2px;">KIỂM KÊ TRUNG THỰC — TRÁCH NHIỆM</span>
+          </div>
+
+          <div class="card" style="padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-weight:900;font-size:13px;color:#0F172A;">So Sánh Tồn Hệ Thống &amp; Thực Tế</span>
+              <span id="auPctBadge" style="font-weight:900;font-size:13px;color:var(--primary);">0%</span>
+            </div>
+            <div style="height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;margin-bottom:10px;">
+              <div id="auProgressBar" style="height:100%;width:0%;background:var(--primary);transition:width .25s;"></div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:11.5px;">
+              <table style="width:100%;border-collapse:collapse;">
+                <thead>
+                  <tr style="background:#F1F5F9;color:#0F172A;">
+                    <th style="text-align:left;padding:6px 8px;font-weight:800;">Nhóm hàng</th>
+                    <th style="text-align:right;padding:6px 6px;font-weight:800;">Tồn HT</th>
+                    <th style="text-align:right;padding:6px 6px;font-weight:800;">Thực tế</th>
+                    <th style="text-align:right;padding:6px 8px;font-weight:800;">Lệch</th>
+                  </tr>
+                </thead>
+                <tbody id="auSummaryTbody"></tbody>
+              </table>
+            </div>
+            <div class="grid-3 mt-8" style="gap:6px;">
+              <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:6px;text-align:center;">
+                <div id="auKpiOk" style="font-size:14px;font-weight:900;color:#059669;">0 mục</div>
+                <div style="font-size:10px;font-weight:700;color:#047857;">Đã đủ</div>
+              </div>
+              <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:6px;text-align:center;">
+                <div id="auKpiMiss" style="font-size:14px;font-weight:900;color:#DC2626;">0 mục</div>
+                <div id="auKpiMissSub" style="font-size:10px;font-weight:700;color:#B91C1C;">Thiếu (0)</div>
+              </div>
+              <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px;text-align:center;">
+                <div id="auKpiOver" style="font-size:14px;font-weight:900;color:#B45309;">0 mục</div>
+                <div style="font-size:10px;font-weight:700;color:#92400E;">Thừa</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>1. Nạp File Excel Tồn Kho Hệ Thống</span>
+              <button type="button" id="btnAuClearAll" class="btn btn-danger-soft btn-sm">🗑️ Làm mới</button>
+            </div>
+            <label style="display:block;border:2px dashed #93C5FD;background:#F8FAFC;border-radius:12px;padding:12px;text-align:center;cursor:pointer;">
+              <div style="font-weight:900;color:var(--primary);font-size:13px;">📂 Chọn File Excel (.xlsx, .xls, .csv)</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">Tự tách <b>Có IMEI</b> (QR=IMEI) &amp; <b>Không IMEI</b> (QR=Mã SP)</div>
+              <input type="file" id="auExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </label>
+            <div class="grid-2 mt-8">
+              <input type="text" id="auStore" value="CỬA HÀNG KIM THÀNH" placeholder="Tên cửa hàng" />
+              <input type="text" id="auStaff" value="Lý Kim Thành" placeholder="Người kiểm kê" />
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnAuExportXlsx" class="btn btn-soft btn-sm" style="width:100%;">📊 Xuất Excel KQ</button>
+              <button type="button" id="btnAuResetQty" class="btn btn-danger-soft btn-sm" style="width:100%;">↺ Reset số đếm</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>2. Quét Camera &amp; Nhập Mã Thực Tế</span>
+              <button type="button" id="btnAuCam" class="btn btn-primary btn-sm">📷 Bật Camera</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="auScanInput" placeholder="Quét hoặc gõ IMEI / Mã SP thực tế..." />
+              <button type="button" id="btnAuScanOk" class="btn btn-primary btn-sm" style="white-space:nowrap;">✓ Kiểm/+1</button>
+            </div>
+            <div id="auCamOverlay" style="display:none;position:fixed;inset:0;z-index:10000;background:#fff;flex-direction:column;">
+              <div style="position:relative;flex:0 0 36%;background:#000;overflow:hidden;">
+                <div id="auCamReader" style="width:100%;height:100%;"></div>
+                <div style="pointer-events:none;position:absolute;inset:12% 6%;">
+                  <div style="position:absolute;top:0;left:0;width:28px;height:28px;border-top:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
+                  <div style="position:absolute;top:0;right:0;width:28px;height:28px;border-top:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
+                  <div style="position:absolute;bottom:0;left:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-left:3.5px solid #fff;"></div>
+                  <div style="position:absolute;bottom:0;right:0;width:28px;height:28px;border-bottom:3.5px solid #fff;border-right:3.5px solid #fff;"></div>
+                </div>
+                <div id="auCamProgBadge" style="position:absolute;top:10px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;">Đã kiểm: 0 / 0</div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 20px 24px;overflow:hidden;background:#fff;">
+                <div id="auCamIdleArt" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                  <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="94" r="74" fill="#E3F2FD"/>
+                    <circle cx="154" cy="82" r="7" fill="#BBDEFB"/>
+                    <circle cx="30" cy="46" r="5" fill="#BBDEFB"/>
+                    <rect x="50" y="24" width="80" height="132" rx="14" fill="#1E3A8A"/>
+                    <rect x="56" y="32" width="68" height="116" rx="10" fill="#FFFFFF"/>
+                    <path d="M66 56V48H74M114 56V48H106M66 94V102H74M114 94V102H106" stroke="#1E3A8A" stroke-width="2.6" stroke-linecap="square"/>
+                    <rect x="72" y="54" width="4" height="40" fill="#1E3A8A"/>
+                    <rect x="79" y="54" width="2" height="40" fill="#1E3A8A"/>
+                    <rect x="84" y="54" width="5" height="40" fill="#1E3A8A"/>
+                    <rect x="92" y="54" width="2.5" height="40" fill="#1E3A8A"/>
+                    <rect x="97" y="54" width="4" height="40" fill="#1E3A8A"/>
+                    <rect x="104" y="54" width="3" height="40" fill="#1E3A8A"/>
+                    <rect x="65" y="118" width="50" height="16" rx="8" fill="#F59E0B"/>
+                    <text x="90" y="129.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" font-family="sans-serif">scan</text>
+                  </svg>
+                  <div style="font-size:13px;font-weight:800;color:#0F172A;margin-top:8px;">Đưa mã vạch / IMEI / QR vào khung phía trên</div>
+                  <div style="font-size:11.5px;color:#64748B;margin-top:3px;">Quét liên tục từng máy — Kết quả hiện ngay tại đây</div>
+                </div>
+                <div id="auCamLiveFeed" style="display:none;flex:1;width:100%;overflow-y:auto;"></div>
+                <button type="button" id="btnAuCamClose" style="margin-top:14px;width:190px;height:46px;border:none;border-radius:8px;background:#1E88E5;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">Đóng</button>
+              </div>
+            </div>
+            <div id="auFeedback" class="info-box mt-8">Sẵn sàng! Nạp file Excel tồn kho rồi quét camera để đối chiếu thực tế.</div>
+
+            <div style="border-top:1px dashed #CBD5E1;margin-top:10px;padding-top:8px;">
+              <div style="font-size:11.5px;font-weight:900;margin-bottom:6px;">➕ Thêm SP Ngoài Sổ / Nhập Tay (Tự Sinh QR)</div>
+              <div class="grid-2">
+                <input type="text" id="auAddName" placeholder="Tên sản phẩm *" />
+                <input type="text" id="auAddSku" placeholder="Mã SP (SKU)" />
+              </div>
+              <div class="grid-3 mt-6">
+                <input type="text" id="auAddImei" placeholder="IMEI (nếu có)" />
+                <input type="number" id="auAddQty" value="1" min="1" />
+                <button type="button" id="btnAuAddManual" class="btn btn-outline btn-sm" style="width:100%;">➕ Thêm QR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>3. Đối Chiếu Chi Tiết &amp; In A4</span>
+              <span id="auCountBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 dòng</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Lọc nội dung in A4</label>
+                <select id="auPrintScope">
+                  <option value="current">Theo bộ lọc đang xem</option>
+                  <option value="missing">Chỉ in hàng THIẾU</option>
+                  <option value="ok">Chỉ in hàng ĐÃ ĐỦ</option>
+                  <option value="all">In TẤT CẢ</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Bố cục Tem QR A4</label>
+                <select id="auQrGrid">
+                  <option value="18">18 Tem QR / A4 (3×6)</option>
+                  <option value="10">10 Tem QR Lớn / A4 (2×5)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnAuPrintQr" class="btn btn-primary btn-sm" style="width:100%;">🖨️ In Tem QR A4</button>
+              <button type="button" id="btnAuPrintReport" class="btn btn-soft btn-sm" style="width:100%;font-weight:900;">📄 In Biên Bản A4</button>
+            </div>
+            <div class="chip-row mt-8" id="auViewChips">
+              <button type="button" class="chip active" data-auview="table">📊 Bảng So Sánh</button>
+              <button type="button" class="chip" data-auview="cards">📱 Thẻ Mã QR</button>
+            </div>
+            <div class="chip-row mt-6" id="auFilterChips">
+              <button type="button" class="chip active" data-auflt="all">Tất cả</button>
+              <button type="button" class="chip" data-auflt="missing">❌ Thiếu</button>
+              <button type="button" class="chip" data-auflt="ok">✅ Đủ</button>
+              <button type="button" class="chip" data-auflt="over">⚠️ Thừa</button>
+              <button type="button" class="chip" data-auflt="imei">📱 IMEI</button>
+              <button type="button" class="chip" data-auflt="noimei">📦 Ko IMEI</button>
+            </div>
+            <input type="text" id="auSearch" class="mt-8" placeholder="🔍 Tìm tên SP, Mã SP, IMEI..." />
+            <div id="auListWrap" class="mt-8"></div>
           </div>
         </div>
       </section>
@@ -1710,6 +1913,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       calY: typeof saved.calY === "number" ? saved.calY : 0,
       feedCenter: saved.feedCenter !== false,
       fifoPaper: saved.fifoPaper || "tomy117",
+      fifoBw: saved.fifoBw !== undefined ? !!saved.fifoBw : true,
+      fifoBorder: saved.fifoBorder !== undefined ? !!saved.fifoBorder : false,
       fifoBatches: Array.isArray(saved.fifoBatches) && saved.fifoBatches.length ? saved.fifoBatches : [
         { date: "25/12", colorName: "VÀNG", bg: "#FEF08A", fg: "#0F172A", sub: "128GB", qty: 12 },
         { date: "25/12", colorName: "ĐEN", bg: "#0F172A", fg: "#FFFFFF", sub: "256GB", qty: 6 }
@@ -1746,6 +1951,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       bgQueue: Array.isArray(saved.bgQueue) ? saved.bgQueue : [],
       octFont: saved.octFont || "Anton",
       octQueue: Array.isArray(saved.octQueue) ? saved.octQueue : [],
+      auditItems: Array.isArray(saved.auditItems) ? saved.auditItems.filter(x => !["d1","d2","d3","d4","d5","d6","d7","d8"].includes(x.id)) : [],
       muEnabled: !!saved.muEnabled,
       muShowBanner: saved.muShowBanner !== false,
       muAlpha: typeof saved.muAlpha === "number" ? saved.muAlpha : 55,
@@ -2732,7 +2938,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     // 8. TAB 2 — TEM FIFO (4 KHỔ), MÃ HÀNG LOẠT, TEM KIỆN HÀNG, QR/VẠCH SIZE
     // =========================================================================
     const FIFO_SPECS = {
-      tomy117: { name: "Tomy 117 • ĐT Ø23 (6×8 = 48 tem)", shortName: "Tomy 117", sheetW: 165, sheetH: 210, cols: 6, rows: 8, w: 23, h: 23, pitchX: 25.5, pitchY: 25.5, firstX: 11.25, firstY: 12.25, round: true, isTomy: true },
+      tomy117: { name: "Tomy 117 • ĐT Ø23 (6×8 = 48 tem)", shortName: "Tomy 117", sheetW: 165, sheetH: 210, cols: 6, rows: 8, w: 23, h: 23, pitchX: 25.5, pitchY: 25.5, firstX: 7.25, firstY: 4.25, round: true, isTomy: true },
       tomy105: { name: "Tomy 105 • 25×37mm (6×5 = 30 tem/tờ)", shortName: "Tomy 105", sheetW: 165, sheetH: 210, cols: 6, rows: 5, w: 25, h: 37, pitchX: 27, pitchY: 40, firstX: 2.5, firstY: 6.5, round: false, isTomy: true },
       tomy100: { name: "Tomy 100 • 37×96mm (4×2 = 8 tem/tờ)", shortName: "Tomy 100", sheetW: 165, sheetH: 210, cols: 4, rows: 2, w: 37, h: 96, pitchX: 39, pitchY: 99, firstX: 5.5, firstY: 7.5, round: false, isTomy: true },
       tomy109: { name: "Tomy 109 • 12×37mm (11×5 = 55 tem/tờ)", shortName: "Tomy 109", sheetW: 165, sheetH: 210, cols: 11, rows: 5, w: 12, h: 37, pitchX: 14, pitchY: 39.5, firstX: 6.5, firstY: 7.5, round: false, isTomy: true },
@@ -2759,6 +2965,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     function buildFifoPageSvg(specKey, items, showGuide) {
       const spec = FIFO_SPECS[specKey] || FIFO_SPECS.tomy117;
       const origin = getSheetOriginMm(spec);
+      const isBw = !!state.fifoBw, showBorder = !!state.fifoBorder;
       let els = "";
       if (showGuide) {
         els += `<rect x="${origin.x}" y="${origin.y}" width="${spec.sheetW}" height="${spec.sheetH}" fill="${spec.isTomy ? "#FEF9C3" : "#F8FAFC"}" stroke="${spec.isTomy ? "#EAB308" : "#94A3B8"}" stroke-width="0.6" stroke-dasharray="2 1.5"/>`;
@@ -2774,16 +2981,21 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         const it = items[i], r = Math.floor(i / spec.cols), c = i % spec.cols;
         const x = origin.x + spec.firstX + c * spec.pitchX, y = origin.y + spec.firstY + r * spec.pitchY;
         const cx = x + spec.w / 2, cy = y + spec.h / 2;
+        const fillCol = isBw ? "none" : it.bg;
+        const textCol = isBw ? "#000000" : it.fg;
+        const strokeAttr = showBorder ? `stroke="#0F172A" stroke-width="0.35"` : `stroke="none"`;
         if (spec.round) {
-          els += `<circle cx="${cx}" cy="${cy}" r="${spec.w/2 - 0.4}" fill="${it.bg}" stroke="#0F172A" stroke-width="0.35"/>`;
-          els += `<text x="${cx}" y="${cy - 2.2}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="5.6" fill="${it.fg}">${escHtml(it.date)}</text>`;
-          els += `<text x="${cx}" y="${cy + 2.8}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="3.4" fill="${it.fg}">${escHtml(it.colorName)}</text>`;
-          if (it.sub) els += `<text x="${cx}" y="${cy + 6.6}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="2.8" fill="${it.fg}">${escHtml(it.sub)}</text>`;
+          if (!isBw || showBorder) els += `<circle cx="${cx}" cy="${cy}" r="${spec.w/2 - 0.5}" fill="${fillCol}" ${strokeAttr}/>`;
+          const colSz = it.colorName.length > 8 ? 2.6 : (it.colorName.length > 5 ? 3.0 : 3.4);
+          const subSz = (it.sub || "").length > 9 ? 2.2 : 2.6;
+          els += `<text x="${cx}" y="${cy - 2.0}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="5.3" fill="${textCol}">${escHtml(it.date)}</text>`;
+          els += `<text x="${cx}" y="${cy + 2.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="${colSz}" fill="${textCol}">${escHtml(it.colorName)}</text>`;
+          if (it.sub) els += `<text x="${cx}" y="${cy + 6.0}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="${subSz}" fill="${textCol}">${escHtml(it.sub)}</text>`;
         } else {
-          els += `<rect x="${x + 0.4}" y="${y + 0.4}" width="${spec.w - 0.8}" height="${spec.h - 0.8}" rx="1.6" fill="${it.bg}" stroke="#0F172A" stroke-width="0.35"/>`;
-          els += `<text x="${cx}" y="${cy - 5.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="6.8" fill="${it.fg}">${escHtml(it.date)}</text>`;
-          els += `<text x="${cx}" y="${cy + 1.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="4.4" fill="${it.fg}">${escHtml(it.colorName)}</text>`;
-          if (it.sub) els += `<text x="${cx}" y="${cy + 8.5}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="3.6" fill="${it.fg}">${escHtml(it.sub)}</text>`;
+          if (!isBw || showBorder) els += `<rect x="${x + 0.5}" y="${y + 0.5}" width="${spec.w - 1.0}" height="${spec.h - 1.0}" rx="1.6" fill="${fillCol}" ${strokeAttr}/>`;
+          els += `<text x="${cx}" y="${cy - 5.2}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="900" font-size="6.4" fill="${textCol}">${escHtml(it.date)}</text>`;
+          els += `<text x="${cx}" y="${cy + 1.4}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="800" font-size="4.0" fill="${textCol}">${escHtml(it.colorName)}</text>`;
+          if (it.sub) els += `<text x="${cx}" y="${cy + 7.8}" text-anchor="middle" font-family="-apple-system,sans-serif" font-weight="700" font-size="3.2" fill="${textCol}">${escHtml(it.sub)}</text>`;
         }
       }
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" style="width:100%;height:auto;display:block;background:#fff;">${els}</svg>`;
@@ -2792,10 +3004,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     function renderFifoUI() {
       const spec = FIFO_SPECS[state.fifoPaper] || FIFO_SPECS.tomy117;
       document.getElementById("fifoPreviewTitle").textContent = "Xem Trước " + spec.name;
+      const bwChk = document.getElementById("chkFifoBw"); if (bwChk) bwChk.checked = !!state.fifoBw;
+      const bdChk = document.getElementById("chkFifoBorder"); if (bdChk) bdChk.checked = !!state.fifoBorder;
       const list = document.getElementById("fifoBatchList");
       list.innerHTML = state.fifoBatches.length ? state.fifoBatches.map((b, idx) => `
         <div class="list-row">
-          <div><span class="fifo-dot" style="background:${b.bg};"></span><b>${escHtml(b.date)}</b> • ${escHtml(b.colorName)} ${b.sub ? `(${escHtml(b.sub)})` : ""} — <b>${b.qty} tem</b></div>
+          <div><span class="fifo-dot" style="background:${state.fifoBw ? "#FFFFFF" : b.bg};border:1px solid #0F172A;"></span><b>${escHtml(b.date)}</b> • ${escHtml(b.colorName)} ${b.sub ? `(${escHtml(b.sub)})` : ""} — <b>${b.qty} tem</b></div>
           <button type="button" class="btn btn-danger-soft btn-sm" data-del-fifo="${idx}">Xóa</button>
         </div>`).join("") : `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">Chưa có nhóm tem nào.</div>`;
       document.getElementById("fifoPreview").innerHTML = buildFifoPageSvg(state.fifoPaper, expandFifoItems(), true);
@@ -2806,13 +3020,81 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.getElementById("bcFeedLabel").textContent = state.feedCenter ? "Nạp giữa khay Brother" : "Nạp sát mép trái";
     }
 
+    function buildFifoPdfCanvas(specKey, pageItems) {
+      const spec = FIFO_SPECS[specKey] || FIFO_SPECS.tomy117;
+      const origin = getSheetOriginMm(spec);
+      const isBw = !!state.fifoBw, showBorder = !!state.fifoBorder;
+      const PW = 1654, PH = 2339, k = PW / 210; // exact 200-DPI A4 (210x297mm)
+      const cv = document.createElement("canvas");
+      cv.width = PW; cv.height = PH;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, PW, PH);
+
+      const drawFitText = (txt, cx, cy, maxW, pxSize, weight, col) => {
+        if (!txt) return;
+        let sz = pxSize;
+        ctx.fillStyle = col;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `${weight} ${sz}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+        while (ctx.measureText(txt).width > maxW && sz > 10) {
+          sz -= 1;
+          ctx.font = `${weight} ${sz}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+        }
+        ctx.fillText(txt, cx, cy);
+      };
+
+      const cap = spec.cols * spec.rows;
+      for (let i = 0; i < Math.min(pageItems.length, cap); i++) {
+        const it = pageItems[i], r = Math.floor(i / spec.cols), c = i % spec.cols;
+        const x = (origin.x + spec.firstX + c * spec.pitchX) * k;
+        const y = (origin.y + spec.firstY + r * spec.pitchY) * k;
+        const w = spec.w * k, h = spec.h * k;
+        const cx = x + w / 2, cy = y + h / 2;
+        const textCol = isBw ? "#000000" : it.fg;
+
+        if (spec.round) {
+          const rad = (spec.w / 2 - 0.5) * k;
+          if (!isBw) {
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.fillStyle = it.bg; ctx.fill();
+          }
+          if (showBorder) {
+            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = "#000000"; ctx.lineWidth = Math.max(1.5, 0.35 * k); ctx.stroke();
+          }
+          const maxW = w * 0.80;
+          drawFitText(it.date, cx, cy - 3.6 * k, maxW, 5.2 * k, "900", textCol);
+          drawFitText(it.colorName, cx, cy + 1.4 * k, maxW, 3.3 * k, "800", textCol);
+          if (it.sub) drawFitText(it.sub, cx, cy + 5.2 * k, w * 0.70, 2.5 * k, "700", textCol);
+        } else {
+          if (!isBw) {
+            ctx.fillStyle = it.bg;
+            ctx.fillRect(x + 0.5 * k, y + 0.5 * k, w - 1.0 * k, h - 1.0 * k);
+          }
+          if (showBorder) {
+            ctx.strokeStyle = "#000000"; ctx.lineWidth = Math.max(1.5, 0.35 * k);
+            ctx.strokeRect(x + 0.5 * k, y + 0.5 * k, w - 1.0 * k, h - 1.0 * k);
+          }
+          const maxW = w * 0.88;
+          drawFitText(it.date, cx, cy - 5.5 * k, maxW, 6.2 * k, "900", textCol);
+          drawFitText(it.colorName, cx, cy + 0.8 * k, maxW, 4.0 * k, "800", textCol);
+          if (it.sub) drawFitText(it.sub, cx, cy + 6.8 * k, maxW, 3.2 * k, "700", textCol);
+        }
+      }
+      return cv;
+    }
+
     function printFifo() {
       const items = expandFifoItems();
       if (!items.length) { showToast("Hãy thêm ít nhất 1 nhóm tem!"); return; }
       const spec = FIFO_SPECS[state.fifoPaper] || FIFO_SPECS.tomy117, cap = spec.cols * spec.rows;
-      let pages = "";
-      for (let p = 0; p < items.length; p += cap) pages += `<div class="print-page">${buildFifoPageSvg(state.fifoPaper, items.slice(p, p + cap), false)}</div>`;
-      triggerAirPrint(pages);
+      const canvases = [];
+      for (let p = 0; p < items.length; p += cap) {
+        canvases.push(buildFifoPdfCanvas(state.fifoPaper, items.slice(p, p + cap)));
+      }
+      triggerAirPrintFromCanvases(canvases, "KimThanh_TemFIFO_A4.pdf");
     }
 
     // Batch Barcode / QR (Tomy 105 / 100 / 109 / 99)
@@ -3714,7 +3996,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     }
 
     wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "poster", "freetext"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "poster") renderSeasonalPoster(); if (s === "freetext") renderFreeTextPreview(); });
-    wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "qrsize"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "qrsize") renderQrSizePreview(); });
+    wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "qrsize", "audit"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "qrsize") renderQrSizePreview(); if (s === "audit") { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "flex"; renderAuditUI(); } });
     wireSubTabs("workSubTabs", ["a7", "installment", "cash", "alarm"], s => { if (s === "alarm") renderTasks(); });
 
     // Tab 1 events
@@ -3782,13 +4064,48 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.querySelectorAll("#fifoPaperChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderFifoUI();
     });
+    function resolveFifoCustomStyle(raw) {
+      const k = String(raw || "").toLowerCase();
+      if (k.includes("đen") || k.includes("black")) return ["#0F172A", "#FFFFFF"];
+      if (k.includes("xanh lá") || k.includes("lục") || k.includes("rêu") || k.includes("ngọc") || k.includes("mint") || k.includes("green")) return ["#DCFCE7", "#166534"];
+      if (k.includes("xanh") || k.includes("blue") || k.includes("navy")) return ["#DBEAFE", "#1E3A8A"];
+      if (k.includes("hồng") || k.includes("pink") || k.includes("rose")) return ["#FCE7F3", "#9D174D"];
+      if (k.includes("tím") || k.includes("purple") || k.includes("lavender")) return ["#F3E8FF", "#6B21A8"];
+      if (k.includes("đỏ") || k.includes("red") || k.includes("mận")) return ["#FEE2E2", "#991B1B"];
+      if (k.includes("cam") || k.includes("orange") || k.includes("đồng")) return ["#FFEDD5", "#9A3412"];
+      if (k.includes("vàng") || k.includes("gold") || k.includes("kem") || k.includes("be") || k.includes("sa mạc")) return ["#FEF08A", "#0F172A"];
+      if (k.includes("nâu") || k.includes("brown") || k.includes("cafe")) return ["#EFEBE9", "#4E342E"];
+      if (k.includes("bạc") || k.includes("xám") || k.includes("titan") || k.includes("silver") || k.includes("gray")) return ["#E2E8F0", "#0F172A"];
+      return ["#F8FAFC", "#0F172A"];
+    }
+    document.getElementById("fifoColor").addEventListener("change", e => {
+      if (e.target.value === "CUSTOM") {
+        const inp = document.getElementById("fifoCustomColor");
+        if (inp) inp.focus();
+      }
+    });
     document.getElementById("btnAddFifo").addEventListener("click", () => {
-      const date = document.getElementById("fifoDate").value.trim() || "25/12";
-      const [colorName, bg, fg] = document.getElementById("fifoColor").value.split("|");
+      const date = document.getElementById("fifoDate").value.trim() || new Date().toLocaleDateString("vi-VN").slice(0, 5);
+      const customRaw = (document.getElementById("fifoCustomColor").value || "").trim();
+      const selVal = document.getElementById("fifoColor").value;
+      let colorName, bg, fg;
+      if (customRaw) {
+        colorName = customRaw.toUpperCase();
+        [bg, fg] = resolveFifoCustomStyle(customRaw);
+        document.getElementById("fifoCustomColor").value = "";
+      } else if (selVal === "CUSTOM") {
+        showToast("Hãy nhập tên màu vào ô Tự điền tên màu!");
+        document.getElementById("fifoCustomColor").focus();
+        return;
+      } else {
+        [colorName, bg, fg] = selVal.split("|");
+      }
       const sub = document.getElementById("fifoSub").value.trim();
       const qty = Math.max(1, Math.min(70, Number(document.getElementById("fifoQty").value) || 6));
       state.fifoBatches.push({ date, colorName, bg, fg, sub, qty }); persist(); renderFifoUI();
     });
+    document.getElementById("chkFifoBw").addEventListener("change", e => { state.fifoBw = e.target.checked; persist(); renderFifoUI(); });
+    document.getElementById("chkFifoBorder").addEventListener("change", e => { state.fifoBorder = e.target.checked; persist(); renderFifoUI(); });
     document.getElementById("fifoBatchList").addEventListener("click", e => {
       const btn = e.target.closest("[data-del-fifo]"); if (!btn) return;
       state.fifoBatches.splice(Number(btn.dataset.delFifo), 1); persist(); renderFifoUI();
@@ -4207,6 +4524,437 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       setTimeout(() => showIosInstallGuide(false), 900);
     })();
 
+
+    // =========================================================================
+    // 10B. KIỂM KÊ KHO (EXCEL TỒN KHO + CAMERA IMEI/MÃ SP + TỰ TẠO QR + IN A4)
+    // =========================================================================
+    const AU_DEMO = [
+      { id: "a1", sku: "IP16PM-256", imei: "358912094512301", name: "iPhone 16 Pro Max 256GB Titan", hasImei: true, expected: 1, actual: 1 },
+      { id: "a2", sku: "IP16PM-256", imei: "358912094512302", name: "iPhone 16 Pro Max 256GB Titan", hasImei: true, expected: 1, actual: 0 },
+      { id: "a3", sku: "SS-S24U-256", imei: "356789012345678", name: "Samsung S24 Ultra 256GB Xám", hasImei: true, expected: 1, actual: 0 },
+      { id: "a4", sku: "NC-SUN-65L", imei: "", name: "Nồi Chiên Không Dầu 6.5L", hasImei: false, expected: 8, actual: 6 },
+      { id: "a5", sku: "CAP-C2C-60W", imei: "", name: "Cáp Sạc Type-C 60W Chính Hãng", hasImei: false, expected: 15, actual: 15 },
+      { id: "a6", sku: "AM-SIEUTOC-18L", imei: "", name: "Ấm Siêu Tốc Inox 1.8L", hasImei: false, expected: 10, actual: 7 }
+    ];
+    if (!state.auditItems || !state.auditItems.length) {
+      state.auditItems = [];
+    }
+    let auFilter = "all", auSearch = "", auHtml5Qr = null, auCamOn = false, auLastScan = "", auLastTime = 0;
+
+    const auQrVal = it => (it.hasImei && it.imei) ? String(it.imei).trim() : String(it.sku || it.name || it.id).trim();
+    function auStatus(it) {
+      const diff = (Number(it.actual) || 0) - (Number(it.expected) || 0);
+      if (diff === 0) return { key: "ok", diff: 0, label: "ĐỦ", badge: "✅ ĐỦ", bg: "#ECFDF5", fg: "#047857" };
+      if (diff < 0) return { key: "missing", diff, label: `THIẾU ${Math.abs(diff)}`, badge: `❌ THIẾU ${Math.abs(diff)}`, bg: "#FEF2F2", fg: "#DC2626" };
+      return { key: "over", diff, label: `THỪA +${diff}`, badge: `⚠️ THỪA +${diff}`, bg: "#FFFBEB", fg: "#D97706" };
+    }
+    function auGetFiltered(scopeOverride) {
+      const flt = scopeOverride || auFilter;
+      const q = (auSearch || "").trim().toLowerCase();
+      return state.auditItems.filter(it => {
+        const st = auStatus(it);
+        if (flt === "missing" && st.key !== "missing") return false;
+        if (flt === "ok" && st.key !== "ok") return false;
+        if (flt === "over" && st.key !== "over") return false;
+        if (flt === "imei" && !it.hasImei) return false;
+        if (flt === "noimei" && it.hasImei) return false;
+        if (!scopeOverride && q && !`${it.name} ${it.sku} ${it.imei}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+    function auBeep(kind) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const c = new AC(), o = c.createOscillator(), g = c.createGain();
+        o.connect(g); g.connect(c.destination);
+        o.frequency.value = kind === "ok" ? 1040 : kind === "warn" ? 620 : 320;
+        g.gain.setValueAtTime(0.14, c.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.16);
+        o.start(); o.stop(c.currentTime + 0.18);
+      } catch (e) {}
+    }
+    let auViewMode = "table";
+    function renderAuditUI() {
+      let imSys = 0, imAct = 0, imCnt = 0, noSys = 0, noAct = 0, noCnt = 0;
+      let okLines = 0, missLines = 0, missQty = 0, overLines = 0;
+      for (const it of state.auditItems) {
+        const ex = Number(it.expected) || 0, ac = Number(it.actual) || 0;
+        if (it.hasImei) { imSys += ex; imAct += ac; imCnt++; }
+        else { noSys += ex; noAct += ac; noCnt++; }
+        const st = auStatus(it);
+        if (st.key === "ok") okLines++;
+        else if (st.key === "missing") { missLines++; missQty += Math.abs(st.diff); }
+        else if (st.key === "over") overLines++;
+      }
+      const totSys = imSys + noSys, totAct = imAct + noAct;
+      const pct = totSys > 0 ? Math.min(100, Math.round((totAct / totSys) * 100)) : 0;
+      const pctEl = document.getElementById("auPctBadge");
+      const barEl = document.getElementById("auProgressBar");
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (barEl) { barEl.style.width = pct + "%"; barEl.style.background = (totSys > 0 && totAct === totSys) ? "#059669" : "var(--primary)"; }
+
+      const fmtDiff = (sys, act) => {
+        if (sys === 0 && act === 0) return `<span style="color:#64748B;">0</span>`;
+        const d = act - sys;
+        if (d === 0) return `<span style="color:#059669;font-weight:900;">ĐỦ</span>`;
+        if (d < 0) return `<span style="color:#DC2626;font-weight:900;">${d}</span>`;
+        return `<span style="color:#B45309;font-weight:900;">+${d}</span>`;
+      };
+      const tbody = document.getElementById("auSummaryTbody");
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr style="border-top:1px solid #E2E8F0;background:#fff;">
+            <td style="padding:6px 8px;font-weight:700;">Có IMEI (${imCnt})</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:700;">${imSys}</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:800;color:#1D4ED8;">${imAct}</td>
+            <td style="padding:6px 8px;text-align:right;">${fmtDiff(imSys, imAct)}</td>
+          </tr>
+          <tr style="border-top:1px solid #F1F5F9;background:#fff;">
+            <td style="padding:6px 8px;font-weight:700;">Không IMEI (${noCnt})</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:700;">${noSys}</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:800;color:#1D4ED8;">${noAct}</td>
+            <td style="padding:6px 8px;text-align:right;">${fmtDiff(noSys, noAct)}</td>
+          </tr>
+          <tr style="border-top:1px solid #CBD5E1;background:#F8FAFC;">
+            <td style="padding:6px 8px;font-weight:900;">TỔNG CỘNG</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:900;">${totSys}</td>
+            <td style="padding:6px 6px;text-align:right;font-weight:900;color:#1D4ED8;">${totAct}</td>
+            <td style="padding:6px 8px;text-align:right;">${fmtDiff(totSys, totAct)}</td>
+          </tr>`;
+      }
+      const okEl = document.getElementById("auKpiOk"); if (okEl) okEl.textContent = `${okLines} mục`;
+      const mEl = document.getElementById("auKpiMiss"); if (mEl) mEl.textContent = `${missLines} mục`;
+      const msEl = document.getElementById("auKpiMissSub"); if (msEl) msEl.textContent = `Thiếu (-${missQty})`;
+      const oEl = document.getElementById("auKpiOver"); if (oEl) oEl.textContent = `${overLines} mục`;
+
+      const rows = auGetFiltered();
+      document.getElementById("auCountBadge").textContent = `${rows.length} / ${state.auditItems.length} dòng`;
+      const wrap = document.getElementById("auListWrap");
+      if (!rows.length) {
+        wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;font-size:12.5px;">${state.auditItems.length ? "Không có sản phẩm nào phù hợp bộ lọc." : "Chưa có dữ liệu tồn kho. Hãy bấm <b>Chọn File Excel</b> ở mục 1 để bắt đầu kiểm kê thực tế."}</div>`;
+        return;
+      }
+      if (auViewMode === "table") {
+        wrap.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+            <thead>
+              <tr style="background:#F1F5F9;color:#0F172A;">
+                <th style="text-align:left;padding:7px 8px;font-weight:800;">Sản phẩm / Mã</th>
+                <th style="text-align:center;padding:7px 4px;font-weight:800;width:44px;">Tồn HT</th>
+                <th style="text-align:center;padding:7px 4px;font-weight:800;width:44px;">Thực</th>
+                <th style="text-align:right;padding:7px 8px;font-weight:800;width:58px;">Lệch</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((it, idx) => {
+                const qv = auQrVal(it), st = auStatus(it);
+                const diffTxt = st.key === "ok" ? "ĐỦ" : (st.diff < 0 ? String(st.diff) : ("+" + st.diff));
+                return `<tr style="border-top:1px solid #E2E8F0;background:${idx % 2 === 0 ? "#fff" : "#FAFAFA"};">
+                  <td style="padding:7px 8px;">
+                    <div style="font-weight:700;color:#0F172A;line-height:1.25;">${escHtml(it.name)}</div>
+                    <div style="font-size:10px;font-family:monospace;color:#64748B;">${it.hasImei ? "IMEI: " : "MÃ: "}${escHtml(qv)}</div>
+                  </td>
+                  <td style="text-align:center;font-weight:800;color:#0F172A;">${it.expected}</td>
+                  <td style="text-align:center;font-weight:900;color:#1D4ED8;">${it.actual}</td>
+                  <td style="text-align:right;padding-right:8px;"><span style="background:${st.bg};color:${st.fg};font-size:10.5px;font-weight:900;padding:2px 6px;border-radius:4px;">${diffTxt}</span></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+        return;
+      }
+      wrap.innerHTML = rows.map(it => {
+        const qv = auQrVal(it), st = auStatus(it);
+        const ctrl = it.hasImei
+          ? `<span style="font-size:10.5px;font-weight:800;color:${it.actual >= 1 ? "#059669" : "#DC2626"};">${it.actual >= 1 ? "✓ Đã quét IMEI" : "Chưa quét • Dùng Camera"}</span>`
+          : `<div style="display:inline-flex;align-items:center;gap:4px;">
+              <button type="button" class="btn btn-soft btn-sm" style="padding:4px 8px;" data-au-step="-1" data-au-id="${escHtml(it.id)}">−</button>
+              <b style="min-width:22px;text-align:center;font-size:13px;">${it.actual}</b>
+              <button type="button" class="btn btn-soft btn-sm" style="padding:4px 8px;" data-au-step="1" data-au-id="${escHtml(it.id)}">+</button>
+            </div>`;
+        const delBtn = Number(it.expected) === 0 ? `<button type="button" class="btn btn-danger-soft btn-sm" style="padding:4px 7px;" data-au-del="${escHtml(it.id)}">✕</button>` : "";
+        return `<div style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:#fff;">
+          <div style="width:44px;height:44px;flex:0 0 auto;border:1px solid #CBD5E1;border-radius:6px;padding:2px;">${QR.toSvg(qv, 1)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;font-size:12.5px;color:#0F172A;line-height:1.25;">${escHtml(it.name)}</div>
+            <div style="font-size:11px;font-family:monospace;color:${it.hasImei ? "#4338CA" : "#475569"};font-weight:700;">${it.hasImei ? "IMEI" : "MÃ"}: ${escHtml(qv)} • Tồn HT: ${it.expected}</div>
+            <div style="margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="background:${st.bg};color:${st.fg};font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;">${st.badge}</span>
+              <div style="display:flex;align-items:center;gap:5px;">${ctrl}${delBtn}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function auProcessCode(raw) {
+      const code = String(raw || "").trim(); if (!code) return;
+      const norm = code.toLowerCase(), fb = document.getElementById("auFeedback");
+      const imHit = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
+      if (imHit) {
+        if (imHit.actual >= 1) { auBeep("warn"); fb.innerHTML = `⚠️ <b>IMEI ĐÃ QUÉT RỒI:</b> ${escHtml(imHit.name)} (${escHtml(imHit.imei)})`; return; }
+        imHit.actual = 1; persist(); renderAuditUI(); auBeep("ok");
+        fb.innerHTML = `✅ <b>KHỚP IMEI:</b> ${escHtml(imHit.name)} (${escHtml(imHit.imei)}) — <b>ĐỦ!</b>`; return;
+      }
+      const skHit = state.auditItems.find(it => !it.hasImei && String(it.sku || "").trim().toLowerCase() === norm);
+      if (skHit) {
+        skHit.actual = (Number(skHit.actual) || 0) + 1;
+        const st = auStatus(skHit); persist(); renderAuditUI(); auBeep(st.key === "over" ? "warn" : "ok");
+        fb.innerHTML = `📦 <b>${escHtml(skHit.name)}</b>: Thực tế <b>${skHit.actual}/${skHit.expected}</b> → <b>${st.badge}</b>`; return;
+      }
+      const isImei = /^\d{14,17}$/.test(code);
+      state.auditItems.unshift({ id: "ex_" + Date.now(), sku: isImei ? "" : code, imei: isImei ? code : "", name: `Hàng ngoài sổ (${code})`, hasImei: isImei, expected: 0, actual: 1 });
+      persist(); renderAuditUI(); auBeep("err");
+      fb.innerHTML = `⚠️ <b>HÀNG NGOÀI SỔ:</b> Đã thêm <b>${escHtml(code)}</b> &amp; tự sinh mã QR!`;
+    }
+    function auPickCol(row, keys) {
+      const rKeys = Object.keys(row);
+      for (const k of keys) {
+        const f = rKeys.find(rk => rk.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(k));
+        if (f !== undefined && String(row[f] || "").trim() !== "") return String(row[f]).trim();
+      }
+      return "";
+    }
+    function auHandleExcel(file) {
+      if (typeof window.XLSX === "undefined") { showToast("Đang tải bộ đọc Excel, anh thử lại sau 2 giây!"); return; }
+      const rd = new FileReader();
+      rd.onload = e => {
+        try {
+          const wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+          const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+          const parsed = [], skuMap = new Map(); let seq = 1;
+          for (const row of json) {
+            const imei = auPickCol(row, ["imei", "serial", "so may", "sn"]);
+            const sku = auPickCol(row, ["ma sp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"]);
+            const name = auPickCol(row, ["ten sp", "ten hang", "san pham", "product", "name", "ten"]);
+            const qty = Math.max(1, parseInt(auPickCol(row, ["so luong", "ton kho", "ton", "sl", "qty"]), 10) || 1);
+            if (!name && !sku && !imei) continue;
+            if (imei) parsed.push({ id: "x_" + (seq++), sku, imei, name: name || ("SP " + imei), hasImei: true, expected: 1, actual: 0 });
+            else {
+              const k = (sku || name).toLowerCase();
+              if (skuMap.has(k)) skuMap.get(k).expected += qty;
+              else { const o = { id: "x_" + (seq++), sku: sku || ("SP" + seq), imei: "", name: name || sku, hasImei: false, expected: qty, actual: 0 }; skuMap.set(k, o); parsed.push(o); }
+            }
+          }
+          if (!parsed.length) { showToast("Không thấy dữ liệu Tên SP / Mã SP / IMEI trong file!"); return; }
+          state.auditItems = parsed; persist(); renderAuditUI();
+          showToast(`Đã nạp ${parsed.length} dòng tồn kho từ Excel!`);
+        } catch (err) { showToast("Lỗi đọc file Excel!"); }
+      };
+      rd.readAsArrayBuffer(file);
+    }
+    function auBuildQrCanvases(items, perPage) {
+      const cols = perPage === 10 ? 2 : 3, rows = perPage === 10 ? 5 : 6;
+      const PW = 1654, PH = 2339, padX = 56, padTop = 120, padBot = 56, gap = 22;
+      const cw = (PW - padX * 2 - gap * (cols - 1)) / cols, ch = (PH - padTop - padBot - gap * (rows - 1)) / rows;
+      const store = (document.getElementById("auStore").value || "CỬA HÀNG KIM THÀNH").toUpperCase();
+      const dateStr = new Date().toLocaleDateString("vi-VN"), canvases = [];
+      for (let i = 0; i < items.length; i += perPage) {
+        const chunk = items.slice(i, i + perPage), cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, PW, PH);
+        ctx.fillStyle = "#0F172A"; ctx.font = "900 30px -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`PHIẾU MÃ QR KIỂM KÊ — ${store}`, padX, 54);
+        ctx.font = "700 22px -apple-system, sans-serif"; ctx.fillStyle = "#475569"; ctx.textAlign = "right";
+        ctx.fillText(`Ngày: ${dateStr} • Trang ${canvases.length + 1}/${Math.ceil(items.length / perPage)}`, PW - padX, 54);
+        ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(padX, 90); ctx.lineTo(PW - padX, 90); ctx.stroke();
+        chunk.forEach((it, idx) => {
+          const r = Math.floor(idx / cols), c = idx % cols, x = padX + c * (cw + gap), y = padTop + r * (ch + gap);
+          const st = auStatus(it), qv = auQrVal(it);
+          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x, y, cw, ch);
+          ctx.strokeStyle = st.key === "missing" ? "#DC2626" : "#0F172A"; ctx.lineWidth = 3; ctx.strokeRect(x, y, cw, ch);
+          const qrS = Math.min(ch - 30, cw * 0.38);
+          drawQrOnCanvas(ctx, qv, x + 14, y + (ch - qrS) / 2, qrS);
+          const tx = x + qrS + 24, tw = cw - qrS - 36;
+          ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = "#0F172A";
+          ctx.font = `900 ${perPage === 10 ? 25 : 20}px -apple-system, sans-serif`;
+          ctx.fillText(it.name, tx, y + 18, tw);
+          ctx.fillStyle = "#334155"; ctx.font = `800 ${perPage === 10 ? 21 : 17}px monospace`;
+          ctx.fillText(`${it.hasImei ? "IMEI" : "MÃ"}: ${qv}`, tx, y + (perPage === 10 ? 64 : 52), tw);
+          ctx.fillStyle = "#475569"; ctx.font = `700 ${perPage === 10 ? 21 : 17}px -apple-system, sans-serif`;
+          ctx.fillText(`Sổ: ${it.expected} | Thực tế: ${it.actual}`, tx, y + (perPage === 10 ? 104 : 86), tw);
+          const py = y + ch - (perPage === 10 ? 62 : 50), ph = perPage === 10 ? 44 : 36;
+          ctx.fillStyle = st.key === "ok" ? "#059669" : st.key === "missing" ? "#DC2626" : "#D97706";
+          ctx.fillRect(tx, py, tw, ph);
+          ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `900 ${perPage === 10 ? 23 : 19}px -apple-system, sans-serif`;
+          ctx.fillText(st.label, tx + tw / 2, py + ph / 2);
+        });
+        canvases.push(cv);
+      }
+      return canvases;
+    }
+    function auBuildReportCanvases(items) {
+      const PW = 1654, PH = 2339, padX = 64, perPage = 24;
+      const store = (document.getElementById("auStore").value || "CỬA HÀNG KIM THÀNH").toUpperCase();
+      const staff = (document.getElementById("auStaff").value || "").trim();
+      const nowStr = new Date().toLocaleString("vi-VN"), totalPages = Math.max(1, Math.ceil(items.length / perPage)), canvases = [];
+      for (let p = 0; p < totalPages; p++) {
+        const chunk = items.slice(p * perPage, (p + 1) * perPage), cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, PW, PH);
+        let y = 58;
+        ctx.fillStyle = "#0F172A"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+        ctx.font = "900 36px -apple-system, sans-serif"; ctx.fillText("BIÊN BẢN KIỂM KÊ HÀNG HÓA ĐỊNH KỲ", PW / 2, y); y += 48;
+        ctx.font = "800 22px -apple-system, sans-serif"; ctx.fillStyle = "#334155";
+        ctx.fillText(`${store} • Người kiểm: ${staff} • ${nowStr} (Trang ${p + 1}/${totalPages})`, PW / 2, y); y += 46;
+        const cols = [
+          { t: "STT", w: 66, a: "center" }, { t: "TÊN SẢN PHẨM", w: 500, a: "left" },
+          { t: "MÃ SP / IMEI", w: 340, a: "left" }, { t: "LOẠI", w: 130, a: "center" },
+          { t: "TỒN", w: 95, a: "center" }, { t: "THỰC", w: 95, a: "center" }, { t: "TRẠNG THÁI", w: 300, a: "center" }
+        ];
+        ctx.fillStyle = "#0F172A"; ctx.fillRect(padX, y, PW - padX * 2, 52);
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "900 19px -apple-system, sans-serif"; ctx.textBaseline = "middle";
+        let cx = padX; cols.forEach(c => { ctx.textAlign = c.a; ctx.fillText(c.t, c.a === "left" ? cx + 10 : cx + c.w / 2, y + 26); cx += c.w; }); y += 52;
+        chunk.forEach((it, idx) => {
+          const st = auStatus(it), rh = 66;
+          ctx.fillStyle = st.key === "missing" ? "#FEF2F2" : idx % 2 ? "#F8FAFC" : "#FFFFFF";
+          ctx.fillRect(padX, y, PW - padX * 2, rh); ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1.5; ctx.strokeRect(padX, y, PW - padX * 2, rh);
+          cx = padX;
+          const vals = [String(p * perPage + idx + 1), it.name, auQrVal(it), it.hasImei ? "Có IMEI" : "Ko IMEI", String(it.expected), String(it.actual), st.label];
+          vals.forEach((v, ci) => {
+            const c = cols[ci]; ctx.textAlign = c.a;
+            ctx.fillStyle = ci === 6 ? st.fg : "#0F172A";
+            ctx.font = ci === 2 ? "700 18px monospace" : ci >= 4 ? "900 21px -apple-system, sans-serif" : "800 19px -apple-system, sans-serif";
+            ctx.fillText(v, c.a === "left" ? cx + 10 : cx + c.w / 2, y + rh / 2, c.w - 14);
+            cx += c.w;
+          });
+          y += rh;
+        });
+        ctx.fillStyle = "#64748B"; ctx.font = "700 17px -apple-system, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("App được thực hiện bởi 23185 - Kim Thành", PW / 2, PH - 36);
+        canvases.push(cv);
+      }
+      return canvases;
+    }
+
+    document.getElementById("auExcelFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) auHandleExcel(f); e.target.value = ""; });
+    document.getElementById("btnAuExportXlsx").addEventListener("click", () => {
+      if (typeof window.XLSX === "undefined") { showToast("Đang tải bộ xuất Excel..."); return; }
+      const ws = window.XLSX.utils.json_to_sheet(state.auditItems.map((it, i) => {
+        const st = auStatus(it);
+        return { "STT": i + 1, "Nhóm": it.hasImei ? "Có IMEI" : "Không IMEI", "Mã SP": it.sku, "IMEI": it.imei, "Mã QR": auQrVal(it), "Tên SP": it.name, "Tồn sổ": it.expected, "Thực tế": it.actual, "Chênh lệch": st.diff, "Trạng thái": st.label };
+      }));
+      const wb = window.XLSX.utils.book_new(); window.XLSX.utils.book_append_sheet(wb, ws, "KetQua");
+      window.XLSX.writeFile(wb, `KetQua_KiemKe_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast("Đã xuất Excel kết quả kiểm kê!");
+    });
+    document.getElementById("btnAuPledgeOk").addEventListener("click", () => { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "none"; });
+    document.getElementById("btnAuClearAll").addEventListener("click", () => { state.auditItems = []; persist(); renderAuditUI(); showToast("Đã xóa phiên kiểm kê cũ để làm đợt mới!"); });
+    document.getElementById("auViewChips").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      auViewMode = c.dataset.auview;
+      document.querySelectorAll("#auViewChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderAuditUI();
+    });
+    document.getElementById("btnAuResetQty").addEventListener("click", () => { state.auditItems.forEach(x => { x.actual = 0; }); persist(); renderAuditUI(); showToast("Đã đặt lại số đếm về 0!"); });
+    document.getElementById("btnAuScanOk").addEventListener("click", () => { const i = document.getElementById("auScanInput"); auProcessCode(i.value); i.value = ""; });
+    document.getElementById("auScanInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("btnAuScanOk").click(); } });
+    let auCamLogs = [];
+    function auUpdateCamFeed(entry) {
+      if (entry) auCamLogs.unshift(entry);
+      if (auCamLogs.length > 25) auCamLogs.length = 25;
+      const totSys = state.auditItems.reduce((a, b) => a + (Number(b.expected) || 0), 0);
+      const totAct = state.auditItems.reduce((a, b) => a + (Number(b.actual) || 0), 0);
+      const pb = document.getElementById("auCamProgBadge");
+      if (pb) pb.textContent = `Đã kiểm: ${totAct} / ${totSys}`;
+      const idle = document.getElementById("auCamIdleArt");
+      const feed = document.getElementById("auCamLiveFeed");
+      if (!idle || !feed) return;
+      if (!auCamLogs.length) { idle.style.display = "flex"; feed.style.display = "none"; return; }
+      idle.style.display = "none"; feed.style.display = "block";
+      const top = auCamLogs[0];
+      feed.innerHTML = `<div style="border-radius:12px;padding:12px;background:${top.bg};border:1.5px solid ${top.fg};margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:10px;font-weight:900;color:${top.fg};">VỪA QUÉT</span>
+          <span style="background:${top.fg};color:#fff;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px;">${escHtml(top.badge)}</span>
+        </div>
+        <div style="font-size:13.5px;font-weight:800;color:#0F172A;">${escHtml(top.title)}</div>
+        <div style="font-size:11.5px;font-family:monospace;color:#475569;">${escHtml(top.code)}</div>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#64748B;margin-bottom:6px;">Lịch sử phiên quét (${auCamLogs.length} lượt)</div>
+      ${auCamLogs.map(l => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:6px;background:#F8FAFC;">
+        <div style="min-width:0;padding-right:8px;">
+          <div style="font-size:12px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(l.title)}</div>
+          <div style="font-size:10.5px;font-family:monospace;color:#64748B;">${escHtml(l.code)}</div>
+        </div>
+        <span style="font-size:10.5px;font-weight:900;color:${l.fg};white-space:nowrap;">${escHtml(l.badge)}</span>
+      </div>`).join("")}`;
+    }
+    async function auCloseSplitCam() {
+      const ov = document.getElementById("auCamOverlay");
+      try { if (auHtml5Qr && auCamOn) { await auHtml5Qr.stop(); await auHtml5Qr.clear(); } } catch (e) {}
+      auCamOn = false;
+      if (ov) ov.style.display = "none";
+    }
+    document.getElementById("btnAuCamClose").addEventListener("click", auCloseSplitCam);
+    document.getElementById("btnAuCam").addEventListener("click", async () => {
+      if (typeof window.Html5Qrcode === "undefined") { showToast("Chưa tải được camera, anh nhập tay nhé!"); return; }
+      const ov = document.getElementById("auCamOverlay");
+      auCamLogs = []; auUpdateCamFeed(null);
+      if (ov) ov.style.display = "flex";
+      try {
+        auHtml5Qr = new window.Html5Qrcode("auCamReader");
+        await auHtml5Qr.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 240, height: 140 } }, txt => {
+          const now = Date.now(); if (txt === auLastScan && now - auLastTime < 1800) return;
+          auLastScan = txt; auLastTime = now;
+          const prevLen = state.auditItems.length;
+          const norm = String(txt || "").trim().toLowerCase();
+          const beforeIm = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
+          const wasDup = beforeIm && beforeIm.actual >= 1;
+          auProcessCode(txt);
+          const afterHit = state.auditItems.find(it => (it.hasImei && String(it.imei || "").trim().toLowerCase() === norm) || (!it.hasImei && String(it.sku || "").trim().toLowerCase() === norm));
+          if (wasDup) {
+            auUpdateCamFeed({ code: txt, title: beforeIm.name, badge: "TRÙNG IMEI", fg: "#B45309", bg: "#FFFBEB" });
+          } else if (afterHit && state.auditItems.length === prevLen) {
+            const st = auStatus(afterHit);
+            auUpdateCamFeed({ code: txt, title: afterHit.name, badge: st.badge, fg: st.fg, bg: st.bg });
+          } else {
+            auUpdateCamFeed({ code: txt, title: `Hàng ngoài sổ (${txt})`, badge: "NGOÀI SỔ (+1)", fg: "#DC2626", bg: "#FEF2F2" });
+          }
+        }, () => {});
+        auCamOn = true;
+      } catch (e) { await auCloseSplitCam(); showToast("Không mở được camera (hãy cấp quyền Camera trong Cài đặt iPhone)."); }
+    });
+    document.getElementById("btnAuAddManual").addEventListener("click", () => {
+      const name = document.getElementById("auAddName").value.trim(), sku = document.getElementById("auAddSku").value.trim(), imei = document.getElementById("auAddImei").value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById("auAddQty").value, 10) || 1);
+      if (!name && !sku && !imei) { showToast("Hãy nhập Tên SP, Mã SP hoặc IMEI!"); return; }
+      const hasImei = !!imei;
+      state.auditItems.unshift({ id: "m_" + Date.now(), sku: sku || (hasImei ? "" : ("SP-" + Math.floor(1000 + Math.random() * 9000))), imei, name: name || (hasImei ? "Máy " + imei : "SP " + sku), hasImei, expected: hasImei ? 1 : qty, actual: hasImei ? 1 : qty });
+      ["auAddName", "auAddSku", "auAddImei"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("auAddQty").value = "1";
+      persist(); renderAuditUI(); showToast("Đã thêm SP & tạo mã QR!");
+    });
+    document.getElementById("auFilterChips").addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      auFilter = c.dataset.auflt;
+      document.querySelectorAll("#auFilterChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderAuditUI();
+    });
+    document.getElementById("auSearch").addEventListener("input", e => { auSearch = e.target.value; renderAuditUI(); });
+    document.getElementById("auListWrap").addEventListener("click", e => {
+      const stp = e.target.closest("[data-au-step]");
+      if (stp) { const it = state.auditItems.find(x => x.id === stp.dataset.auId); if (it) { it.actual = Math.max(0, (Number(it.actual) || 0) + Number(stp.dataset.auStep)); persist(); renderAuditUI(); } return; }
+      const del = e.target.closest("[data-au-del]");
+      if (del) { state.auditItems = state.auditItems.filter(x => x.id !== del.dataset.auDel); persist(); renderAuditUI(); }
+    });
+    document.getElementById("btnAuPrintQr").addEventListener("click", () => {
+      const sc = document.getElementById("auPrintScope").value;
+      const items = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
+      if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
+      const perPage = Number(document.getElementById("auQrGrid").value) || 18;
+      triggerAirPrintFromCanvases(auBuildQrCanvases(items, perPage), "Phieu_QR_KiemKe_A4.pdf");
+    });
+    document.getElementById("btnAuPrintReport").addEventListener("click", () => {
+      const sc = document.getElementById("auPrintScope").value;
+      const items = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
+      if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
+      triggerAirPrintFromCanvases(auBuildReportCanvases(items), "BienBan_KiemKe_A4.pdf");
+    });
+
     // Initial UI sync
     document.getElementById("a7StartDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("bcInput").value = "358912094512301\n358912094512302\nSN-LAP-ASUS-001";
@@ -4247,6 +4995,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     renderFifoUI();
     renderBarcodePreview();
     renderParcelPreview();
+    renderAuditUI();
     renderQrSizePreview();
     renderA7Preview();
     initPviSelectors();
