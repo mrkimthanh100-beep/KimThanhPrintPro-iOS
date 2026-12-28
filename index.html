@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.21 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.22 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.21</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.22</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -779,7 +779,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       <section id="tab-label" class="tab-pane">
         <div class="sub-tabs" id="labelSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
           <button type="button" class="sub-tab-btn active" data-sub="fifo" style="flex:0 0 auto;white-space:nowrap;">Tem FIFO</button>
-          <button type="button" class="sub-tab-btn" data-sub="barcode" style="flex:0 0 auto;white-space:nowrap;">Mã Hàng Loạt</button>
+          <button type="button" class="sub-tab-btn" data-sub="barcode" style="flex:0 0 auto;white-space:nowrap;">Tạo Mã Vạch/QR</button>
           <button type="button" class="sub-tab-btn" data-sub="parcel" style="flex:0 0 auto;white-space:nowrap;">Tem Kiện Hàng</button>
           <button type="button" class="sub-tab-btn" data-sub="qrsize" style="flex:0 0 auto;white-space:nowrap;">QR / Vạch Size</button>
           <button type="button" class="sub-tab-btn" data-sub="audit" style="flex:0 0 auto;white-space:nowrap;">📦 Kiểm Kê Kho</button>
@@ -898,6 +898,11 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="chip-row mt-8" id="bcTypeChips">
               <button type="button" class="chip active" data-bctype="code128">Mã Vạch (Code128 xoay dọc)</button>
               <button type="button" class="chip" data-bctype="qr">Mã QR + IMEI</button>
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnBcCam" class="btn btn-primary btn-sm" style="width:100%;padding:10px 8px;">📷 Quét Camera (Bíp)</button>
+              <button type="button" id="btnBcExcel" class="btn btn-outline btn-sm" style="width:100%;padding:10px 8px;border-color:#15803D;color:#15803D;">📊 Nhập Từ Excel</button>
+              <input type="file" id="bcExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
             </div>
             <div class="mt-8">
               <label class="field-label">Danh sách IMEI / Serial / Mã SP (mỗi dòng 1 mã)</label>
@@ -5362,19 +5367,33 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       }
       return typeof window.Html5Qrcode !== "undefined";
     }
+    let auAudioCtx = null;
+    let auCamMode = "audit";
+    function auUnlockAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!auAudioCtx) auAudioCtx = new AC();
+        if (auAudioCtx.state === "suspended") auAudioCtx.resume().catch(() => {});
+        const buf = auAudioCtx.createBuffer(1, 1, 22050);
+        const src = auAudioCtx.createBufferSource();
+        src.buffer = buf; src.connect(auAudioCtx.destination); src.start(0);
+      } catch (e) {}
+    }
     function auBeep() {
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        const ctx = new AC();
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine"; osc.frequency.value = 1350;
-        g.gain.setValueAtTime(0.18, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.12);
-        setTimeout(() => { try { ctx.close(); } catch (e) {} }, 200);
+        if (!auAudioCtx) auAudioCtx = new AC();
+        if (auAudioCtx.state === "suspended") auAudioCtx.resume().catch(() => {});
+        const now = auAudioCtx.currentTime;
+        const osc = auAudioCtx.createOscillator();
+        const g = auAudioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(1750, now);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.115);
+        osc.connect(g); g.connect(auAudioCtx.destination);
+        osc.start(now); osc.stop(now + 0.12);
       } catch (e) {}
       try { if (navigator.vibrate) navigator.vibrate(45); } catch (e) {}
     }
@@ -5409,6 +5428,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (code === auLastScan && now - auLastTime < 1500) return;
       auLastScan = code; auLastTime = now;
       auBeep();
+      if (auCamMode === "batch") {
+        const ta = document.getElementById("bcInput");
+        if (ta) {
+          const existing = ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          existing.push(code);
+          ta.value = existing.join("\n");
+          renderBarcodePreview();
+        }
+        auUpdateCamFeed({ code, title: "Đã thêm vào danh sách Tạo Mã", badge: "ĐÃ QUÉT", fg: "#15803D", bg: "#DCFCE7" });
+        const prog = document.getElementById("auCamProgBadge");
+        if (prog) prog.textContent = `Đã quét: ${auCamLogs.length} mã`;
+        return;
+      }
       const prevLen = state.auditItems.length;
       const norm = code.toLowerCase();
       const beforeIm = state.auditItems.find(it => it.hasImei && String(it.imei || "").trim().toLowerCase() === norm);
@@ -5456,7 +5488,9 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnAuCamClose").addEventListener("click", auCloseSplitCam);
     const btnAuCamTopClose = document.getElementById("btnAuCamTopClose");
     if (btnAuCamTopClose) btnAuCamTopClose.addEventListener("click", auCloseSplitCam);
-    document.getElementById("btnAuCam").addEventListener("click", async () => {
+    async function openUnifiedSplitCamera(mode) {
+      auCamMode = mode || "audit";
+      auUnlockAudio();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showToast("Trình duyệt chưa hỗ trợ camera (cần mở qua link https:// bằng Safari iPhone).");
         return;
@@ -5464,6 +5498,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const ov = document.getElementById("auCamOverlay");
       const readerEl = document.getElementById("auCamReader");
       auCamLogs = []; auUpdateCamFeed(null);
+      const prog = document.getElementById("auCamProgBadge");
+      if (prog && auCamMode === "batch") prog.textContent = "Đã quét: 0 mã";
       if (ov) ov.style.display = "flex";
       showToast("Đang bật camera quét mã...");
 
@@ -5540,6 +5576,60 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       } catch (e) {
         await auCloseSplitCam();
         showToast("Không mở được camera. Anh vào Cài đặt iPhone → Safari → Camera → Cho phép nhé!");
+      }
+    }
+    document.getElementById("btnAuCam")?.addEventListener("click", () => openUnifiedSplitCamera("audit"));
+    document.getElementById("btnBcCam")?.addEventListener("click", () => openUnifiedSplitCamera("batch"));
+    document.getElementById("btnBcExcel")?.addEventListener("click", () => document.getElementById("bcExcelFile")?.click());
+    document.getElementById("bcExcelFile")?.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        let rows = [];
+        if (/\.csv$/i.test(f.name)) {
+          const txt = await f.text();
+          rows = txt.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, "").trim()));
+        } else {
+          if (typeof XLSX === "undefined") { showToast("Chưa tải xong thư viện Excel, hãy thử lại!"); return; }
+          const buf = await f.arrayBuffer();
+          const wb = XLSX.read(buf, { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }).map(r => r.map(c => String(c ?? "").trim()));
+        }
+        if (!rows.length) { showToast("File Excel không có dữ liệu!"); return; }
+        const kw = ["imei", "serial", "barcode", "ma vach", "mã vạch", "ma sp", "mã sp", "masp", "sku", "code", "mã"];
+        const hdr = rows[0].map(h => h.toLowerCase());
+        let colIdx = hdr.findIndex(h => kw.some(k => h.includes(k)));
+        let startRow = colIdx >= 0 ? 1 : 0;
+        if (colIdx < 0) {
+          const maxC = Math.max(...rows.slice(0, 40).map(r => r.length), 1);
+          let bestC = 0, bestS = -1;
+          for (let c = 0; c < maxC; c++) {
+            let sc = 0;
+            for (const r of rows.slice(0, 40)) {
+              const v = (r[c] || "").trim();
+              if (v.length >= 5 && v.length <= 32 && !/\s/.test(v) && /\d/.test(v)) sc++;
+            }
+            if (sc > bestS) { bestS = sc; bestC = c; }
+          }
+          colIdx = bestC;
+          if (rows.length > 1 && rows[0][colIdx] && !/\d/.test(rows[0][colIdx])) startRow = 1;
+        }
+        const codes = [];
+        for (let i = startRow; i < rows.length; i++) {
+          const v = (rows[i][colIdx] || "").trim();
+          if (v) codes.push(v);
+        }
+        if (!codes.length) { showToast("Không tìm thấy cột mã hợp lệ trong Excel!"); return; }
+        const ta = document.getElementById("bcInput");
+        const existing = ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        ta.value = existing.concat(codes).join("\n");
+        renderBarcodePreview();
+        showToast(`Đã nhập ${codes.length} mã từ Excel!`);
+      } catch (err) {
+        showToast("Lỗi đọc file Excel (.xlsx / .csv)!");
+      } finally {
+        e.target.value = "";
       }
     });
     document.getElementById("btnAuAddManual").addEventListener("click", () => {
