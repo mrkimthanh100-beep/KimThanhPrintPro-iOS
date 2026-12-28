@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.16</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.17</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -807,6 +807,20 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
                   <button type="button" class="chip" data-ftcol="#1D4ED8">Xanh</button>
                   <button type="button" class="chip" data-ftcol="#059669">Lá</button>
                 </div>
+              </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label">Kiểu Khung Viền Ngoài (9 Mẫu Treo Trần / Nổi Bật)</label>
+              <div class="chip-row" id="ftFrameChips">
+                <button type="button" class="chip active" data-ftframe="pennant">🛡️ Cờ Treo Trần (Khiên)</button>
+                <button type="button" class="chip" data-ftframe="ribbon_flag">🚩 Cờ Đuôi Nheo</button>
+                <button type="button" class="chip" data-ftframe="octagon">🛑 Bát Giác Sale</button>
+                <button type="button" class="chip" data-ftframe="hexagon">⬡ Lục Giác</button>
+                <button type="button" class="chip" data-ftframe="burst">💥 Sao Bùng Nổ</button>
+                <button type="button" class="chip" data-ftframe="tech_corners">📐 Góc Vuông Hiện Đại</button>
+                <button type="button" class="chip" data-ftframe="double_classic">🖼️ Viền Kép Cổ Điển</button>
+                <button type="button" class="chip" data-ftframe="circle_badge">⭕ Huy Hiệu Tròn</button>
+                <button type="button" class="chip" data-ftframe="none">Không Khung</button>
               </div>
             </div>
             <div class="chip-row mt-8" id="ftStyleToggles">
@@ -4027,6 +4041,165 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       return [raw];
     }
 
+    function drawFreeTextOuterFrameCanvas(ctx, W, H, pxPerMm, frameStyle, frameColor) {
+      const m = pxPerMm * 9;
+      const l = m, t = m, r = W - m, b = H - m;
+      const w = r - l, h = b - t;
+      const cx = (l + r) / 2, cy = (t + b) / 2;
+      const thinW = Math.max(1.8, pxPerMm * 0.65);
+      const medW = Math.max(3.2, pxPerMm * 1.25);
+      const thickW = Math.max(7.5, pxPerMm * 3.0);
+      const gap = Math.max(7, pxPerMm * 3.1);
+
+      ctx.save();
+      ctx.strokeStyle = frameColor;
+      ctx.fillStyle = frameColor;
+      ctx.lineJoin = "miter";
+
+      if (frameStyle === "pennant") {
+        // Cờ Treo Trần (Khiên 5 Cạnh chuẩn mẫu)
+        const shoulderY = t + h * 0.77;
+        const traceShield = (ins) => {
+          const sl = l + ins, st = t + ins, sr = r - ins, sb = b - ins * 1.15;
+          const sy = shoulderY - ins * 0.45;
+          ctx.beginPath();
+          ctx.moveTo(sl, st); ctx.lineTo(sr, st); ctx.lineTo(sr, sy);
+          ctx.lineTo(cx, sb); ctx.lineTo(sl, sy); ctx.closePath();
+        };
+        ctx.lineWidth = thinW;
+        traceShield(0); ctx.stroke();
+        traceShield(gap); ctx.stroke();
+
+        // Thanh nhấn đậm 2 bên hông (vát chéo 2 đầu)
+        const barTop = t + h * 0.14, barBot = t + h * 0.65, bev = gap * 1.15;
+        ctx.beginPath();
+        ctx.moveTo(l, barTop); ctx.lineTo(l + gap, barTop + bev);
+        ctx.lineTo(l + gap, barBot - bev); ctx.lineTo(l, barBot); ctx.closePath(); ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(r, barTop); ctx.lineTo(r - gap, barTop + bev);
+        ctx.lineTo(r - gap, barBot - bev); ctx.lineTo(r, barBot); ctx.closePath(); ctx.fill();
+
+        // Thanh nhấn chữ V đậm ở đáy nhọn
+        const frac = 0.56;
+        const ox1 = l + (cx - l) * frac, oy1 = shoulderY + (b - shoulderY) * frac;
+        const ox2 = r - (r - cx) * frac, oy2 = oy1;
+        const ix1 = (l + gap) + (cx - (l + gap)) * frac;
+        const iy1 = (shoulderY - gap * 0.45) + ((b - gap * 1.15) - (shoulderY - gap * 0.45)) * frac;
+        const ix2 = (r - gap) - ((r - gap) - cx) * frac, iy2 = iy1;
+        ctx.beginPath();
+        ctx.moveTo(ox1, oy1); ctx.lineTo(cx, b); ctx.lineTo(ox2, oy2);
+        ctx.lineTo(ix2, iy2); ctx.lineTo(cx, b - gap * 1.15); ctx.lineTo(ix1, iy1);
+        ctx.closePath(); ctx.fill();
+      } else if (frameStyle === "ribbon_flag") {
+        const notchY = b - h * 0.16;
+        const traceFlag = (ins) => {
+          const fl = l + ins, ft = t + ins, fr = r - ins, fb = b - ins * 1.25, ny = notchY - ins * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(fl, ft); ctx.lineTo(fr, ft); ctx.lineTo(fr, fb);
+          ctx.lineTo(cx, ny); ctx.lineTo(fl, fb); ctx.closePath();
+        };
+        ctx.lineWidth = medW; traceFlag(0); ctx.stroke();
+        ctx.lineWidth = thinW; traceFlag(gap); ctx.stroke();
+        ctx.fillRect(l, t, w, gap * 1.4);
+        ctx.fillStyle = "#FFFFFF";
+        const hr = Math.max(3.5, pxPerMm * 1.4);
+        ctx.beginPath(); ctx.arc(l + w * 0.14, t + gap * 0.7, hr, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(r - w * 0.14, t + gap * 0.7, hr, 0, Math.PI * 2); ctx.fill();
+      } else if (frameStyle === "octagon") {
+        const cut = Math.min(w, h) * 0.21;
+        const traceOct = (ins) => {
+          const ol = l + ins, ot = t + ins, or2 = r - ins, ob = b - ins, c = Math.max(8, cut - ins * 0.4);
+          ctx.beginPath();
+          ctx.moveTo(ol + c, ot); ctx.lineTo(or2 - c, ot); ctx.lineTo(or2, ot + c);
+          ctx.lineTo(or2, ob - c); ctx.lineTo(or2 - c, ob); ctx.lineTo(ol + c, ob);
+          ctx.lineTo(ol, ob - c); ctx.lineTo(ol, ot + c); ctx.closePath();
+        };
+        ctx.lineWidth = medW; traceOct(0); ctx.stroke();
+        ctx.lineWidth = thinW; traceOct(gap); ctx.stroke();
+        ctx.lineWidth = thickW * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(l + cut, t); ctx.lineTo(l, t + cut);
+        ctx.moveTo(r - cut, t); ctx.lineTo(r, t + cut);
+        ctx.moveTo(l, b - cut); ctx.lineTo(l + cut, b);
+        ctx.moveTo(r, b - cut); ctx.lineTo(r - cut, b);
+        ctx.stroke();
+      } else if (frameStyle === "hexagon") {
+        const traceHex = (ins) => {
+          const hl = l + ins, ht = t + ins, hr = r - ins, hb = b - ins, hh = hb - ht;
+          ctx.beginPath();
+          ctx.moveTo(cx, ht); ctx.lineTo(hr, ht + hh * 0.22); ctx.lineTo(hr, hb - hh * 0.22);
+          ctx.lineTo(cx, hb); ctx.lineTo(hl, hb - hh * 0.22); ctx.lineTo(hl, ht + hh * 0.22); ctx.closePath();
+        };
+        ctx.lineWidth = medW; traceHex(0); ctx.stroke();
+        ctx.lineWidth = thinW; traceHex(gap); ctx.stroke();
+        ctx.fillRect(l, t + h * 0.30, gap, h * 0.40);
+        ctx.fillRect(r - gap, t + h * 0.30, gap, h * 0.40);
+      } else if (frameStyle === "burst") {
+        const spikes = 16, outerR = Math.min(w, h) * 0.49, innerR = outerR * 0.80;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const rad = i % 2 === 0 ? outerR : innerR;
+          const ang = i * Math.PI / spikes - Math.PI / 2;
+          const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.lineWidth = medW; ctx.stroke();
+        ctx.lineWidth = thinW;
+        ctx.beginPath(); ctx.arc(cx, cy, innerR * 0.90, 0, Math.PI * 2); ctx.stroke();
+      } else if (frameStyle === "tech_corners") {
+        ctx.lineWidth = thinW;
+        ctx.strokeRect(l + gap * 0.5, t + gap * 0.5, w - gap, h - gap);
+        const arm = Math.min(w, h) * 0.16;
+        ctx.lineWidth = thickW; ctx.lineCap = "square";
+        ctx.beginPath();
+        ctx.moveTo(l, t + arm); ctx.lineTo(l, t); ctx.lineTo(l + arm, t);
+        ctx.moveTo(r - arm, t); ctx.lineTo(r, t); ctx.lineTo(r, t + arm);
+        ctx.moveTo(l, b - arm); ctx.lineTo(l, b); ctx.lineTo(l + arm, b);
+        ctx.moveTo(r - arm, b); ctx.lineTo(r, b); ctx.lineTo(r, b - arm);
+        ctx.stroke();
+        const barW = w * 0.24;
+        ctx.fillRect(cx - barW / 2, t - thickW * 0.25, barW, thickW * 0.8);
+        ctx.fillRect(cx - barW / 2, b - thickW * 0.55, barW, thickW * 0.8);
+      } else if (frameStyle === "double_classic") {
+        const n = Math.min(w, h) * 0.08;
+        const tracePlaque = (ins) => {
+          const pl = l + ins, pt = t + ins, pr = r - ins, pb = b - ins, c = Math.max(6, n - ins * 0.3);
+          ctx.beginPath();
+          ctx.moveTo(pl + c, pt); ctx.lineTo(pr - c, pt);
+          ctx.arc(pr, pt, c, Math.PI, Math.PI / 2, true);
+          ctx.lineTo(pr, pb - c);
+          ctx.arc(pr, pb, c, -Math.PI / 2, Math.PI, true);
+          ctx.lineTo(pl + c, pb);
+          ctx.arc(pl, pb, c, 0, -Math.PI / 2, true);
+          ctx.lineTo(pl, pt + c);
+          ctx.arc(pl, pt, c, Math.PI / 2, 0, true);
+          ctx.closePath();
+        };
+        ctx.lineWidth = medW; tracePlaque(0); ctx.stroke();
+        ctx.lineWidth = thinW; tracePlaque(gap); ctx.stroke();
+      } else if (frameStyle === "circle_badge") {
+        const rad = Math.min(w, h) * 0.46;
+        ctx.lineWidth = thickW * 0.72;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = thinW;
+        ctx.beginPath(); ctx.arc(cx, cy, rad - gap * 1.15, 0, Math.PI * 2); ctx.stroke();
+        ctx.save();
+        ctx.setLineDash([pxPerMm * 2.8, pxPerMm * 1.8]);
+        ctx.beginPath(); ctx.arc(cx, cy, rad - gap * 2.0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        const dR = gap * 0.55;
+        for (const [dx, dy] of [[0, -rad], [rad, 0], [0, rad], [-rad, 0]]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + dx, cy + dy - dR); ctx.lineTo(cx + dx + dR, cy + dy);
+          ctx.lineTo(cx + dx, cy + dy + dR); ctx.lineTo(cx + dx - dR, cy + dy);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
     function drawFreeTextPageToCanvas(canvas, pageText, scaleMult) {
       const dim = getFtPaperMm();
       const pxPerMm = 4.2 * (scaleMult || 1);
@@ -4039,28 +4212,43 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, W, H);
 
+      const col = state.ftColor || "#0F172A";
+      const frameStyle = state.ftFrame || "pennant";
+
       if (state.ftBorder) {
         ctx.save();
         ctx.strokeStyle = "#94A3B8";
         ctx.lineWidth = Math.max(2, pxPerMm * 0.6);
         ctx.setLineDash([pxPerMm * 3, pxPerMm * 2]);
-        ctx.strokeRect(pxPerMm * 6, pxPerMm * 6, W - pxPerMm * 12, H - pxPerMm * 12);
+        ctx.strokeRect(pxPerMm * 5, pxPerMm * 5, W - pxPerMm * 10, H - pxPerMm * 10);
         ctx.restore();
+      }
+
+      if (frameStyle !== "none") {
+        drawFreeTextOuterFrameCanvas(ctx, W, H, pxPerMm, frameStyle, col);
       }
 
       const fontFam = state.ftFont || "Anton";
       const sizePx = Math.round((state.ftSizeCm || 12) * 10 * pxPerMm);
       const strokeW = (state.ftStroke || 0) * (scaleMult || 1) * 1.4;
-      const col = state.ftColor || "#0F172A";
       const fill = state.ftOutline ? null : col;
-      const stroke = state.ftOutline ? col : (strokeW > 0 ? "#FFFFFF" : null);
       const shadow = state.ftShadow ? "rgba(15,23,42,0.28)" : null;
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
+      const safeWFrac = (frameStyle === "pennant" || frameStyle === "ribbon_flag") ? 0.64
+        : (frameStyle === "burst" || frameStyle === "circle_badge") ? 0.56
+        : (frameStyle === "hexagon" || frameStyle === "octagon") ? 0.66
+        : (frameStyle === "tech_corners" || frameStyle === "double_classic") ? 0.74 : 0.88;
+      const safeHFrac = (frameStyle === "pennant" || frameStyle === "ribbon_flag") ? 0.56
+        : (frameStyle === "burst" || frameStyle === "circle_badge") ? 0.52
+        : (frameStyle === "hexagon" || frameStyle === "octagon") ? 0.62
+        : (frameStyle === "tech_corners" || frameStyle === "double_classic") ? 0.74 : 0.86;
+      const centerYRatio = frameStyle === "pennant" ? 0.44 : (frameStyle === "ribbon_flag" ? 0.43 : 0.50);
+
       const lines = pageText.split(/\r?\n/).filter(Boolean);
-      const maxW = W * 0.88;
+      const maxW = W * safeWFrac;
       let effSize = sizePx;
       ctx.font = `900 ${effSize}px "${fontFam}", "Be Vietnam Pro", sans-serif`;
       let widest = 0;
@@ -4068,14 +4256,14 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (widest > maxW && widest > 0) {
         effSize = Math.max(18, Math.floor(effSize * (maxW / widest)));
       }
-      const maxTotalH = H * 0.86;
+      const maxTotalH = H * safeHFrac;
       const lineH = effSize * 1.15;
       if (lineH * lines.length > maxTotalH) {
         effSize = Math.max(18, Math.floor(effSize * (maxTotalH / (lineH * lines.length))));
       }
       ctx.font = `900 ${effSize}px "${fontFam}", "Be Vietnam Pro", sans-serif`;
       const finalLineH = effSize * 1.15;
-      const startY = H / 2 - ((lines.length - 1) * finalLineH) / 2;
+      const startY = H * centerYRatio - ((lines.length - 1) * finalLineH) / 2;
 
       lines.forEach((ln, idx) => {
         const ly = startY + idx * finalLineH;
@@ -4496,6 +4684,13 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnFtOutline").addEventListener("click", () => { state.ftOutline = !state.ftOutline; persist(); renderFreeTextPreview(); });
     document.getElementById("btnFtShadow").addEventListener("click", () => { state.ftShadow = !state.ftShadow; persist(); renderFreeTextPreview(); });
     document.getElementById("btnFtBorder").addEventListener("click", () => { state.ftBorder = !state.ftBorder; persist(); renderFreeTextPreview(); });
+    document.querySelectorAll("#ftFrameChips .chip").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("#ftFrameChips .chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      state.ftFrame = b.dataset.ftframe;
+      persist();
+      renderFreeTextPreview();
+    }));
     document.getElementById("ftPaperChips").addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       state.ftPaper = c.dataset.ftpaper; persist();
