@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.23 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.25 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.23</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.25</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -898,8 +898,17 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               </div>
               <button type="button" id="btnBcStockExcel" class="btn btn-primary" style="width:100%;background:#15803D;">📊 Nhập File Báo Cáo Tồn Excel (.xlsx / .csv)</button>
               <input type="file" id="bcStockExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+              <div id="bcStockStatusWrap" style="display:none;margin-top:8px;">
+                <label class="field-label">Chọn nhóm Trạng thái sản phẩm cần in (chọn 1 hoặc nhiều)</label>
+                <div class="chip-row" id="bcStockStatusChips"></div>
+                <label class="field-label mt-6">Bố cục in A4 tiết kiệm giấy</label>
+                <div class="chip-row" id="bcStockColsChips">
+                  <button type="button" class="chip active" data-bcols="2">⚡ 2 cột tiết kiệm (24 SP/A4)</button>
+                  <button type="button" class="chip" data-bcols="1">📄 1 cột gọn (16 SP/A4)</button>
+                </div>
+              </div>
               <input type="text" id="bcStockSearch" class="mt-8" placeholder="🔍 Tìm tên SP, Mã SP, IMEI, Mã ST, Trạng thái..." />
-              <button type="button" id="btnBcStockPrint" class="btn btn-primary mt-8" style="width:100%;display:none;">🖨️ In Bảng 1 Dòng Kèm QR (AirPrint A4)</button>
+              <button type="button" id="btnBcStockPrint" class="btn btn-primary mt-8" style="width:100%;display:none;">🖨️ In Bảng Tồn Kèm QR (AirPrint A4)</button>
               <div id="bcStockList" class="mt-8"></div>
             </div>
           </div>
@@ -1160,7 +1169,15 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <button type="button" id="btnAuPrintQr" class="btn btn-primary btn-sm" style="width:100%;">🖨️ In Tem QR A4</button>
               <button type="button" id="btnAuPrintReport" class="btn btn-soft btn-sm" style="width:100%;font-weight:900;">📄 In Biên Bản A4</button>
             </div>
-            <button type="button" id="btnAuPrintRowQr" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">📋 In Danh Sách 1 Dòng Kèm QR (A4)</button>
+            <div id="auStatusWrap" class="mt-8">
+              <label class="field-label">Lọc nhóm Trạng thái sản phẩm khi in (chọn 1 hoặc nhiều)</label>
+              <div class="chip-row" id="auStatusChips"></div>
+              <div class="chip-row mt-6" id="auRowColsChips">
+                <button type="button" class="chip active" data-aucols="2">⚡ 2 cột tiết kiệm (24 SP/A4)</button>
+                <button type="button" class="chip" data-aucols="1">📄 1 cột gọn (16 SP/A4)</button>
+              </div>
+            </div>
+            <button type="button" id="btnAuPrintRowQr" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">📋 In Bảng Tồn Kèm QR Tiết Kiệm (A4)</button>
             <div class="chip-row mt-8" id="auViewChips">
               <button type="button" class="chip active" data-auview="table">📊 Bảng So Sánh</button>
               <button type="button" class="chip" data-auview="cards">📱 Thẻ Mã QR</button>
@@ -5206,21 +5223,82 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       }
       return "";
     }
+    const STOCK_STATUS_GROUPS = [
+      "Mới",
+      "Mới (giảm giá)",
+      "Đã sử dụng",
+      "Trưng bày",
+      "Cũ (thu mua)",
+      "Lỗi (mới)",
+      "Lỗi (đsd)",
+      "Trưng bày (Bỏ mẫu)"
+    ];
+    function auClassifyStatus(raw) {
+      const clean = String(raw || "").trim();
+      if (!clean) return "Khác";
+      const stripped = clean.replace(/^\d+\s*[-.:)]\s*/, "");
+      const norm = auNormKey(stripped);
+      if (norm.includes("trung bay") && (norm.includes("bo mau") || norm.includes("ngung"))) return "Trưng bày (Bỏ mẫu)";
+      if (norm.includes("trung bay")) return "Trưng bày";
+      if (norm.includes("loi") && (norm.includes("dsd") || norm.includes("da su dung") || norm.includes("cu"))) return "Lỗi (đsd)";
+      if (norm.includes("loi")) return "Lỗi (mới)";
+      if (norm.includes("moi") && (norm.includes("giam gia") || norm.includes("sale") || norm.includes("gg"))) return "Mới (giảm giá)";
+      if (norm.includes("thu mua") || (norm.includes("cu") && !norm.includes("moi"))) return "Cũ (thu mua)";
+      if (norm.includes("da su dung") || norm === "dsd") return "Đã sử dụng";
+      if (norm === "moi" || norm.startsWith("moi ")) return "Mới";
+      return "Khác";
+    }
     function auParseWorkbookToItems(arrayBuf) {
       const wb = window.XLSX.read(new Uint8Array(arrayBuf), { type: "array" });
-      const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-      const parsed = [], skuMap = new Map(); let seq = 1;
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      // Propagate merged cell values (e.g. ERP vertically merged Product Name / SKU / Store Code)
+      if (ws && Array.isArray(ws["!merges"])) {
+        for (const m of ws["!merges"]) {
+          const topAddr = window.XLSX.utils.encode_cell({ r: m.s.r, c: m.s.c });
+          const topCell = ws[topAddr];
+          if (!topCell || topCell.v === undefined || String(topCell.v).trim() === "") continue;
+          for (let rr = m.s.r; rr <= m.e.r; rr++) {
+            for (let cc = m.s.c; cc <= m.e.c; cc++) {
+              if (rr === m.s.r && cc === m.s.c) continue;
+              const addr = window.XLSX.utils.encode_cell({ r: rr, c: cc });
+              if (!ws[addr] || ws[addr].v === undefined || String(ws[addr].v).trim() === "") {
+                ws[addr] = { t: topCell.t || "s", v: topCell.v };
+              }
+            }
+          }
+        }
+      }
+      const json = window.XLSX.utils.sheet_to_json(ws, { defval: "" });
+      // Pre-scan SKU -> Name & default storeCode
+      const skuToName = new Map();
+      let defaultStore = "";
       for (const row of json) {
-        const storeCode = auPickCol(row, ["ma sieu thi", "ma st", "mast"]);
+        const st = auPickCol(row, ["ma sieu thi", "ma st", "mast"]);
+        const sk = auPickCol(row, ["ma san pham", "ma sp", "masp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"], ["sieu thi", "hinh thuc"]);
+        const nm = auPickCol(row, ["ten san pham", "ten sp", "ten hang", "san pham", "product", "name", "ten"], ["sieu thi", "hinh thuc", "khach hang", "trang thai"]);
+        if (sk && nm && !skuToName.has(sk.toUpperCase())) skuToName.set(sk.toUpperCase(), nm);
+        if (!defaultStore && st) defaultStore = st;
+      }
+      const parsed = [], skuMap = new Map();
+      let seq = 1, lastValidName = "", lastValidSku = "", lastValidStore = defaultStore;
+      for (const row of json) {
+        const rawStore = auPickCol(row, ["ma sieu thi", "ma st", "mast"]);
         const productStatus = auPickCol(row, ["trang thai san pham", "trang thai", "tinh trang", "status"]);
         const imei = auPickCol(row, ["imei 1", "imei", "serial", "so seri", "so may", "sn"]);
-        const sku = auPickCol(row, ["ma san pham", "ma sp", "masp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"], ["sieu thi", "hinh thuc"]);
-        const name = auPickCol(row, ["ten san pham", "ten sp", "ten hang", "san pham", "product", "name", "ten"], ["sieu thi", "hinh thuc", "khach hang", "trang thai"]);
+        const rawSku = auPickCol(row, ["ma san pham", "ma sp", "masp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"], ["sieu thi", "hinh thuc"]);
+        const rawName = auPickCol(row, ["ten san pham", "ten sp", "ten hang", "san pham", "product", "name", "ten"], ["sieu thi", "hinh thuc", "khach hang", "trang thai"]);
         const qty = Math.max(1, parseInt(auPickCol(row, ["so luong", "ton kho", "ton", "sl", "qty"]), 10) || 1);
-        if (!name && !sku && !imei) continue;
+        if (!rawName && !rawSku && !imei) continue;
+        const storeCode = rawStore || lastValidStore || defaultStore;
+        if (rawStore) lastValidStore = rawStore;
+        if (rawName) lastValidName = rawName;
+        if (rawSku) lastValidSku = rawSku;
         if (imei && imei !== "-" && imei.toLowerCase() !== "none") {
-          parsed.push({ id: "x_" + (seq++), sku, imei, name: name || ("SP " + imei), hasImei: true, expected: 1, actual: 0, storeCode, productStatus });
+          const resolvedSku = rawSku || (!rawName ? lastValidSku : "");
+          const resolvedName = rawName || (resolvedSku ? (skuToName.get(resolvedSku.toUpperCase()) || "") : "") || (!rawSku ? lastValidName : "") || resolvedSku || ("SP IMEI " + imei);
+          parsed.push({ id: "x_" + (seq++), sku: resolvedSku, imei, name: resolvedName, hasImei: true, expected: 1, actual: 0, storeCode, productStatus });
         } else {
+          const sku = rawSku, name = rawName;
           const k = ((sku || name) + "|" + productStatus).toLowerCase();
           if (skuMap.has(k)) skuMap.get(k).expected += qty;
           else {
@@ -5238,75 +5316,149 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         try {
           const parsed = auParseWorkbookToItems(e.target.result);
           if (!parsed.length) { showToast("Không thấy dữ liệu Tên SP / Mã SP / IMEI trong file!"); return; }
-          state.auditItems = parsed; persist(); renderAuditUI();
+          state.auditItems = parsed; persist(); renderAuditUI(); renderAuStatusChips();
           const imC = parsed.filter(x => x.hasImei).length;
           showToast(`Đã nạp ${parsed.length} dòng (${imC} IMEI • ${parsed.length - imC} Mã SP)!`);
         } catch (err) { showToast("Lỗi đọc file Excel!"); }
       };
       rd.readAsArrayBuffer(file);
     }
-    function auBuildRowQrCanvases(items) {
-      const perPage = 10;
-      const PW = 1654, PH = 2339, padX = 54, padTop = 126, padBot = 54;
+    function auWrapCanvasLines(ctx, text, maxW, maxLines) {
+      const words = String(text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? (cur + " " + w) : w;
+        if (ctx.measureText(test).width <= maxW) {
+          cur = test;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+          if (lines.length >= maxLines - 1) break;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines.length ? lines : [String(text || "")];
+    }
+    function auBuildRowQrCanvases(items, columns = 2, statusFilterLabel = "") {
+      const safeCols = columns === 1 ? 1 : 2;
+      const perPage = safeCols === 2 ? 24 : 16;
+      const PW = 1654, PH = 2339, padX = 44, padTop = 104, padBot = 42;
       const store = (document.getElementById("auStore")?.value || "CỬA HÀNG KIM THÀNH").toUpperCase();
       const dateStr = new Date().toLocaleDateString("vi-VN");
       const imCount = items.filter(x => x.hasImei).length;
       const skCount = items.length - imCount;
+      const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+      const statusSuffix = statusFilterLabel ? ` • Nhóm: ${statusFilterLabel}` : "";
       const canvases = [];
-      const rowH = Math.floor((PH - padTop - padBot) / perPage);
+      const usableH = PH - padTop - padBot;
+
       for (let i = 0; i < items.length; i += perPage) {
         const chunk = items.slice(i, i + perPage);
         const cv = document.createElement("canvas");
         cv.width = PW; cv.height = PH;
         const ctx = cv.getContext("2d");
         ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, PW, PH);
-        ctx.fillStyle = "#0F172A"; ctx.font = "900 30px -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(`BẢNG TỒN KHO 1 DÒNG KÈM QR — ${store}`, padX, 46);
-        ctx.fillStyle = "#475569"; ctx.font = "700 21px -apple-system, sans-serif";
-        ctx.fillText(`Tổng: ${items.length} dòng (${imCount} QR IMEI • ${skCount} QR Mã SP) • Ưu tiên QR = IMEI`, padX, 82);
+
+        // Header
+        ctx.fillStyle = "#0F172A"; ctx.font = "900 28px -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`BẢNG TỒN KHO KÈM QR — ${store}`, padX, 38, PW - padX * 2 - 330);
+        ctx.fillStyle = "#475569"; ctx.font = "700 20px -apple-system, sans-serif";
+        ctx.fillText(`Tổng: ${items.length} SP (${imCount} IMEI • ${skCount} Mã SP)${statusSuffix} • Ưu tiên QR = IMEI`, padX, 72, PW - padX * 2);
         ctx.textAlign = "right";
-        ctx.fillText(`Ngày: ${dateStr} • Trang ${canvases.length + 1}/${Math.ceil(items.length / perPage)}`, PW - padX, 46);
-        ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(padX, 108); ctx.lineTo(PW - padX, 108); ctx.stroke();
+        ctx.fillText(`Ngày: ${dateStr} • Trang ${canvases.length + 1}/${totalPages}`, PW - padX, 38);
+        ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(padX, 94); ctx.lineTo(PW - padX, 94); ctx.stroke();
 
-        chunk.forEach((it, idx) => {
-          const y = padTop + idx * rowH;
-          const hBox = rowH - 12;
+        if (safeCols === 2) {
+          const rowsPerCol = 12, colGap = 20;
+          const colW = Math.floor((PW - padX * 2 - colGap) / 2);
+          const rowH = Math.floor(usableH / rowsPerCol);
+          chunk.forEach((it, idx) => {
+            const col = idx % 2, row = Math.floor(idx / 2);
+            const x = padX + col * (colW + colGap);
+            const y = padTop + row * rowH;
+            const hBox = rowH - 10;
+            const sttW = 54;
+
+            ctx.fillStyle = "#F1F5F9"; ctx.fillRect(x, y, sttW, hBox);
+            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + sttW, y, colW - sttW, hBox);
+            ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(x, y, colW, hBox);
+            ctx.beginPath(); ctx.moveTo(x + sttW, y); ctx.lineTo(x + sttW, y + hBox); ctx.stroke();
+
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(String(i + idx + 1), x + sttW / 2, y + hBox / 2);
+
+            const qrS = Math.min(hBox - 16, 148);
+            const qrX = x + colW - qrS - 10;
+            const qrY = y + (hBox - qrS) / 2;
+            const qv = auQrVal(it);
+            drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
+
+            const tx = x + sttW + 14;
+            const tw = qrX - tx - 12;
+            ctx.textAlign = "left"; ctx.textBaseline = "top";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif";
+            const nameLines = auWrapCanvasLines(ctx, it.name || it.sku || ("SP " + qv), tw, 2);
+            let ty = y + 12;
+            nameLines.forEach(ln => { ctx.fillText(ln, tx, ty, tw); ty += 26; });
+
+            const meta = [];
+            if (it.storeCode) meta.push(`ST:${it.storeCode}`);
+            if (it.productStatus) meta.push(it.productStatus);
+            if (it.hasImei && it.sku) meta.push(`MSP:${it.sku}`);
+            meta.push(`SL:${it.expected || 1}`);
+            ctx.fillStyle = "#475569"; ctx.font = "700 18px -apple-system, sans-serif";
+            ctx.fillText(meta.join(" • "), tx, Math.min(ty + 4, y + hBox - 56), tw);
+
+            ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
+            ctx.font = "900 20px monospace";
+            ctx.fillText(`${it.hasImei ? "IMEI" : "MÃ SP"}: ${qv}`, tx, y + hBox - 30, tw);
+          });
+        } else {
+          const rowsPerPage = 16;
+          const rowH = Math.floor(usableH / rowsPerPage);
           const wBox = PW - padX * 2;
-          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(padX, y, wBox, hBox);
-          ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(padX, y, wBox, hBox);
+          chunk.forEach((it, idx) => {
+            const y = padTop + idx * rowH;
+            const hBox = rowH - 8;
+            const sttW = 66;
 
-          const sttW = 76;
-          ctx.fillStyle = "#0F172A"; ctx.font = "900 28px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText(String(i + idx + 1), padX + sttW / 2, y + hBox / 2);
-          ctx.beginPath(); ctx.moveTo(padX + sttW, y + 10); ctx.lineTo(padX + sttW, y + hBox - 10); ctx.stroke();
+            ctx.fillStyle = "#F1F5F9"; ctx.fillRect(padX, y, sttW, hBox);
+            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(padX + sttW, y, wBox - sttW, hBox);
+            ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(padX, y, wBox, hBox);
+            ctx.beginPath(); ctx.moveTo(padX + sttW, y); ctx.lineTo(padX + sttW, y + hBox); ctx.stroke();
 
-          const qrS = Math.min(hBox - 18, 172);
-          const qrX = padX + wBox - qrS - 16;
-          const qrY = y + (hBox - qrS) / 2;
-          const qv = auQrVal(it);
-          drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 24px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(String(i + idx + 1), padX + sttW / 2, y + hBox / 2);
 
-          const tx = padX + sttW + 22;
-          const tw = qrX - tx - 22;
-          ctx.textAlign = "left"; ctx.textBaseline = "top";
-          ctx.fillStyle = "#0F172A"; ctx.font = "900 26px -apple-system, sans-serif";
-          ctx.fillText(it.name || it.sku || "", tx, y + 18, tw);
+            const qrS = Math.min(hBox - 12, 118);
+            const qrX = padX + wBox - qrS - 12;
+            const qrY = y + (hBox - qrS) / 2;
+            const qv = auQrVal(it);
+            drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
 
-          const meta = [];
-          if (it.storeCode) meta.push(`Mã ST: ${it.storeCode}`);
-          if (it.productStatus) meta.push(`Trạng thái: ${it.productStatus}`);
-          if (it.hasImei && it.sku) meta.push(`Mã SP: ${it.sku}`);
-          meta.push(`SL: ${it.expected || 1}`);
-          ctx.fillStyle = "#475569"; ctx.font = "700 21px -apple-system, sans-serif";
-          ctx.fillText(meta.join("  •  "), tx, y + 66, tw);
+            const tx = padX + sttW + 18;
+            const tw = qrX - tx - 18;
+            ctx.textAlign = "left"; ctx.textBaseline = "top";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 24px -apple-system, sans-serif";
+            ctx.fillText(it.name || it.sku || ("SP " + qv), tx, y + 12, tw);
 
-          ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
-          ctx.font = "900 24px monospace";
-          ctx.fillText(`${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${qv}`, tx, y + hBox - 46, tw);
-        });
+            const meta = [];
+            if (it.storeCode) meta.push(`Mã ST: ${it.storeCode}`);
+            if (it.productStatus) meta.push(`TT: ${it.productStatus}`);
+            if (it.hasImei && it.sku) meta.push(`Mã SP: ${it.sku}`);
+            meta.push(`SL: ${it.expected || 1}`);
+            ctx.fillStyle = "#475569"; ctx.font = "700 19px -apple-system, sans-serif";
+            ctx.fillText(meta.join(" • "), tx, y + 46, tw);
 
-        ctx.fillStyle = "#64748B"; ctx.font = "700 18px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("App được thực hiện bởi 23185 - Kim Thành", PW / 2, PH - 24);
+            ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
+            ctx.font = "900 22px monospace";
+            ctx.fillText(`${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${qv}`, tx, y + hBox - 32, tw);
+          });
+        }
+
+        ctx.fillStyle = "#64748B"; ctx.font = "700 17px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("App được thực hiện bởi 23185 - Kim Thành", PW / 2, PH - 20);
         canvases.push(cv);
       }
       return canvases;
@@ -5780,19 +5932,68 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
       triggerAirPrintFromCanvases(auBuildReportCanvases(items), "BienBan_KiemKe_A4.pdf");
     });
+    let auSelectedStatuses = new Set();
+    let auRowCols = 2;
+    function getAuStatusFiltered(items) {
+      if (!auSelectedStatuses.size) return items;
+      return items.filter(it => auSelectedStatuses.has(auClassifyStatus(it.productStatus)));
+    }
+    function renderAuStatusChips() {
+      const box = document.getElementById("auStatusChips");
+      if (!box) return;
+      const sc = document.getElementById("auPrintScope")?.value || "current";
+      const base = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
+      const counts = {};
+      base.forEach(it => { const k = auClassifyStatus(it.productStatus); counts[k] = (counts[k] || 0) + 1; });
+      const groups = (counts["Khác"] || 0) > 0 ? [...STOCK_STATUS_GROUPS, "Khác"] : STOCK_STATUS_GROUPS;
+      let html = `<button type="button" class="chip ${auSelectedStatuses.size === 0 ? "active" : ""}" data-aust="__ALL__">Tất cả (${base.length})</button>`;
+      html += groups.map(st => {
+        const cnt = counts[st] || 0;
+        const act = auSelectedStatuses.has(st) ? "active" : "";
+        const style = (!cnt && !act) ? ' style="opacity:0.55;"' : "";
+        return `<button type="button" class="chip ${act}" data-aust="${escHtml(st)}"${style}>${escHtml(st)} (${cnt})</button>`;
+      }).join("");
+      box.innerHTML = html;
+      const filtered = getAuStatusFiltered(base);
+      const pages = Math.max(1, Math.ceil(filtered.length / (auRowCols === 2 ? 24 : 16)));
+      const btn = document.getElementById("btnAuPrintRowQr");
+      if (btn) btn.textContent = `📋 In Bảng Tồn Kèm QR (${filtered.length} SP • ~${pages} tờ A4)`;
+    }
+    document.getElementById("auStatusChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-aust]"); if (!c) return;
+      const st = c.dataset.aust;
+      if (st === "__ALL__") auSelectedStatuses.clear();
+      else if (auSelectedStatuses.has(st)) auSelectedStatuses.delete(st);
+      else auSelectedStatuses.add(st);
+      renderAuStatusChips();
+    });
+    document.getElementById("auRowColsChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-aucols]"); if (!c) return;
+      auRowCols = parseInt(c.dataset.aucols, 10) === 1 ? 1 : 2;
+      document.querySelectorAll("#auRowColsChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderAuStatusChips();
+    });
+    document.getElementById("auPrintScope")?.addEventListener("change", renderAuStatusChips);
     document.getElementById("btnAuPrintRowQr")?.addEventListener("click", () => {
       const sc = document.getElementById("auPrintScope").value;
-      const items = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
-      if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
-      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items), "BangTon_1Dong_QR_A4.pdf");
+      const base = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
+      const items = getAuStatusFiltered(base);
+      if (!items.length) { showToast("Không có sản phẩm nào thuộc nhóm trạng thái đã chọn!"); return; }
+      const lbl = auSelectedStatuses.size ? Array.from(auSelectedStatuses).join(", ") : "Tất cả";
+      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items, auRowCols, lbl), "BangTon_QR_A4.pdf");
     });
 
-    // Dedicated Bảng Tồn 1 Dòng + QR mode inside Tab Tạo Mã Vạch/QR
+    // Dedicated Bảng Tồn + QR mode inside Tab Tạo Mã Vạch/QR
     let bcStockItems = [];
+    let bcSelectedStatuses = new Set();
+    let bcStockCols = 2;
     function getFilteredBcStock() {
+      const byStatus = bcSelectedStatuses.size
+        ? bcStockItems.filter(it => bcSelectedStatuses.has(auClassifyStatus(it.productStatus)))
+        : bcStockItems;
       const q = (document.getElementById("bcStockSearch")?.value || "").trim().toLowerCase();
-      if (!q) return bcStockItems;
-      return bcStockItems.filter(it =>
+      if (!q) return byStatus;
+      return byStatus.filter(it =>
         (it.name || "").toLowerCase().includes(q) ||
         (it.sku || "").toLowerCase().includes(q) ||
         (it.imei || "").toLowerCase().includes(q) ||
@@ -5800,20 +6001,42 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         (it.productStatus || "").toLowerCase().includes(q)
       );
     }
+    function renderBcStockStatusChips() {
+      const wrap = document.getElementById("bcStockStatusWrap");
+      const box = document.getElementById("bcStockStatusChips");
+      if (!wrap || !box) return;
+      wrap.style.display = bcStockItems.length ? "block" : "none";
+      if (!bcStockItems.length) return;
+      const counts = {};
+      bcStockItems.forEach(it => { const k = auClassifyStatus(it.productStatus); counts[k] = (counts[k] || 0) + 1; });
+      const groups = (counts["Khác"] || 0) > 0 ? [...STOCK_STATUS_GROUPS, "Khác"] : STOCK_STATUS_GROUPS;
+      let html = `<button type="button" class="chip ${bcSelectedStatuses.size === 0 ? "active" : ""}" data-bcst="__ALL__">Tất cả (${bcStockItems.length})</button>`;
+      html += groups.map(st => {
+        const cnt = counts[st] || 0;
+        const act = bcSelectedStatuses.has(st) ? "active" : "";
+        const style = (!cnt && !act) ? ' style="opacity:0.55;"' : "";
+        return `<button type="button" class="chip ${act}" data-bcst="${escHtml(st)}"${style}>${escHtml(st)} (${cnt})</button>`;
+      }).join("");
+      box.innerHTML = html;
+    }
     function renderBcStockList() {
+      renderBcStockStatusChips();
       const list = getFilteredBcStock();
       const imC = list.filter(x => x.hasImei).length;
+      const pages = Math.max(1, Math.ceil(list.length / (bcStockCols === 2 ? 24 : 16)));
       const sumEl = document.getElementById("bcStockSummary");
-      if (sumEl) sumEl.textContent = `${list.length} dòng (${imC} IMEI • ${list.length - imC} Mã SP)`;
+      if (sumEl) sumEl.textContent = `${list.length} SP (${imC} IMEI • ${list.length - imC} Mã SP • ~${pages} tờ A4)`;
       const btnP = document.getElementById("btnBcStockPrint");
       if (btnP) {
         btnP.style.display = list.length ? "block" : "none";
-        btnP.textContent = `🖨️ In Bảng 1 Dòng Kèm QR (${list.length} dòng • A4)`;
+        btnP.textContent = `🖨️ In Bảng Tồn Kèm QR (${list.length} SP • ~${pages} tờ A4)`;
       }
       const box = document.getElementById("bcStockList");
       if (!box) return;
       if (!list.length) {
-        box.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">Chưa có dữ liệu. Bấm <b>"📊 Nhập File Báo Cáo Tồn Excel"</b> để lọc 1 dòng kèm QR.</div>';
+        box.innerHTML = bcStockItems.length
+          ? '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">Không có sản phẩm nào khớp nhóm trạng thái / từ khóa đang chọn.</div>'
+          : '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">Chưa có dữ liệu. Bấm <b>"📊 Nhập File Báo Cáo Tồn Excel"</b> để lọc 1 dòng kèm QR.</div>';
         return;
       }
       const preview = list.slice(0, 40);
@@ -5830,6 +6053,20 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         </div>`;
       }).join("") + (list.length > 40 ? `<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:6px;">... và còn ${list.length - 40} dòng nữa (sẽ in đầy đủ khi bấm In A4)</div>` : "");
     }
+    document.getElementById("bcStockStatusChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-bcst]"); if (!c) return;
+      const st = c.dataset.bcst;
+      if (st === "__ALL__") bcSelectedStatuses.clear();
+      else if (bcSelectedStatuses.has(st)) bcSelectedStatuses.delete(st);
+      else bcSelectedStatuses.add(st);
+      renderBcStockList();
+    });
+    document.getElementById("bcStockColsChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-bcols]"); if (!c) return;
+      bcStockCols = parseInt(c.dataset.bcols, 10) === 1 ? 1 : 2;
+      document.querySelectorAll("#bcStockColsChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderBcStockList();
+    });
     document.getElementById("bcModeChips")?.addEventListener("click", e => {
       const c = e.target.closest("[data-bcmode]"); if (!c) return;
       const m = c.dataset.bcmode;
@@ -5850,6 +6087,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           const parsed = auParseWorkbookToItems(ev.target.result);
           if (!parsed.length) { showToast("Không tìm thấy dữ liệu trong file Excel!"); return; }
           bcStockItems = parsed;
+          bcSelectedStatuses.clear();
           renderBcStockList();
           const imC = parsed.filter(x => x.hasImei).length;
           showToast(`Đã lọc ${parsed.length} dòng (${imC} QR IMEI • ${parsed.length - imC} QR Mã SP)!`);
@@ -5862,8 +6100,10 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnBcStockPrint")?.addEventListener("click", () => {
       const items = getFilteredBcStock();
       if (!items.length) { showToast("Chưa có dòng sản phẩm nào để in!"); return; }
-      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items), "BangTon_1Dong_QR_A4.pdf");
+      const lbl = bcSelectedStatuses.size ? Array.from(bcSelectedStatuses).join(", ") : "Tất cả";
+      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items, bcStockCols, lbl), "BangTon_QR_A4.pdf");
     });
+    renderAuStatusChips();
 
     // Initial UI sync
     document.getElementById("a7StartDate").value = new Date().toISOString().slice(0, 10);
