@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.6 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.21 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Baloo+2:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@700;900&family=Be+Vietnam+Pro:wght@600;800;900&family=Calistoga&family=Corinthia:wght@700&family=Cormorant+Garamond:wght@700&family=Dancing+Script:wght@700&family=Splash&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Paytone+One&family=Quicksand:wght@700&family=Roboto+Mono:wght@700&family=Roboto+Slab:wght@700;900&family=Space+Grotesk:wght@700&family=VT323&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Baloo+2:wght@700;800&family=Bangers&family=Barlow+Condensed:wght@700;900&family=Be+Vietnam+Pro:wght@600;800;900&family=Calistoga&family=Corinthia:wght@700&family=Cormorant+Garamond:wght@700&family=Dancing+Script:wght@700&family=Allura&family=Great+Vibes&family=Lobster&family=Mea+Culpa&family=Send+Flowers&family=Splash&family=WindSong:wght@500&family=Montserrat:wght@700;900&family=Oswald:wght@700&family=Pacifico&family=Paytone+One&family=Quicksand:wght@700&family=Roboto+Mono:wght@700&family=Roboto+Slab:wght@700;900&family=Space+Grotesk:wght@700&family=VT323&display=swap" />
   
   <style>
     :root {
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.18</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.21</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -415,7 +415,7 @@
             </div>
 
             <div class="mt-8">
-              <label class="field-label">Chọn Font chữ nổi bật (18 font Tiếng Việt):</label>
+              <label class="field-label">Chọn Font chữ nổi bật (26 font Tiếng Việt (10 Thư Pháp)):</label>
               <select id="bgFontSelect"></select>
             </div>
 
@@ -581,7 +581,7 @@
             </div>
 
             <div class="mt-8">
-              <label class="field-label">Chọn Font chữ nổi bật (18 font Tiếng Việt):</label>
+              <label class="field-label">Chọn Font chữ nổi bật (26 font Tiếng Việt (10 Thư Pháp)):</label>
               <select id="octFontSelect"></select>
             </div>
 
@@ -695,7 +695,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           </div>
 
           <div class="card">
-            <div class="card-title"><span>3. Nội Dung &amp; 18 Font Tiếng Việt</span></div>
+            <div class="card-title"><span>3. Nội Dung &amp; 26 Font Tiếng Việt (10 Thư Pháp)</span></div>
             <div class="grid-2">
               <div>
                 <label class="field-label">Tên Cửa Hàng / Chi Nhánh</label>
@@ -741,7 +741,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Font Chữ (18 Font Tiếng Việt)</label>
+                <label class="field-label">Font Chữ (26 Font Tiếng Việt (10 Thư Pháp))</label>
                 <select id="spFontSelect"></select>
               </div>
               <div>
@@ -946,13 +946,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <label class="field-label">Ghi chú kiện hàng</label>
               <input type="text" id="pcNote" value="Hàng dễ vỡ • Kiểm đủ trước khi ký nhận" />
             </div>
-            <div class="mt-8">
-              <label class="field-label">Khổ in A4</label>
-              <select id="pcLayout">
-                <option value="1">1 Tem lớn / Tờ A4</option>
-                <option value="2" selected>2 Tem A5 / Tờ A4</option>
-                <option value="4">4 Tem A6 / Tờ A4</option>
-              </select>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Số lượng kiện (tự tạo 1/N → N/N)</label>
+                <input type="number" id="pcTotal" min="1" max="200" value="1" inputmode="numeric" placeholder="VD: 10" />
+              </div>
+              <div>
+                <label class="field-label">Khổ in A4</label>
+                <select id="pcLayout">
+                  <option value="1">1 Tem lớn / Tờ A4</option>
+                  <option value="2" selected>2 Tem A5 / Tờ A4</option>
+                  <option value="4">4 Tem A6 / Tờ A4</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="card">
@@ -1189,11 +1195,21 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <button type="button" class="chip" data-tpp="2">2 liễn / A4</button>
             <button type="button" class="chip" data-tpp="4">4 liễn nhỏ / A4</button>
           </div>
+          <div class="mt-8">
+            <label class="field-label">Chọn Font Chữ Dùng Chung (26 Font Tiếng Việt — 10 Thư Pháp):</label>
+            <select id="tetFontSelect"></select>
+          </div>
           <div class="chip-row mt-8" id="tetFontChips">
             <button type="button" class="chip active" data-tfont="Splash">Cọ Thư Pháp (Chuẩn gốc)</button>
             <button type="button" class="chip" data-tfont="Corinthia">Hoàng Gia</button>
+            <button type="button" class="chip" data-tfont="WindSong">Bút Lông</button>
+            <button type="button" class="chip" data-tfont="Great Vibes">Lượn Quý Phái</button>
+            <button type="button" class="chip" data-tfont="Allura">Nét Mực Bay</button>
+            <button type="button" class="chip" data-tfont="Send Flowers">Hoa Xuân</button>
+            <button type="button" class="chip" data-tfont="Mea Culpa">Bút Đỉnh</button>
             <button type="button" class="chip" data-tfont="Dancing Script">Nét Mềm</button>
             <button type="button" class="chip" data-tfont="Pacifico">Nét Đậm</button>
+            <button type="button" class="chip" data-tfont="Lobster">Thư Pháp Khối</button>
           </div>
           <label style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px;font-weight:700;cursor:pointer;">
             <span>Chế độ Màu Đỏ Vàng Tết (tắt = Laser Đen Trắng)</span>
@@ -1213,7 +1229,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Font Chữ (18 Font Tiếng Việt)</label>
+                <label class="field-label">Font Chữ (26 Font Tiếng Việt (10 Thư Pháp))</label>
                 <select id="ftFontSelect"></select>
               </div>
               <div>
@@ -2579,11 +2595,11 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         cy += H * 0.03;
       }
 
-      // GIANT PROMO PRICE (exact Android 1000019121.jpg!)
+      // GIANT PROMO PRICE (nổi bật tối đa giá khuyến mãi)
       const priceStr = fmtVnd(data.newP);
-      const priceBase = Math.round((data.priceSz || state.bgPriceSz || 84) * 1.48 * scaleRef);
-      drawFitText(ctx, priceStr, W / 2, cy + H * 0.035, W * 0.88, priceBase, fontFam, "900", th.price, null, 0, null);
-      cy += H * 0.145;
+      const priceBase = Math.round((data.priceSz || state.bgPriceSz || 84) * 1.72 * scaleRef);
+      drawFitText(ctx, priceStr, W / 2, cy + H * 0.038, W * 0.92, priceBase, fontFam, "900", th.price, null, 0, null);
+      cy += H * 0.155;
 
       // Tier 3 / PMH ribbon if tang3 or phieuqua
       if ((style === "tang3" || style === "phieuqua") && data.extra) {
@@ -2604,14 +2620,14 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         ctx.fillText(`Áp dụng: ${dateStr}`, W / 2, cy);
       }
 
-      // Bottom Footer Row: [Promo Box with Gift Icon] + [Code128 Barcode] + [QR Code] (EXACT Android 1000019121.jpg!)
-      const footY = H * 0.77;
-      const footH = H * 0.155;
-      const padX = W * 0.045;
+      // Bottom Footer Row: Khung Quà tặng/KM rộng nổi bật + Mã vạch & QR thu gọn thẩm mỹ
+      const footY = H * 0.755;
+      const footH = H * 0.168;
+      const padX = W * 0.04;
       const bcVal = (data.barcode || "").trim();
-      const qrSize = bcVal ? footH * 0.92 : 0;
-      const bcW = bcVal ? W * 0.24 : 0;
-      const gapF = 12 * scaleRef;
+      const qrSize = bcVal ? footH * 0.70 : 0;
+      const bcW = bcVal ? W * 0.17 : 0;
+      const gapF = 10 * scaleRef;
       const promoW = W - padX * 2 - (bcVal ? (bcW + qrSize + gapF * 2) : 0);
 
       // Promo Box
@@ -2628,7 +2644,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const promoText = (data.promo || "Trả chậm 0% • Bảo hành 24 tháng").trim();
       const pTextX = padX + pIconSz * 1.65;
       const pTextMaxW = promoW - pIconSz * 1.9;
-      const promoSz = Math.round((data.promoSz || state.bgPromoSz || 20) * 1.15 * scaleRef);
+      const promoSz = Math.round((data.promoSz || state.bgPromoSz || 20) * 1.24 * scaleRef);
       ctx.fillStyle = th.promoFg;
       ctx.textAlign = "left"; ctx.textBaseline = "middle";
       ctx.font = `900 ${promoSz}px "Be Vietnam Pro", -apple-system, sans-serif`;
@@ -2648,19 +2664,21 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         ctx.fillText(ln, pTextX, sy + idx * lh, pTextMaxW);
       });
 
-      // Barcode + QR boxes
+      // Barcode + QR boxes (thu gọn thanh lịch, đồng bộ cùng mã)
       if (bcVal) {
+        const bcH = footH * 0.72;
+        const bcY = footY + (footH - bcH) / 2;
         const bcX = padX + promoW + gapF;
-        roundRectPath(ctx, bcX, footY, bcW, footH, 10 * scaleRef);
+        roundRectPath(ctx, bcX, bcY, bcW, bcH, 8 * scaleRef);
         ctx.fillStyle = "#FFFFFF"; ctx.fill();
-        ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = Math.max(1, 1.5 * scaleRef); ctx.stroke();
-        drawCode128OnCanvas(ctx, bcVal, bcX + 8 * scaleRef, footY + 10 * scaleRef, bcW - 16 * scaleRef, footH - 18 * scaleRef);
+        ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = Math.max(1, 1.4 * scaleRef); ctx.stroke();
+        drawCode128OnCanvas(ctx, bcVal, bcX + 6 * scaleRef, bcY + 6 * scaleRef, bcW - 12 * scaleRef, bcH - 12 * scaleRef);
 
         const qrX = bcX + bcW + gapF;
         roundRectPath(ctx, qrX, footY + (footH - qrSize) / 2, qrSize, qrSize, 8 * scaleRef);
         ctx.fillStyle = "#FFFFFF"; ctx.fill();
         ctx.strokeStyle = "#CBD5E1"; ctx.stroke();
-        drawQrOnCanvas(ctx, bcVal, qrX + 5 * scaleRef, footY + (footH - qrSize) / 2 + 5 * scaleRef, qrSize - 10 * scaleRef);
+        drawQrOnCanvas(ctx, bcVal, qrX + 4 * scaleRef, footY + (footH - qrSize) / 2 + 4 * scaleRef, qrSize - 8 * scaleRef);
       }
 
       // Signature bottom line
@@ -3311,23 +3329,33 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       triggerAirPrint(pages);
     }
 
-    // Tem Kiện Hàng
-    function buildParcelHtml(scale) {
+    // Tem Kiện Hàng (tự động đánh số 1/N → N/N)
+    function getParcelTotal() {
+      const raw = parseInt(document.getElementById("pcTotal")?.value || "1", 10);
+      return Math.max(1, Math.min(200, isNaN(raw) ? 1 : raw));
+    }
+    function buildParcelHtml(scale, idx, total) {
       const s = scale || 1;
+      const curIdx = idx || 1;
+      const curTot = total || getParcelTotal();
       const from = escHtml(document.getElementById("pcFrom").value || "");
       const to = escHtml(document.getElementById("pcTo").value || "");
       const sender = escHtml(document.getElementById("pcSender").value || "");
       const qty = escHtml(document.getElementById("pcQty").value || "");
       const note = escHtml(document.getElementById("pcNote").value || "");
-      const qrTxt = `${from} -> ${to} | ${qty} | ${sender}`;
+      const seqLabel = `${curIdx}/${curTot}`;
+      const qrTxt = `${from} -> ${to} | Kien ${seqLabel} | ${qty} | ${sender}`;
       return `<div style="width:100%;height:100%;border:${2.5*s}px solid #0F172A;border-radius:${8*s}px;padding:${10*s}px;background:#fff;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;">
-        <div style="background:#0F172A;color:#FACC15;font-weight:900;font-size:${14*s}px;text-align:center;padding:${6*s}px;border-radius:${5*s}px;">TEM KIỆN HÀNG CHUYỂN KHO</div>
+        <div style="background:#0F172A;color:#FACC15;font-weight:900;font-size:${13.5*s}px;padding:${6*s}px ${10*s}px;border-radius:${5*s}px;display:flex;align-items:center;justify-content:space-between;gap:${6*s}px;">
+          <span>TEM KIỆN HÀNG CHUYỂN KHO</span>
+          <span style="background:#DC2626;color:#FFFFFF;padding:${2*s}px ${8*s}px;border-radius:${4*s}px;font-size:${13*s}px;letter-spacing:0.5px;">KIỆN ${seqLabel}</span>
+        </div>
         <div style="display:flex;gap:${10*s}px;align-items:center;margin:${8*s}px 0;">
           <div style="flex:1;font-size:${11.5*s}px;line-height:1.55;">
             <div><b>TỪ:</b> ${from}</div>
             <div><b>ĐẾN:</b> <span style="color:#DC2626;font-weight:900;font-size:${13*s}px;">${to}</span></div>
             <div><b>NGƯỜI GỬI:</b> ${sender}</div>
-            <div><b>SỐ LƯỢNG:</b> ${qty}</div>
+            <div><b>SỐ LƯỢNG:</b> ${qty} • <b style="color:#1D4ED8;">Kiện ${seqLabel}</b></div>
           </div>
           <div style="width:${66*s}px;height:${66*s}px;flex-shrink:0;">${QR.toSvg(qrTxt, 1)}</div>
         </div>
@@ -3335,13 +3363,36 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       </div>`;
     }
     function renderParcelPreview() {
-      document.getElementById("parcelPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildParcelHtml(1)}</div>`;
+      const tot = getParcelTotal();
+      document.getElementById("parcelPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildParcelHtml(1, 1, tot)}</div>`;
+      const btn = document.getElementById("btnPrintParcel");
+      if (btn) {
+        btn.textContent = tot > 1
+          ? `🖨️ In ${tot} Tem Kiện Hàng (1/${tot} → ${tot}/${tot})`
+          : "🖨️ In Tem Kiện Hàng (AirPrint A4)";
+      }
     }
     function printParcel() {
       const mode = document.getElementById("pcLayout").value;
-      if (mode === "1") triggerAirPrint(`<div class="print-page" style="padding:12mm;">${buildParcelHtml(2.1)}</div>`);
-      else if (mode === "2") triggerAirPrint(`<div class="print-page" style="padding:8mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${buildParcelHtml(1.5).repeat(2)}</div>`);
-      else triggerAirPrint(`<div class="print-page" style="padding:8mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;">${buildParcelHtml(1.0).repeat(4)}</div>`);
+      const perPage = Number(mode) || 2;
+      const total = getParcelTotal();
+      const scale = perPage === 1 ? 2.1 : perPage === 2 ? 1.5 : 1.0;
+      const pages = [];
+      for (let start = 1; start <= total; start += perPage) {
+        const slots = [];
+        for (let i = start; i < start + perPage; i++) {
+          if (i <= total) slots.push(buildParcelHtml(scale, i, total));
+          else slots.push(`<div></div>`);
+        }
+        if (perPage === 1) {
+          pages.push(`<div class="print-page" style="padding:12mm;">${slots[0]}</div>`);
+        } else if (perPage === 2) {
+          pages.push(`<div class="print-page" style="padding:8mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${slots.join("")}</div>`);
+        } else {
+          pages.push(`<div class="print-page" style="padding:8mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;">${slots.join("")}</div>`);
+        }
+      }
+      triggerAirPrint(pages.join(""));
     }
 
     // QR / Vạch Size
@@ -3735,8 +3786,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       { id: "Roboto Mono", label: "Roboto Mono — Số Kỹ Thuật" },
       { id: "Bangers", label: "Bangers — Truyện Tranh Siêu Nổi" },
       { id: "Baloo 2", label: "Baloo 2 — Bo Tròn Dễ Thương" },
-      { id: "Pacifico", label: "Pacifico — Viết Tay Phóng Khoáng" },
-      { id: "Dancing Script", label: "Dancing Script — Thư Pháp Mềm Mại" },
+      { id: "Splash", label: "Splash — Cọ Thư Pháp (Chuẩn Gốc)" },
+      { id: "Corinthia", label: "Corinthia — Thư Pháp Hoàng Gia" },
+      { id: "WindSong", label: "WindSong — Thư Pháp Nét Bút Lông" },
+      { id: "Great Vibes", label: "Great Vibes — Thư Pháp Lượn Quý Phái" },
+      { id: "Allura", label: "Allura — Thư Pháp Nét Mực Bay" },
+      { id: "Send Flowers", label: "Send Flowers — Thư Pháp Hoa Xuân" },
+      { id: "Mea Culpa", label: "Mea Culpa — Thư Pháp Bút Đỉnh" },
+      { id: "Dancing Script", label: "Dancing Script — Thư Pháp Nét Mềm" },
+      { id: "Pacifico", label: "Pacifico — Thư Pháp Nét Đậm" },
+      { id: "Lobster", label: "Lobster — Thư Pháp Khối Nổi Bật" },
       { id: "Calistoga", label: "Calistoga — Cổ Điển Sang Trọng" },
       { id: "Space Grotesk", label: "Space Grotesk — Công Nghệ Trẻ Trung" },
       { id: "Cormorant Garamond", label: "Cormorant Garamond — Quý Phái" },
@@ -3767,7 +3826,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
     function populateFontSelects() {
       const opts = VN_FONTS.map(f => `<option value="${f.id}">${escHtml(f.label)}</option>`).join("");
-      ["bgFontSelect", "octFontSelect", "spFontSelect", "ftFontSelect"].forEach(id => {
+      ["bgFontSelect", "octFontSelect", "spFontSelect", "ftFontSelect", "tetFontSelect"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
@@ -3775,6 +3834,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.getElementById("octFontSelect").value = state.octFont;
       document.getElementById("spFontSelect").value = state.spFont;
       document.getElementById("ftFontSelect").value = state.ftFont;
+      const tfs = document.getElementById("tetFontSelect");
+      if (tfs) tfs.value = "Splash";
     }
 
     function roundRectPath(ctx, x, y, w, h, r) {
@@ -4796,7 +4857,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnBcClear").addEventListener("click", () => { document.getElementById("bcInput").value = ""; renderBarcodePreview(); });
     document.getElementById("btnPrintBarcode").addEventListener("click", printBarcodes);
 
-    ["pcFrom","pcTo","pcSender","pcQty","pcNote"].forEach(id => document.getElementById(id).addEventListener("input", renderParcelPreview));
+    ["pcFrom","pcTo","pcSender","pcQty","pcNote","pcTotal"].forEach(id => document.getElementById(id)?.addEventListener("input", renderParcelPreview));
     document.getElementById("btnPrintParcel").addEventListener("click", printParcel);
 
     document.getElementById("qsTypeChips").addEventListener("click", e => {
@@ -5725,6 +5786,78 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const inp = document.getElementById("tetWordsInput"); if (inp) inp.value = found.words.join(" ");
       renderTetUI();
 
+    });
+    document.getElementById("tetSingleChips")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-tetword]"); if (!btn) return;
+      tetSetId = "single"; tetWordIdx = 0;
+      const inp = document.getElementById("tetWordsInput"); if (inp) inp.value = btn.dataset.tetword;
+      renderTetUI();
+    });
+    document.getElementById("tetWordPager")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-tetidx]"); if (!btn) return;
+      tetWordIdx = Number(btn.dataset.tetidx) || 0;
+      renderTetUI();
+    });
+    document.getElementById("tetWordsInput")?.addEventListener("input", () => { tetSetId = "custom"; tetWordIdx = 0; renderTetUI(); });
+    document.getElementById("tetLayoutChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-tlayout]"); if (!c) return;
+      tetLayout = c.dataset.tlayout;
+      document.querySelectorAll("#tetLayoutChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderTetUI();
+    });
+    document.getElementById("tetPerPageChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-tpp]"); if (!c) return;
+      tetPerPage = Number(c.dataset.tpp) || 1;
+      document.querySelectorAll("#tetPerPageChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderTetUI();
+    });
+    document.getElementById("tetFontChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-tfont]"); if (!c) return;
+      tetFont = c.dataset.tfont;
+      const tfs = document.getElementById("tetFontSelect");
+      if (tfs) tfs.value = tetFont;
+      document.querySelectorAll("#tetFontChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderTetUI();
+    });
+    document.getElementById("tetFontSelect")?.addEventListener("change", e => {
+      tetFont = e.target.value || "Splash";
+      document.querySelectorAll("#tetFontChips .chip").forEach(x => x.classList.toggle("active", x.dataset.tfont === tetFont));
+      renderTetUI();
+    });
+    document.getElementById("tetColorMode")?.addEventListener("change", renderTetUI);
+
+    document.getElementById("btnPrintTetA4")?.addEventListener("click", () => {
+      const words = getTetWords();
+      const cm = document.getElementById("tetColorMode")?.checked !== false;
+      const totalPages = Math.max(1, Math.ceil(words.length / tetPerPage));
+      const pagesHtml = [];
+      for (let p = 0; p < totalPages; p++) {
+        const cv = document.createElement("canvas");
+        cv.width = 1654; cv.height = 2339;
+        const slice = words.slice(p * tetPerPage, (p + 1) * tetPerPage);
+        renderTetPageOnCanvas(cv, slice, tetPerPage, tetLayout, tetFont, cm);
+        const url = cv.toDataURL("image/jpeg", 0.94);
+        pagesHtml.push(`<div class="print-page" style="padding:0;margin:0;width:210mm;height:297mm;overflow:hidden;"><img src="${url}" style="width:210mm;height:297mm;display:block;object-fit:contain;" /></div>`);
+      }
+      triggerAirPrint(pagesHtml.join(""));
+    });
+
+    document.getElementById("btnSaveTetPng")?.addEventListener("click", () => {
+      const words = getTetWords();
+      const w = words[tetWordIdx] || "Tet";
+      const cm = document.getElementById("tetColorMode")?.checked !== false;
+      const cv = document.createElement("canvas");
+      cv.width = 1200; cv.height = 1600;
+      renderTetPageOnCanvas(cv, [w], 1, tetLayout, tetFont, cm);
+      const a = document.createElement("a");
+      a.href = cv.toDataURL("image/png");
+      a.download = `ChuTet_${w}.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast(`Đã lưu ảnh chữ "${w}" sắc nét!`);
+    });
+
+    renderTetUI();
+
     // ==================== LIVE .000 SEPARATOR FOR PRICE INPUTS ====================
     ["stOldPrice", "stNewPrice", "octOld", "octNew", "insPrice", "a7Amount"].forEach((id) => {
       const el = document.getElementById(id);
@@ -5862,73 +5995,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     });
     renderDecorPreview();
 
-    });
-    document.getElementById("tetSingleChips")?.addEventListener("click", e => {
-      const btn = e.target.closest("[data-tetword]"); if (!btn) return;
-      tetSetId = "single"; tetWordIdx = 0;
-      const inp = document.getElementById("tetWordsInput"); if (inp) inp.value = btn.dataset.tetword;
-      renderTetUI();
-    });
-    document.getElementById("tetWordPager")?.addEventListener("click", e => {
-      const btn = e.target.closest("[data-tetidx]"); if (!btn) return;
-      tetWordIdx = Number(btn.dataset.tetidx) || 0;
-      renderTetUI();
-    });
-    document.getElementById("tetWordsInput")?.addEventListener("input", () => { tetSetId = "custom"; tetWordIdx = 0; renderTetUI(); });
-    document.getElementById("tetLayoutChips")?.addEventListener("click", e => {
-      const c = e.target.closest("[data-tlayout]"); if (!c) return;
-      tetLayout = c.dataset.tlayout;
-      document.querySelectorAll("#tetLayoutChips .chip").forEach(x => x.classList.toggle("active", x === c));
-      renderTetUI();
-    });
-    document.getElementById("tetPerPageChips")?.addEventListener("click", e => {
-      const c = e.target.closest("[data-tpp]"); if (!c) return;
-      tetPerPage = Number(c.dataset.tpp) || 1;
-      document.querySelectorAll("#tetPerPageChips .chip").forEach(x => x.classList.toggle("active", x === c));
-      renderTetUI();
-    });
-    document.getElementById("tetFontChips")?.addEventListener("click", e => {
-      const c = e.target.closest("[data-tfont]"); if (!c) return;
-      tetFont = c.dataset.tfont;
-      document.querySelectorAll("#tetFontChips .chip").forEach(x => x.classList.toggle("active", x === c));
-      renderTetUI();
-    });
-    document.getElementById("tetColorMode")?.addEventListener("change", renderTetUI);
-
-    document.getElementById("btnPrintTetA4")?.addEventListener("click", () => {
-      const words = getTetWords();
-      const cm = document.getElementById("tetColorMode")?.checked !== false;
-      const totalPages = Math.max(1, Math.ceil(words.length / tetPerPage));
-      const pagesHtml = [];
-      for (let p = 0; p < totalPages; p++) {
-        const cv = document.createElement("canvas");
-        cv.width = 1654; cv.height = 2339;
-        const slice = words.slice(p * tetPerPage, (p + 1) * tetPerPage);
-        renderTetPageOnCanvas(cv, slice, tetPerPage, tetLayout, tetFont, cm);
-        const url = cv.toDataURL("image/jpeg", 0.94);
-        pagesHtml.push(`<div class="print-page" style="padding:0;margin:0;width:210mm;height:297mm;overflow:hidden;"><img src="${url}" style="width:210mm;height:297mm;display:block;object-fit:contain;" /></div>`);
-      }
-      triggerAirPrint(pagesHtml.join(""));
-    });
-
-    document.getElementById("btnSaveTetPng")?.addEventListener("click", () => {
-      const words = getTetWords();
-      const w = words[tetWordIdx] || "Tet";
-      const cm = document.getElementById("tetColorMode")?.checked !== false;
-      const cv = document.createElement("canvas");
-      cv.width = 1200; cv.height = 1600;
-      renderTetPageOnCanvas(cv, [w], 1, tetLayout, tetFont, cm);
-      const a = document.createElement("a");
-      a.href = cv.toDataURL("image/png");
-      a.download = `ChuTet_${w}.png`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      showToast(`Đã lưu ảnh chữ "${w}" sắc nét!`);
-    });
-
-    renderTetUI();
-
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => { renderStickerPreview(); renderOctPreview(); renderSeasonalPoster(); renderFreeTextPreview(); renderTetUI(); }).catch(() => {});
+      document.fonts.ready.then(() => { renderStickerPreview(); renderOctPreview(); renderSeasonalPoster(); renderFreeTextPreview(); renderTetUI(); renderDecorPreview(); }).catch(() => {});
     }
 
     
