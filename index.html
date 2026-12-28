@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.25 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.26 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.25</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.26</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -885,7 +885,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         <div id="sub-barcode" style="display:none;">
           <div class="chip-row" id="bcModeChips" style="margin-bottom:8px;">
             <button type="button" class="chip active" data-bcmode="tomy">🏷️ Tem Tomy (Mã Vạch/QR)</button>
-            <button type="button" class="chip" data-bcmode="stockqr">📋 Bảng Tồn 1 Dòng + QR (A4)</button>
+            <button type="button" class="chip" data-bcmode="stockqr">📋 Tạo QR Hỗ Trợ Kiểm Kê</button>
           </div>
           <div id="bcStockPanel" style="display:none;">
             <div class="card">
@@ -933,6 +933,15 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <button type="button" id="btnBcCam" class="btn btn-primary btn-sm" style="width:100%;padding:10px 8px;">📷 Quét Camera (Bíp)</button>
               <button type="button" id="btnBcExcel" class="btn btn-outline btn-sm" style="width:100%;padding:10px 8px;border-color:#15803D;color:#15803D;">📊 Nhập Từ Excel</button>
               <input type="file" id="bcExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+              <div id="tomyExcelFilterWrap" style="display:none;margin-top:8px;padding:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span id="tomyExcelInfo" style="font-size:11.5px;font-weight:800;color:#15803D;">Lọc Excel: 0 mã</span>
+                  <button type="button" id="btnCloseTomyExcel" style="background:none;border:none;color:#64748B;font-size:11px;font-weight:700;cursor:pointer;">Đóng lọc</button>
+                </div>
+                <div style="font-size:10.5px;color:#475569;margin-top:2px;">Ưu tiên lấy IMEI nếu có, không thì lấy Mã SP kèm Tên SP.</div>
+                <div class="chip-row mt-6" id="tomyStatusChips"></div>
+                <input type="text" id="tomyExcelSearch" class="mt-6" placeholder="🔍 Lọc nhanh tên SP, Mã SP, IMEI..." />
+              </div>
             </div>
             <div class="mt-8">
               <label class="field-label">Danh sách IMEI / Serial / Mã SP (mỗi dòng 1 mã)</label>
@@ -3322,32 +3331,45 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       for (let r = 0; r < spec.rows; r++) for (let c = 0; c < spec.cols; c++) {
         const i = r * spec.cols + c, x = origin.x + spec.firstX + c * spec.pitchX, y = origin.y + spec.firstY + r * spec.pitchY;
         if (i < codes.length) {
-          const code = codes[i];
+          const rawEntry = codes[i];
+          const pIdx = rawEntry.indexOf("|");
+          const code = pIdx >= 0 ? rawEntry.slice(0, pIdx).trim() : rawEntry.trim();
+          const prodName = pIdx >= 0 ? rawEntry.slice(pIdx + 1).trim() : "";
           if (state.bcType === "code128") {
+            const hasName = Boolean(prodName) && spec.w >= 11;
             const innerW = Math.max(10, spec.h - 2), innerH = Math.max(5.5, spec.w - 1);
-            const barH = Math.max(3.2, innerH * (spec.w < 10 ? 0.56 : 0.64));
-            const fs = spec.w < 9 ? 1.55 : spec.w < 14 ? 2.1 : spec.w > 30 ? 3.8 : 2.7;
+            const barH = Math.max(3.0, innerH * (hasName ? 0.44 : (spec.w < 10 ? 0.56 : 0.64)));
+            const fs = spec.w < 9 ? 1.55 : spec.w < 14 ? (hasName ? 1.85 : 2.1) : spec.w > 30 ? 3.5 : (hasName ? 2.3 : 2.7);
+            const nfs = spec.w < 14 ? 1.65 : spec.w > 30 ? 2.9 : 2.0;
             html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide?"border:0.25mm solid #94A3B8;":""}overflow:hidden;">
-              <div style="position:absolute;left:50%;top:50%;width:${innerW}mm;height:${innerH}mm;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0.4mm;">
+              <div style="position:absolute;left:50%;top:50%;width:${innerW}mm;height:${innerH}mm;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0.35mm;">
                 <div style="width:${innerW - 1.5}mm;height:${barH}mm;">${code128Svg(code)}</div>
-                <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;margin-top:0.35mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${innerW - 1}mm;line-height:1;">${escHtml(code)}</div>
+                <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;margin-top:0.3mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${innerW - 1}mm;line-height:1;">${escHtml(code)}</div>
+                ${hasName ? `<div style="font-family:-apple-system,sans-serif;font-size:${nfs}mm;font-weight:700;color:#1E293B;margin-top:0.25mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${innerW - 1}mm;line-height:1.05;">${escHtml(prodName)}</div>` : ""}
               </div></div>`;
           } else if (spec.w < 18) {
-            // Narrow strip (Tomy 109 / Tomy 99): rotated horizontal [QR | text]
+            // Narrow strip (Tomy 109 / Tomy 99): rotated horizontal [QR | code + name]
             const innerW = Math.max(10, spec.h - 1.6), innerH = Math.max(5.5, spec.w - 0.8);
             const qrS = Math.max(5.0, innerH - 0.8);
-            const fs = spec.w < 9 ? 1.7 : 2.3;
+            const fs = spec.w < 9 ? 1.7 : 2.1;
+            const nfs = spec.w < 9 ? 1.45 : 1.75;
             html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide?"border:0.25mm solid #94A3B8;":""}overflow:hidden;">
-              <div style="position:absolute;left:50%;top:50%;width:${innerW}mm;height:${innerH}mm;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:1.2mm;padding:0.3mm 0.8mm;">
+              <div style="position:absolute;left:50%;top:50%;width:${innerW}mm;height:${innerH}mm;transform:translate(-50%,-50%) rotate(-90deg);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:1.1mm;padding:0.25mm 0.7mm;">
                 <div style="width:${qrS}mm;height:${qrS}mm;flex:0 0 auto;">${QR.toSvg(code, 1)}</div>
-                <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;word-break:break-all;line-height:1.1;overflow:hidden;">${escHtml(code)}</div>
+                <div style="flex:1;min-width:0;overflow:hidden;">
+                  <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;">${escHtml(code)}</div>
+                  ${(prodName && spec.w >= 10) ? `<div style="font-family:-apple-system,sans-serif;font-size:${nfs}mm;font-weight:700;color:#1E293B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;margin-top:0.25mm;">${escHtml(prodName)}</div>` : ""}
+                </div>
               </div></div>`;
           } else {
-            const qrS = Math.min(spec.w - 4, spec.h * 0.58);
-            const fs = spec.w > 30 ? 3.2 : 2.3;
-            html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide?"border:0.25mm solid #94A3B8;":""}display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5mm;overflow:hidden;">
+            const hasName = Boolean(prodName);
+            const qrS = Math.min(spec.w - (hasName && spec.h < 50 ? 5.5 : 4), spec.h * (hasName ? 0.50 : 0.58));
+            const fs = spec.w > 30 ? 3.1 : 2.15;
+            const nfs = spec.w > 30 ? 2.7 : 1.85;
+            html += `<div style="position:absolute;left:${x}mm;top:${y}mm;width:${spec.w}mm;height:${spec.h}mm;background:#fff;${showGuide?"border:0.25mm solid #94A3B8;":""}display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2mm;overflow:hidden;">
               <div style="width:${qrS}mm;height:${qrS}mm;">${QR.toSvg(code, 1)}</div>
-              <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;margin-top:1.4mm;word-break:break-all;text-align:center;line-height:1.15;">${escHtml(code)}</div>
+              <div style="font-family:monospace;font-size:${fs}mm;font-weight:800;color:#000;margin-top:1.0mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${spec.w - 2.4}mm;text-align:center;line-height:1.1;">${escHtml(code)}</div>
+              ${hasName ? `<div style="font-family:-apple-system,sans-serif;font-size:${nfs}mm;font-weight:700;color:#1E293B;margin-top:0.45mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:${spec.w - 2.4}mm;text-align:center;line-height:1.1;">${escHtml(prodName)}</div>` : ""}
             </div>`;
           }
         } else if (showGuide) {
@@ -5845,51 +5867,89 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnAuCam")?.addEventListener("click", () => openUnifiedSplitCamera("audit"));
     document.getElementById("btnBcCam")?.addEventListener("click", () => openUnifiedSplitCamera("batch"));
     document.getElementById("btnBcExcel")?.addEventListener("click", () => document.getElementById("bcExcelFile")?.click());
+    let tomyExcelItems = [];
+    let tomySelectedStatuses = new Set();
+    function syncTomyFromExcel() {
+      const wrap = document.getElementById("tomyExcelFilterWrap");
+      const chipsBox = document.getElementById("tomyStatusChips");
+      const infoEl = document.getElementById("tomyExcelInfo");
+      if (!wrap || !chipsBox) return;
+      wrap.style.display = tomyExcelItems.length ? "block" : "none";
+      if (!tomyExcelItems.length) return;
+      const counts = {};
+      tomyExcelItems.forEach(it => { const k = auClassifyStatus(it.productStatus); counts[k] = (counts[k] || 0) + 1; });
+      const groups = (counts["Khác"] || 0) > 0 ? [...STOCK_STATUS_GROUPS, "Khác"] : STOCK_STATUS_GROUPS;
+      let html = `<button type="button" class="chip ${tomySelectedStatuses.size === 0 ? "active" : ""}" data-tomyst="__ALL__">Tất cả (${tomyExcelItems.length})</button>`;
+      html += groups.map(st => {
+        const cnt = counts[st] || 0;
+        const act = tomySelectedStatuses.has(st) ? "active" : "";
+        const style = (!cnt && !act) ? ' style="opacity:0.55;"' : "";
+        return `<button type="button" class="chip ${act}" data-tomyst="${escHtml(st)}"${style}>${escHtml(st)} (${cnt})</button>`;
+      }).join("");
+      chipsBox.innerHTML = html;
+
+      const q = (document.getElementById("tomyExcelSearch")?.value || "").trim().toLowerCase();
+      const filtered = tomyExcelItems.filter(it => {
+        if (tomySelectedStatuses.size && !tomySelectedStatuses.has(auClassifyStatus(it.productStatus))) return false;
+        if (!q) return true;
+        return (it.name || "").toLowerCase().includes(q) ||
+          (it.sku || "").toLowerCase().includes(q) ||
+          (it.imei || "").toLowerCase().includes(q) ||
+          (it.productStatus || "").toLowerCase().includes(q);
+      });
+      const imC = filtered.filter(x => x.hasImei).length;
+      if (infoEl) infoEl.textContent = `Lọc Excel: ${filtered.length} mã (${imC} IMEI • ${filtered.length - imC} Mã SP)`;
+      const ta = document.getElementById("bcInput");
+      ta.value = filtered.map(it => {
+        const cv = auQrVal(it).trim();
+        const nm = (it.name || "").trim();
+        return (nm && nm.toLowerCase() !== cv.toLowerCase()) ? `${cv} | ${nm}` : cv;
+      }).join("\n");
+      renderBarcodePreview();
+    }
+    document.getElementById("tomyStatusChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-tomyst]"); if (!c) return;
+      const st = c.dataset.tomyst;
+      if (st === "__ALL__") tomySelectedStatuses.clear();
+      else if (tomySelectedStatuses.has(st)) tomySelectedStatuses.delete(st);
+      else tomySelectedStatuses.add(st);
+      syncTomyFromExcel();
+    });
+    document.getElementById("tomyExcelSearch")?.addEventListener("input", syncTomyFromExcel);
+    document.getElementById("btnCloseTomyExcel")?.addEventListener("click", () => {
+      tomyExcelItems = [];
+      tomySelectedStatuses.clear();
+      const wrap = document.getElementById("tomyExcelFilterWrap");
+      if (wrap) wrap.style.display = "none";
+    });
     document.getElementById("bcExcelFile")?.addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       try {
-        let rows = [];
-        if (/\.csv$/i.test(f.name)) {
-          const txt = await f.text();
-          rows = txt.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, "").trim()));
+        if (typeof XLSX === "undefined") { showToast("Chưa tải xong thư viện Excel, hãy thử lại!"); return; }
+        const buf = await f.arrayBuffer();
+        const parsed = auParseWorkbookToItems(buf);
+        if (parsed.length) {
+          tomyExcelItems = parsed;
+          tomySelectedStatuses.clear();
+          const sIn = document.getElementById("tomyExcelSearch");
+          if (sIn) sIn.value = "";
+          syncTomyFromExcel();
+          const imC = parsed.filter(x => x.hasImei).length;
+          showToast(`Đã lọc ${parsed.length} mã từ Excel (${imC} IMEI • ${parsed.length - imC} Mã SP) kèm tên SP!`);
         } else {
-          if (typeof XLSX === "undefined") { showToast("Chưa tải xong thư viện Excel, hãy thử lại!"); return; }
-          const buf = await f.arrayBuffer();
-          const wb = XLSX.read(buf, { type: "array" });
+          const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
           const ws = wb.Sheets[wb.SheetNames[0]];
-          rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }).map(r => r.map(c => String(c ?? "").trim()));
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }).map(r => r.map(c => String(c ?? "").trim()));
+          const codes = [];
+          for (const r of rows) { const v = (r[0] || "").trim(); if (v) codes.push(v); }
+          if (!codes.length) { showToast("File Excel không có dữ liệu mã hợp lệ!"); return; }
+          const ta = document.getElementById("bcInput");
+          const existing = ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          ta.value = existing.concat(codes).join("\n");
+          renderBarcodePreview();
+          showToast(`Đã nhập ${codes.length} mã từ Excel!`);
         }
-        if (!rows.length) { showToast("File Excel không có dữ liệu!"); return; }
-        const kw = ["imei", "serial", "barcode", "ma vach", "mã vạch", "ma sp", "mã sp", "masp", "sku", "code", "mã"];
-        const hdr = rows[0].map(h => h.toLowerCase());
-        let colIdx = hdr.findIndex(h => kw.some(k => h.includes(k)));
-        let startRow = colIdx >= 0 ? 1 : 0;
-        if (colIdx < 0) {
-          const maxC = Math.max(...rows.slice(0, 40).map(r => r.length), 1);
-          let bestC = 0, bestS = -1;
-          for (let c = 0; c < maxC; c++) {
-            let sc = 0;
-            for (const r of rows.slice(0, 40)) {
-              const v = (r[c] || "").trim();
-              if (v.length >= 5 && v.length <= 32 && !/\s/.test(v) && /\d/.test(v)) sc++;
-            }
-            if (sc > bestS) { bestS = sc; bestC = c; }
-          }
-          colIdx = bestC;
-          if (rows.length > 1 && rows[0][colIdx] && !/\d/.test(rows[0][colIdx])) startRow = 1;
-        }
-        const codes = [];
-        for (let i = startRow; i < rows.length; i++) {
-          const v = (rows[i][colIdx] || "").trim();
-          if (v) codes.push(v);
-        }
-        if (!codes.length) { showToast("Không tìm thấy cột mã hợp lệ trong Excel!"); return; }
-        const ta = document.getElementById("bcInput");
-        const existing = ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-        ta.value = existing.concat(codes).join("\n");
-        renderBarcodePreview();
-        showToast(`Đã nhập ${codes.length} mã từ Excel!`);
       } catch (err) {
         showToast("Lỗi đọc file Excel (.xlsx / .csv)!");
       } finally {
