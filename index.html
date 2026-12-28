@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.22 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.23 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.22</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.23</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -881,8 +881,29 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           </div>
         </div>
 
-        <!-- Sub-tab 2B: Batch Barcode / IMEI / QR (Tomy 105 / 100 / 109 / 99) -->
+        <!-- Sub-tab 2B: Batch Barcode / IMEI / QR (Tomy 105 / 100 / 109 / 99 + Bảng Tồn 1 Dòng QR) -->
         <div id="sub-barcode" style="display:none;">
+          <div class="chip-row" id="bcModeChips" style="margin-bottom:8px;">
+            <button type="button" class="chip active" data-bcmode="tomy">🏷️ Tem Tomy (Mã Vạch/QR)</button>
+            <button type="button" class="chip" data-bcmode="stockqr">📋 Bảng Tồn 1 Dòng + QR (A4)</button>
+          </div>
+          <div id="bcStockPanel" style="display:none;">
+            <div class="card">
+              <div class="card-title">
+                <span>Lọc Báo Cáo Tồn → 1 Dòng Kèm QR</span>
+                <span id="bcStockSummary" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 dòng</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
+                Tự đọc <b>Mã ST, Mã SP, Tên SP, IMEI, Trạng thái</b>. Có IMEI tự ưu tiên tạo QR bằng IMEI.
+              </div>
+              <button type="button" id="btnBcStockExcel" class="btn btn-primary" style="width:100%;background:#15803D;">📊 Nhập File Báo Cáo Tồn Excel (.xlsx / .csv)</button>
+              <input type="file" id="bcStockExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+              <input type="text" id="bcStockSearch" class="mt-8" placeholder="🔍 Tìm tên SP, Mã SP, IMEI, Mã ST, Trạng thái..." />
+              <button type="button" id="btnBcStockPrint" class="btn btn-primary mt-8" style="width:100%;display:none;">🖨️ In Bảng 1 Dòng Kèm QR (AirPrint A4)</button>
+              <div id="bcStockList" class="mt-8"></div>
+            </div>
+          </div>
+          <div id="bcTomyWrap">
           <div class="card">
             <div class="card-title">
               <span id="bcCardTitle">Tomy 105 • 25×37mm (30 tem/tờ)</span>
@@ -920,6 +941,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="card-title"><span id="bcPreviewTitle">Xem Trước Trang 1 (Tomy 105)</span></div>
             <div class="preview-frame"><div id="bcPreview" class="preview-paper" style="max-width:320px;"></div></div>
             <button type="button" id="btnPrintBarcode" class="btn btn-primary mt-10">🖨️ In Hàng Loạt Tomy 105 (AirPrint A4)</button>
+          </div>
           </div>
         </div>
 
@@ -1138,6 +1160,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <button type="button" id="btnAuPrintQr" class="btn btn-primary btn-sm" style="width:100%;">🖨️ In Tem QR A4</button>
               <button type="button" id="btnAuPrintReport" class="btn btn-soft btn-sm" style="width:100%;font-weight:900;">📄 In Biên Bản A4</button>
             </div>
+            <button type="button" id="btnAuPrintRowQr" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">📋 In Danh Sách 1 Dòng Kèm QR (A4)</button>
             <div class="chip-row mt-8" id="auViewChips">
               <button type="button" class="chip active" data-auview="table">📊 Bảng So Sánh</button>
               <button type="button" class="chip" data-auview="cards">📱 Thẻ Mã QR</button>
@@ -5163,41 +5186,130 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       persist(); renderAuditUI(); auBeep("err");
       fb.innerHTML = `⚠️ <b>HÀNG NGOÀI SỔ:</b> Đã thêm <b>${escHtml(code)}</b> &amp; tự sinh mã QR!`;
     }
-    function auPickCol(row, keys) {
+    function auNormKey(str) {
+      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    function auCleanNum(v) {
+      const s = String(v ?? "").trim();
+      return /^\d+\.0$/.test(s) ? s.slice(0, -2) : s;
+    }
+    function auPickCol(row, keys, excludeKeys) {
       const rKeys = Object.keys(row);
+      const ex = excludeKeys || [];
       for (const k of keys) {
-        const f = rKeys.find(rk => rk.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(k));
-        if (f !== undefined && String(row[f] || "").trim() !== "") return String(row[f]).trim();
+        const f = rKeys.find(rk => {
+          const nk = auNormKey(rk);
+          if (ex.some(e => nk.includes(e))) return false;
+          return nk.includes(k);
+        });
+        if (f !== undefined && String(row[f] ?? "").trim() !== "") return auCleanNum(row[f]);
       }
       return "";
+    }
+    function auParseWorkbookToItems(arrayBuf) {
+      const wb = window.XLSX.read(new Uint8Array(arrayBuf), { type: "array" });
+      const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
+      const parsed = [], skuMap = new Map(); let seq = 1;
+      for (const row of json) {
+        const storeCode = auPickCol(row, ["ma sieu thi", "ma st", "mast"]);
+        const productStatus = auPickCol(row, ["trang thai san pham", "trang thai", "tinh trang", "status"]);
+        const imei = auPickCol(row, ["imei 1", "imei", "serial", "so seri", "so may", "sn"]);
+        const sku = auPickCol(row, ["ma san pham", "ma sp", "masp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"], ["sieu thi", "hinh thuc"]);
+        const name = auPickCol(row, ["ten san pham", "ten sp", "ten hang", "san pham", "product", "name", "ten"], ["sieu thi", "hinh thuc", "khach hang", "trang thai"]);
+        const qty = Math.max(1, parseInt(auPickCol(row, ["so luong", "ton kho", "ton", "sl", "qty"]), 10) || 1);
+        if (!name && !sku && !imei) continue;
+        if (imei && imei !== "-" && imei.toLowerCase() !== "none") {
+          parsed.push({ id: "x_" + (seq++), sku, imei, name: name || ("SP " + imei), hasImei: true, expected: 1, actual: 0, storeCode, productStatus });
+        } else {
+          const k = ((sku || name) + "|" + productStatus).toLowerCase();
+          if (skuMap.has(k)) skuMap.get(k).expected += qty;
+          else {
+            const o = { id: "x_" + (seq++), sku: sku || ("SP" + seq), imei: "", name: name || sku, hasImei: false, expected: qty, actual: 0, storeCode, productStatus };
+            skuMap.set(k, o); parsed.push(o);
+          }
+        }
+      }
+      return parsed;
     }
     function auHandleExcel(file) {
       if (typeof window.XLSX === "undefined") { showToast("Đang tải bộ đọc Excel, anh thử lại sau 2 giây!"); return; }
       const rd = new FileReader();
       rd.onload = e => {
         try {
-          const wb = window.XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-          const json = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-          const parsed = [], skuMap = new Map(); let seq = 1;
-          for (const row of json) {
-            const imei = auPickCol(row, ["imei", "serial", "so may", "sn"]);
-            const sku = auPickCol(row, ["ma sp", "ma hang", "sku", "barcode", "ma vach", "code", "ma"]);
-            const name = auPickCol(row, ["ten sp", "ten hang", "san pham", "product", "name", "ten"]);
-            const qty = Math.max(1, parseInt(auPickCol(row, ["so luong", "ton kho", "ton", "sl", "qty"]), 10) || 1);
-            if (!name && !sku && !imei) continue;
-            if (imei) parsed.push({ id: "x_" + (seq++), sku, imei, name: name || ("SP " + imei), hasImei: true, expected: 1, actual: 0 });
-            else {
-              const k = (sku || name).toLowerCase();
-              if (skuMap.has(k)) skuMap.get(k).expected += qty;
-              else { const o = { id: "x_" + (seq++), sku: sku || ("SP" + seq), imei: "", name: name || sku, hasImei: false, expected: qty, actual: 0 }; skuMap.set(k, o); parsed.push(o); }
-            }
-          }
+          const parsed = auParseWorkbookToItems(e.target.result);
           if (!parsed.length) { showToast("Không thấy dữ liệu Tên SP / Mã SP / IMEI trong file!"); return; }
           state.auditItems = parsed; persist(); renderAuditUI();
-          showToast(`Đã nạp ${parsed.length} dòng tồn kho từ Excel!`);
+          const imC = parsed.filter(x => x.hasImei).length;
+          showToast(`Đã nạp ${parsed.length} dòng (${imC} IMEI • ${parsed.length - imC} Mã SP)!`);
         } catch (err) { showToast("Lỗi đọc file Excel!"); }
       };
       rd.readAsArrayBuffer(file);
+    }
+    function auBuildRowQrCanvases(items) {
+      const perPage = 10;
+      const PW = 1654, PH = 2339, padX = 54, padTop = 126, padBot = 54;
+      const store = (document.getElementById("auStore")?.value || "CỬA HÀNG KIM THÀNH").toUpperCase();
+      const dateStr = new Date().toLocaleDateString("vi-VN");
+      const imCount = items.filter(x => x.hasImei).length;
+      const skCount = items.length - imCount;
+      const canvases = [];
+      const rowH = Math.floor((PH - padTop - padBot) / perPage);
+      for (let i = 0; i < items.length; i += perPage) {
+        const chunk = items.slice(i, i + perPage);
+        const cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, PW, PH);
+        ctx.fillStyle = "#0F172A"; ctx.font = "900 30px -apple-system, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`BẢNG TỒN KHO 1 DÒNG KÈM QR — ${store}`, padX, 46);
+        ctx.fillStyle = "#475569"; ctx.font = "700 21px -apple-system, sans-serif";
+        ctx.fillText(`Tổng: ${items.length} dòng (${imCount} QR IMEI • ${skCount} QR Mã SP) • Ưu tiên QR = IMEI`, padX, 82);
+        ctx.textAlign = "right";
+        ctx.fillText(`Ngày: ${dateStr} • Trang ${canvases.length + 1}/${Math.ceil(items.length / perPage)}`, PW - padX, 46);
+        ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(padX, 108); ctx.lineTo(PW - padX, 108); ctx.stroke();
+
+        chunk.forEach((it, idx) => {
+          const y = padTop + idx * rowH;
+          const hBox = rowH - 12;
+          const wBox = PW - padX * 2;
+          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(padX, y, wBox, hBox);
+          ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(padX, y, wBox, hBox);
+
+          const sttW = 76;
+          ctx.fillStyle = "#0F172A"; ctx.font = "900 28px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(i + idx + 1), padX + sttW / 2, y + hBox / 2);
+          ctx.beginPath(); ctx.moveTo(padX + sttW, y + 10); ctx.lineTo(padX + sttW, y + hBox - 10); ctx.stroke();
+
+          const qrS = Math.min(hBox - 18, 172);
+          const qrX = padX + wBox - qrS - 16;
+          const qrY = y + (hBox - qrS) / 2;
+          const qv = auQrVal(it);
+          drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
+
+          const tx = padX + sttW + 22;
+          const tw = qrX - tx - 22;
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillStyle = "#0F172A"; ctx.font = "900 26px -apple-system, sans-serif";
+          ctx.fillText(it.name || it.sku || "", tx, y + 18, tw);
+
+          const meta = [];
+          if (it.storeCode) meta.push(`Mã ST: ${it.storeCode}`);
+          if (it.productStatus) meta.push(`Trạng thái: ${it.productStatus}`);
+          if (it.hasImei && it.sku) meta.push(`Mã SP: ${it.sku}`);
+          meta.push(`SL: ${it.expected || 1}`);
+          ctx.fillStyle = "#475569"; ctx.font = "700 21px -apple-system, sans-serif";
+          ctx.fillText(meta.join("  •  "), tx, y + 66, tw);
+
+          ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
+          ctx.font = "900 24px monospace";
+          ctx.fillText(`${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${qv}`, tx, y + hBox - 46, tw);
+        });
+
+        ctx.fillStyle = "#64748B"; ctx.font = "700 18px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("App được thực hiện bởi 23185 - Kim Thành", PW / 2, PH - 24);
+        canvases.push(cv);
+      }
+      return canvases;
     }
     function auBuildQrCanvases(items, perPage) {
       const cols = perPage === 10 ? 2 : 3, rows = perPage === 10 ? 5 : 6;
@@ -5667,6 +5779,90 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const items = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
       if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
       triggerAirPrintFromCanvases(auBuildReportCanvases(items), "BienBan_KiemKe_A4.pdf");
+    });
+    document.getElementById("btnAuPrintRowQr")?.addEventListener("click", () => {
+      const sc = document.getElementById("auPrintScope").value;
+      const items = sc === "current" ? auGetFiltered() : auGetFiltered(sc);
+      if (!items.length) { showToast("Không có sản phẩm để in!"); return; }
+      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items), "BangTon_1Dong_QR_A4.pdf");
+    });
+
+    // Dedicated Bảng Tồn 1 Dòng + QR mode inside Tab Tạo Mã Vạch/QR
+    let bcStockItems = [];
+    function getFilteredBcStock() {
+      const q = (document.getElementById("bcStockSearch")?.value || "").trim().toLowerCase();
+      if (!q) return bcStockItems;
+      return bcStockItems.filter(it =>
+        (it.name || "").toLowerCase().includes(q) ||
+        (it.sku || "").toLowerCase().includes(q) ||
+        (it.imei || "").toLowerCase().includes(q) ||
+        (it.storeCode || "").toLowerCase().includes(q) ||
+        (it.productStatus || "").toLowerCase().includes(q)
+      );
+    }
+    function renderBcStockList() {
+      const list = getFilteredBcStock();
+      const imC = list.filter(x => x.hasImei).length;
+      const sumEl = document.getElementById("bcStockSummary");
+      if (sumEl) sumEl.textContent = `${list.length} dòng (${imC} IMEI • ${list.length - imC} Mã SP)`;
+      const btnP = document.getElementById("btnBcStockPrint");
+      if (btnP) {
+        btnP.style.display = list.length ? "block" : "none";
+        btnP.textContent = `🖨️ In Bảng 1 Dòng Kèm QR (${list.length} dòng • A4)`;
+      }
+      const box = document.getElementById("bcStockList");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">Chưa có dữ liệu. Bấm <b>"📊 Nhập File Báo Cáo Tồn Excel"</b> để lọc 1 dòng kèm QR.</div>';
+        return;
+      }
+      const preview = list.slice(0, 40);
+      box.innerHTML = preview.map((it, idx) => {
+        const qv = auQrVal(it);
+        const meta = [it.storeCode ? `Mã ST: ${escHtml(it.storeCode)}` : "", it.productStatus ? escHtml(it.productStatus) : "", (it.hasImei && it.sku) ? `Mã SP: ${escHtml(it.sku)}` : ""].filter(Boolean).join(" • ");
+        return `<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:6px;background:#fff;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:800;color:#0F172A;line-height:1.3;">${idx + 1}. ${escHtml(it.name || it.sku)}</div>
+            ${meta ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${meta}</div>` : ""}
+            <div style="font-size:11px;font-family:monospace;font-weight:900;color:${it.hasImei ? "#1D4ED8" : "#0F172A"};margin-top:2px;">${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${escHtml(qv)}</div>
+          </div>
+          <div style="width:52px;height:52px;flex-shrink:0;">${QR.toSvg(qv, 1)}</div>
+        </div>`;
+      }).join("") + (list.length > 40 ? `<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:6px;">... và còn ${list.length - 40} dòng nữa (sẽ in đầy đủ khi bấm In A4)</div>` : "");
+    }
+    document.getElementById("bcModeChips")?.addEventListener("click", e => {
+      const c = e.target.closest("[data-bcmode]"); if (!c) return;
+      const m = c.dataset.bcmode;
+      document.querySelectorAll("#bcModeChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      const sp = document.getElementById("bcStockPanel");
+      const tw = document.getElementById("bcTomyWrap");
+      if (sp) sp.style.display = m === "stockqr" ? "block" : "none";
+      if (tw) tw.style.display = m === "tomy" ? "block" : "none";
+      if (m === "stockqr") renderBcStockList();
+    });
+    document.getElementById("btnBcStockExcel")?.addEventListener("click", () => document.getElementById("bcStockExcelFile")?.click());
+    document.getElementById("bcStockExcelFile")?.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (typeof window.XLSX === "undefined") { showToast("Đang tải bộ đọc Excel, anh thử lại sau 2 giây!"); return; }
+      const rd = new FileReader();
+      rd.onload = ev => {
+        try {
+          const parsed = auParseWorkbookToItems(ev.target.result);
+          if (!parsed.length) { showToast("Không tìm thấy dữ liệu trong file Excel!"); return; }
+          bcStockItems = parsed;
+          renderBcStockList();
+          const imC = parsed.filter(x => x.hasImei).length;
+          showToast(`Đã lọc ${parsed.length} dòng (${imC} QR IMEI • ${parsed.length - imC} QR Mã SP)!`);
+        } catch (err) { showToast("Lỗi đọc file Excel!"); }
+        e.target.value = "";
+      };
+      rd.readAsArrayBuffer(f);
+    });
+    document.getElementById("bcStockSearch")?.addEventListener("input", renderBcStockList);
+    document.getElementById("btnBcStockPrint")?.addEventListener("click", () => {
+      const items = getFilteredBcStock();
+      if (!items.length) { showToast("Chưa có dòng sản phẩm nào để in!"); return; }
+      triggerAirPrintFromCanvases(auBuildRowQrCanvases(items), "BangTon_1Dong_QR_A4.pdf");
     });
 
     // Initial UI sync
