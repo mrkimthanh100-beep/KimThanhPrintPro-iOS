@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.26 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.27 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.26</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.27</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -752,12 +752,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="mt-8">
               <label class="field-label">Khổ Giấy / Kích Thước Xuất</label>
               <div class="chip-row" id="spPaperChips">
-                <button type="button" class="chip active" data-sppaper="a4p">A4 Đứng</button>
-                <button type="button" class="chip" data-sppaper="a4l">A4 Ngang</button>
-                <button type="button" class="chip" data-sppaper="a5p">A5</button>
-                <button type="button" class="chip" data-sppaper="a6p">A6</button>
-                <button type="button" class="chip" data-sppaper="sq">Vuông 1:1</button>
-              </div>
+            <button type="button" class="chip active" data-sppaper="a4p">A4 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a4l">A4 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a5p">A5 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a5l">A5 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a6p">A6 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a6l">A6 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a7p">A7 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a7l">A7 Ngang</button>
+            <button type="button" class="chip" data-sppaper="sq">Vuông 1:1</button>
+          </div>
             </div>
           </div>
 
@@ -1329,12 +1333,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="mt-8">
               <label class="field-label">Khổ Giấy / Kích Thước In (mm)</label>
               <div class="chip-row" id="ftPaperChips">
-                <button type="button" class="chip active" data-ftpaper="a4p">A4 Đứng</button>
-                <button type="button" class="chip" data-ftpaper="a4l">A4 Ngang</button>
-                <button type="button" class="chip" data-ftpaper="a5p">A5</button>
-                <button type="button" class="chip" data-ftpaper="a6p">A6</button>
-                <button type="button" class="chip" data-ftpaper="custom">Tự nhập mm</button>
-              </div>
+            <button type="button" class="chip active" data-ftpaper="a4p">A4 Đứng</button>
+            <button type="button" class="chip" data-ftpaper="a4l">A4 Ngang</button>
+            <button type="button" class="chip" data-ftpaper="a5p">A5 Đứng</button>
+            <button type="button" class="chip" data-ftpaper="a5l">A5 Ngang</button>
+            <button type="button" class="chip" data-ftpaper="a6p">A6 Đứng</button>
+            <button type="button" class="chip" data-ftpaper="a6l">A6 Ngang</button>
+            <button type="button" class="chip" data-ftpaper="a7p">A7 Đứng</button>
+            <button type="button" class="chip" data-ftpaper="a7l">A7 Ngang</button>
+            <button type="button" class="chip" data-ftpaper="custom">Tự nhập mm</button>
+          </div>
               <div class="grid-2 mt-8" id="ftCustomRow" style="display:none;">
                 <div>
                   <label class="field-label">Rộng (mm)</label>
@@ -3886,8 +3894,12 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     const PAPER_DIMS_MM = {
       a4p: { w: 210, h: 297, label: "A4 Đứng (210×297mm)" },
       a4l: { w: 297, h: 210, label: "A4 Ngang (297×210mm)" },
-      a5p: { w: 148, h: 210, label: "A5 (148×210mm)" },
-      a6p: { w: 105, h: 148, label: "A6 (105×148mm)" },
+      a5p: { w: 148, h: 210, label: "A5 Đứng (148×210mm)" },
+      a5l: { w: 210, h: 148, label: "A5 Ngang (210×148mm)" },
+      a6p: { w: 105, h: 148, label: "A6 Đứng (105×148mm)" },
+      a6l: { w: 148, h: 105, label: "A6 Ngang (148×105mm)" },
+      a7p: { w: 74,  h: 105, label: "A7 Đứng (74×105mm)" },
+      a7l: { w: 105, h: 74,  label: "A7 Ngang (105×74mm)" },
       sq:  { w: 200, h: 200, label: "Vuông 1:1 (Đăng mạng)" }
     };
 
