@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.27 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.28 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.27</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.28</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -769,6 +769,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="card-title"><span>Xem Trước Poster Mùa Vụ</span><span id="spDimBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">A4 Đứng</span></div>
             <div class="preview-frame" style="padding:10px;">
               <canvas id="spCanvas" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,0.14);display:block;margin:0 auto;"></canvas>
+            </div>
+            <div id="spTileNote" style="display:none;font-size:11.5px;color:#15803D;font-weight:700;margin-top:8px;"></div>
+            <button type="button" id="btnAddPosterQueue" class="btn btn-outline btn-sm mt-8" style="width:100%;border-color:var(--primary);color:var(--primary);font-weight:800;">➕ Thêm Mẫu Này Vào Giỏ Ghép A4 (0 mẫu)</button>
+            <div id="spQueueBox" style="display:none;margin-top:8px;padding:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span id="spQueueTitle" style="font-size:12px;font-weight:800;color:#15803D;">Giỏ Ghép Nhiều Mẫu (0 mẫu)</span>
+                <button type="button" id="btnClearPosterQueue" style="background:none;border:none;color:#DC2626;font-size:11.5px;font-weight:800;cursor:pointer;">Xóa hết</button>
+              </div>
+              <div id="spQueueList" style="margin-top:6px;"></div>
+              <button type="button" id="btnPrintPosterQueue" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">🖨️ In Giỏ Ghép A4</button>
             </div>
             <div class="grid-2 mt-10">
               <button type="button" id="btnPrintPoster" class="btn btn-primary">🖨️ In AirPrint</button>
@@ -4231,10 +4241,85 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       }
     }
 
+    function getA4GridSpec(paperKey) {
+      switch (paperKey) {
+        case "a5p": return { cols: 2, rows: 1, perSheet: 2, sheetLandscape: true };
+        case "a5l": return { cols: 1, rows: 2, perSheet: 2, sheetLandscape: false };
+        case "a6p": return { cols: 2, rows: 2, perSheet: 4, sheetLandscape: false };
+        case "a6l": return { cols: 2, rows: 2, perSheet: 4, sheetLandscape: true };
+        case "a7p": return { cols: 4, rows: 2, perSheet: 8, sheetLandscape: true };
+        case "a7l": return { cols: 2, rows: 4, perSheet: 8, sheetLandscape: false };
+        case "a4l": return { cols: 1, rows: 1, perSheet: 1, sheetLandscape: true };
+        default:    return { cols: 1, rows: 1, perSheet: 1, sheetLandscape: false };
+      }
+    }
+    function buildTiledA4Canvases(tileCanvases, paperKey, fillSingleSheet) {
+      const spec = getA4GridSpec(paperKey);
+      if (spec.perSheet <= 1 || paperKey === "custom") return tileCanvases;
+      const PW = spec.sheetLandscape ? 2339 : 1654;
+      const PH = spec.sheetLandscape ? 1654 : 2339;
+      const list = (fillSingleSheet && tileCanvases.length === 1)
+        ? Array.from({ length: spec.perSheet }, () => tileCanvases[0])
+        : tileCanvases;
+      const sheets = [];
+      const cellW = PW / spec.cols, cellH = PH / spec.rows, pad = 10;
+      for (let i = 0; i < list.length; i += spec.perSheet) {
+        const cv = document.createElement("canvas");
+        cv.width = PW; cv.height = PH;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, PW, PH);
+        for (let slot = 0; slot < spec.perSheet; slot++) {
+          const item = list[i + slot];
+          if (!item) break;
+          const col = slot % spec.cols, row = Math.floor(slot / spec.cols);
+          ctx.drawImage(item, col * cellW + pad, row * cellH + pad, cellW - pad * 2, cellH - pad * 2);
+        }
+        // Subtle dashed cut guides
+        ctx.save();
+        ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2; ctx.setLineDash([14, 10]);
+        for (let c = 1; c < spec.cols; c++) { ctx.beginPath(); ctx.moveTo(c * cellW, 0); ctx.lineTo(c * cellW, PH); ctx.stroke(); }
+        for (let r = 1; r < spec.rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * cellH); ctx.lineTo(PW, r * cellH); ctx.stroke(); }
+        ctx.restore();
+        sheets.push(cv);
+      }
+      return sheets;
+    }
+    let spPosterQueue = [];
+    function updateSpTilingUI() {
+      const spec = getA4GridSpec(state.spPaper);
+      const note = document.getElementById("spTileNote");
+      if (note) {
+        note.style.display = spec.perSheet > 1 ? "block" : "none";
+        note.textContent = `⚡ Tự động xếp ${spec.perSheet} mẫu đầy 1 tờ A4 (${spec.cols}×${spec.rows}, có nét đứt cắt) — không hao giấy!`;
+      }
+      const btnP = document.getElementById("btnPrintPoster");
+      if (btnP) btnP.textContent = spec.perSheet > 1 ? `🖨️ In Đầy A4 (${spec.perSheet} bản)` : "🖨️ In AirPrint";
+      const btnAdd = document.getElementById("btnAddPosterQueue");
+      if (btnAdd) btnAdd.textContent = `➕ Thêm Mẫu Này Vào Giỏ Ghép A4 (${spPosterQueue.length} mẫu)`;
+      const box = document.getElementById("spQueueBox");
+      if (box) box.style.display = spPosterQueue.length ? "block" : "none";
+      if (spPosterQueue.length) {
+        const sheets = Math.max(1, Math.ceil(spPosterQueue.length / spec.perSheet));
+        const ttl = document.getElementById("spQueueTitle");
+        if (ttl) ttl.textContent = `Giỏ Ghép Nhiều Mẫu (${spPosterQueue.length} mẫu • ~${sheets} tờ A4)`;
+        const btnQ = document.getElementById("btnPrintPosterQueue");
+        if (btnQ) btnQ.textContent = `🖨️ In Giỏ Ghép A4 (${spPosterQueue.length} mẫu • ${sheets} tờ)`;
+        const listEl = document.getElementById("spQueueList");
+        if (listEl) {
+          listEl.innerHTML = spPosterQueue.map((q, idx) =>
+            `<div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:3px 0;border-bottom:1px dashed #DCFCE7;">
+              <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#0F172A;">${idx + 1}. ${escHtml(q.label)}</span>
+              <button type="button" data-spqdel="${idx}" style="background:none;border:none;color:#DC2626;font-weight:900;cursor:pointer;padding:0 6px;">✕</button>
+            </div>`
+          ).join("");
+        }
+      }
+    }
     function printSeasonalPoster() {
       const hi = document.createElement("canvas");
       drawSeasonalPosterToCanvas(hi, 1.5);
-      triggerAirPrintFromCanvases([hi], `Poster_${state.spTheme}_${state.spPaper}.pdf`);
+      const sheets = buildTiledA4Canvases([hi], state.spPaper, true);
+      triggerAirPrintFromCanvases(sheets, `Poster_${state.spTheme}_${state.spPaper}.pdf`);
     }
 
     // Free Text Lettering Engine
@@ -4514,7 +4599,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         drawFreeTextPageToCanvas(hi, pg, 1.45);
         return hi;
       });
-      triggerAirPrintFromCanvases(canvases, "ChuTuDo_KimThanh_A4.pdf");
+      const sheets = buildTiledA4Canvases(canvases, state.ftPaper, canvases.length === 1);
+      triggerAirPrintFromCanvases(sheets, "ChuTuDo_KimThanh_A4.pdf");
     }
 
     wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "poster"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "poster") renderSeasonalPoster(); });
@@ -4853,6 +4939,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       state.spPaper = c.dataset.sppaper; persist();
       document.querySelectorAll("#spPaperChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderSeasonalPoster();
+      updateSpTilingUI();
     });
     document.getElementById("spFontSelect").addEventListener("change", e => { state.spFont = e.target.value; persist(); renderSeasonalPoster(); });
     document.getElementById("spScaleRange").addEventListener("input", e => { state.spScale = Number(e.target.value); persist(); renderSeasonalPoster(); });
@@ -4875,6 +4962,29 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       renderSeasonalPoster();
     });
     document.getElementById("btnPrintPoster").addEventListener("click", printSeasonalPoster);
+    document.getElementById("btnAddPosterQueue")?.addEventListener("click", () => {
+      const hi = document.createElement("canvas");
+      drawSeasonalPosterToCanvas(hi, 1.4);
+      const hl = (document.getElementById("spHeadline")?.value || "Poster").trim();
+      const bv = (document.getElementById("spBigNum")?.value || "").trim();
+      spPosterQueue.push({ label: [hl, bv].filter(Boolean).join(" • "), canvas: hi });
+      updateSpTilingUI();
+      showToast(`Đã thêm vào Giỏ Ghép A4 (${spPosterQueue.length} mẫu)!`);
+    });
+    document.getElementById("btnClearPosterQueue")?.addEventListener("click", () => {
+      spPosterQueue = [];
+      updateSpTilingUI();
+    });
+    document.getElementById("spQueueList")?.addEventListener("click", e => {
+      const b = e.target.closest("[data-spqdel]"); if (!b) return;
+      const idx = parseInt(b.dataset.spqdel, 10);
+      if (!isNaN(idx)) { spPosterQueue.splice(idx, 1); updateSpTilingUI(); }
+    });
+    document.getElementById("btnPrintPosterQueue")?.addEventListener("click", () => {
+      if (!spPosterQueue.length) { showToast("Giỏ ghép đang trống!"); return; }
+      const sheets = buildTiledA4Canvases(spPosterQueue.map(x => x.canvas), state.spPaper, false);
+      triggerAirPrintFromCanvases(sheets, `GhepPoster_${spPosterQueue.length}Mau_A4.pdf`);
+    });
     document.getElementById("btnSavePosterPng").addEventListener("click", () => {
       const hi = document.createElement("canvas");
       drawSeasonalPosterToCanvas(hi, 1.5);
@@ -6192,6 +6302,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.querySelectorAll("#spLayoutChips .chip").forEach(c => c.classList.toggle("active", c.dataset.splayout === state.spLayout));
     document.querySelectorAll("#spBwChips .chip").forEach(c => c.classList.toggle("active", (c.dataset.spbw === "bw") === state.spBw));
     document.querySelectorAll("#spPaperChips .chip").forEach(c => c.classList.toggle("active", c.dataset.sppaper === state.spPaper));
+    updateSpTilingUI();
     document.getElementById("spScaleRange").value = state.spScale;
     document.querySelectorAll("#ftModeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.ftmode === state.ftMode));
     document.querySelectorAll("#ftColorChips .chip").forEach(c => c.classList.toggle("active", c.dataset.ftcol === state.ftColor));
