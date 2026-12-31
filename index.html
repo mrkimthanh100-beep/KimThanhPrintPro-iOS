@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.28 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.30 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.28</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.30</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1683,7 +1683,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           </div>
           <button type="button" id="btnOpenProModal" class="btn btn-primary mt-10">⭐ Nâng Cấp / Nhập Mã Kích Hoạt PRO</button>
           <div class="info-box mt-8">
-            Dùng chung hệ thống mã <b>KTPP-YYYYMMDD-XXXXXXXX</b> với bản Android — anh dùng đúng file <b>Admin Keygen</b> hiện tại để tạo mã cho cả khách Android và iPhone.
+            Dùng chung hệ thống chữ ký số chống làm giả <b>KTPP2 (ECDSA P-256 + QR)</b> với bản Android — anh dùng đúng file <b>Admin Keygen</b> hiện tại để tạo mã cho cả khách Android và iPhone.
           </div>
         </div>
 
@@ -1758,8 +1758,18 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         </div>
       </div>
       <div class="mt-10">
-        <label class="field-label">Nhập Mã Kích Hoạt (KTPP-YYYYMMDD-XXXXXXXX)</label>
-        <input type="text" id="proKeyInput" placeholder="KTPP-20270125-XXXXXXXX" style="text-transform:uppercase;font-weight:800;letter-spacing:0.04em;" />
+        <button type="button" id="btnScanProQr" class="btn btn-soft" style="width:100%;border:1.5px solid var(--primary);color:var(--primary);font-weight:800;">📷 Quét QR Kích Hoạt Nhanh</button>
+        <div id="proQrScanBox" style="display:none;margin-top:8px;background:#0F172A;border-radius:12px;padding:8px;text-align:center;">
+          <div id="proQrReader" style="width:100%;border-radius:8px;overflow:hidden;background:#000;min-height:180px;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            <span style="color:#CBD5E1;font-size:11.5px;font-weight:700;">Đưa camera vào mã QR KTPP2</span>
+            <button type="button" id="btnStopProQr" class="btn btn-sm" style="background:#DC2626;color:#fff;">Đóng Camera</button>
+          </div>
+        </div>
+      </div>
+      <div class="mt-10">
+        <label class="field-label">Hoặc dán Mã Kích Hoạt (KTPP2-...)</label>
+        <input type="text" id="proKeyInput" placeholder="KTPP2-20271231-..." style="font-family:monospace;font-weight:700;font-size:12px;" />
       </div>
       <button type="button" id="btnActivatePro" class="btn btn-success mt-10">✓ Xác Thực & Mở Khóa PRO</button>
     </div>
@@ -1864,7 +1874,14 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     // =========================================================================
     // 1. PURE-JS SHA-256, HMAC-SHA256 & VIETQR CRC16 (100% MATCH ANDROID)
     // =========================================================================
-    const SECRET_SALT = "KT-PRINT-PRO-23185-BACLIEU-2026-SECRET#983";
+    // Khóa công khai ECDSA P-256 (chỉ xác thực chữ ký, không thể tạo mã giả)
+    const P256_P = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+    const P256_A = P256_P - 3n;
+    const P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+    const P256_GX = 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n;
+    const P256_GY = 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n;
+    const P256_QX = 0x5cfdbed8203d3975a8d173a72b7cf99cdf2575d9b95bcebc00e641ad91ae9e92n;
+    const P256_QY = 0xc0eef90dc31b0e4fdddf4f34c18762c3e314f140d3d9629f7b90bbee1401c505n;
     const BANK_BIN = "970415";
     const BANK_ACC = "0945252983";
     const STORE_KEY = "ktpp_ios_state_v285";
@@ -1940,8 +1957,87 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       return outer.map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
     }
 
-    function computeSignature(deviceId, expiryYyyymmdd) {
-      return hmacSha256Hex(SECRET_SALT, deviceId.toUpperCase() + "|" + expiryYyyymmdd).slice(0, 8);
+    function ecMod(a, m) { const r = a % m; return r < 0n ? r + m : r; }
+    function ecModInv(a, m) {
+      let t = 0n, newT = 1n, r = m, newR = ecMod(a, m);
+      while (newR !== 0n) {
+        const q = r / newR;
+        [t, newT] = [newT, t - q * newT];
+        [r, newR] = [newR, r - q * newR];
+      }
+      if (r !== 1n) return 0n;
+      return t < 0n ? t + m : t;
+    }
+    function ecAdd(p1, p2) {
+      if (!p1) return p2;
+      if (!p2) return p1;
+      const [x1, y1] = p1, [x2, y2] = p2;
+      if (x1 === x2) {
+        if (ecMod(y1 + y2, P256_P) === 0n) return null;
+        const lam = ecMod((3n * x1 * x1 + P256_A) * ecModInv(2n * y1, P256_P), P256_P);
+        const x3 = ecMod(lam * lam - 2n * x1, P256_P);
+        const y3 = ecMod(lam * (x1 - x3) - y1, P256_P);
+        return [x3, y3];
+      }
+      const lam = ecMod((y2 - y1) * ecModInv(x2 - x1, P256_P), P256_P);
+      const x3 = ecMod(lam * lam - x1 - x2, P256_P);
+      const y3 = ecMod(lam * (x1 - x3) - y1, P256_P);
+      return [x3, y3];
+    }
+    function ecMul(k, pt) {
+      let res = null, addend = pt, n = k;
+      while (n > 0n) {
+        if (n & 1n) res = ecAdd(res, addend);
+        addend = ecAdd(addend, addend);
+        n >>= 1n;
+      }
+      return res;
+    }
+    function b64UrlToBytes(str) {
+      if (!/^[A-Za-z0-9_-]+$/.test(str)) return null;
+      const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
+      try {
+        const bin = atob(pad);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      } catch (_) { return null; }
+    }
+    function bytesToBigInt(arr) {
+      let v = 0n;
+      for (let i = 0; i < arr.length; i++) v = (v << 8n) | BigInt(arr[i]);
+      return v;
+    }
+    const _ecdsaVerifyCache = new Map();
+    function verifySignedProKey(deviceId, expiryYyyymmdd, sigB64Url) {
+      const cacheKey = `${deviceId}|${expiryYyyymmdd}|${sigB64Url}`;
+      if (_ecdsaVerifyCache.has(cacheKey)) return _ecdsaVerifyCache.get(cacheKey);
+      let ok = false;
+      try {
+        const sig = b64UrlToBytes(sigB64Url);
+        if (sig && sig.length === 64) {
+          const r = bytesToBigInt(sig.slice(0, 32));
+          const s = bytesToBigInt(sig.slice(32, 64));
+          if (r >= 1n && r < P256_N && s >= 1n && s < P256_N) {
+            const payload = `KTPP2|${deviceId.toUpperCase()}|${expiryYyyymmdd}`;
+            const hash = sha256Bytes(utf8Bytes(payload));
+            const z = bytesToBigInt(hash);
+            const w = ecModInv(s, P256_N);
+            const u1 = ecMod(z * w, P256_N);
+            const u2 = ecMod(r * w, P256_N);
+            const pt = ecAdd(ecMul(u1, [P256_GX, P256_GY]), ecMul(u2, [P256_QX, P256_QY]));
+            ok = Boolean(pt && ecMod(pt[0], P256_N) === r);
+          }
+        }
+      } catch (_) { ok = false; }
+      _ecdsaVerifyCache.set(cacheKey, ok);
+      return ok;
+    }
+    function parseSignedProKey(rawInput) {
+      const cleaned = (rawInput || "").trim().replace(/\s+/g, "");
+      const m = cleaned.match(/^KTPP2-(\d{8})-([A-Za-z0-9_-]{80,100})$/i);
+      if (!m) return null;
+      return { expiryYmd: m[1], sig: m[2], canonical: `KTPP2-${m[1]}-${m[2]}` };
     }
 
     function crc16Ccitt(str) {
@@ -2183,8 +2279,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     function getLicenseStatus() {
       const effNow = Math.max(Date.now(), state.maxSeenMs);
       if (state.proExpiryYmd && state.proKey) {
-        const expected = `KTPP-${state.proExpiryYmd}-${computeSignature(state.deviceId, state.proExpiryYmd)}`;
-        if (state.proKey === expected) {
+        const parsed = parseSignedProKey(state.proKey);
+        if (parsed && parsed.expiryYmd === state.proExpiryYmd && verifySignedProKey(state.deviceId, parsed.expiryYmd, parsed.sig)) {
           if (state.proExpiryYmd === "99991231") return { active: true, badge: "PRO VIP", cls: "", desc: "Bản quyền PRO VIP Vĩnh Viễn đã kích hoạt." };
           const y = +state.proExpiryYmd.slice(0,4), m = +state.proExpiryYmd.slice(4,6)-1, d = +state.proExpiryYmd.slice(6,8);
           const daysLeft = Math.ceil((new Date(y,m,d,23,59,59).getTime() - effNow) / 86400000);
@@ -3826,15 +3922,60 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.getElementById("qrAmountText").textContent = fmtVnd(selectedPlanAmount);
       document.getElementById("qrMemoText").textContent = memo;
     }
+    let proQrScanner = null, proQrSession = 0;
+    async function releaseProQr(scanner) {
+      try { await scanner.stop(); } catch (_) {}
+      try { scanner.clear(); } catch (_) {}
+    }
+    function stopProQrScan() {
+      proQrSession++;
+      if (proQrScanner) { releaseProQr(proQrScanner); proQrScanner = null; }
+      const box = document.getElementById("proQrScanBox");
+      if (box) box.style.display = "none";
+    }
+    async function startProQrScan() {
+      stopProQrScan();
+      const session = proQrSession;
+      document.getElementById("proQrScanBox").style.display = "block";
+      const hasLib = await auEnsureScannerLib();
+      if (session !== proQrSession) return;
+      if (!hasLib) {
+        stopProQrScan();
+        showToast("Chưa tải được thư viện quét QR. Kiểm tra mạng hoặc dán mã KTPP2!");
+        return;
+      }
+      const scanner = new window.Html5Qrcode("proQrReader", { verbose: false });
+      try {
+        await scanner.start({ facingMode: "environment" }, { fps: 10 }, text => {
+          if (session !== proQrSession) return;
+          stopProQrScan();
+          document.getElementById("proKeyInput").value = (text || "").trim();
+          activateProKey();
+        }, () => {});
+        if (session !== proQrSession) { releaseProQr(scanner); return; }
+        proQrScanner = scanner;
+      } catch (_) {
+        if (session !== proQrSession) return;
+        stopProQrScan();
+        showToast("Không mở được camera. Hãy cấp quyền Camera hoặc dán mã KTPP2!");
+      }
+    }
     function openProModal() { updateLicenseUI(); renderProQr(); document.getElementById("proModal").classList.add("open"); }
-    function closeProModal() { document.getElementById("proModal").classList.remove("open"); }
+    function closeProModal() { stopProQrScan(); document.getElementById("proModal").classList.remove("open"); }
     function activateProKey() {
-      const raw = (document.getElementById("proKeyInput").value || "").trim().toUpperCase();
-      const m = raw.match(/^KTPP-(\d{8})-([A-F0-9]{8})$/);
-      if (!m) { showToast("Sai định dạng mã (KTPP-YYYYMMDD-XXXXXXXX)"); return; }
-      if (m[2] !== computeSignature(state.deviceId, m[1])) { showToast("Mã kích hoạt không khớp với Mã Máy này!"); return; }
-      state.proExpiryYmd = m[1]; state.proKey = raw; persist(); updateLicenseUI(); closeProModal();
-      showToast(m[1] === "99991231" ? "Đã kích hoạt PRO VIP Vĩnh Viễn!" : "Đã kích hoạt bản quyền PRO!");
+      const raw = (document.getElementById("proKeyInput").value || "").trim().replace(/\s+/g, "");
+      if (/^KTPP-/i.test(raw) && !/^KTPP2-/i.test(raw)) {
+        showToast("Mã v1 cũ đã ngừng hỗ trợ chống làm giả. Vui lòng dùng mã KTPP2 mới!");
+        return;
+      }
+      const parsed = parseSignedProKey(raw);
+      if (!parsed) { showToast("Sai định dạng mã (phải là KTPP2-... hoặc quét QR)"); return; }
+      if (!verifySignedProKey(state.deviceId, parsed.expiryYmd, parsed.sig)) {
+        showToast("Chữ ký số không hợp lệ hoặc không khớp Mã Máy này!");
+        return;
+      }
+      state.proExpiryYmd = parsed.expiryYmd; state.proKey = parsed.canonical; persist(); updateLicenseUI(); closeProModal();
+      showToast(parsed.expiryYmd === "99991231" ? "Đã kích hoạt PRO VIP Vĩnh Viễn!" : "Đã kích hoạt bản quyền PRO!");
     }
 
     // =========================================================================
@@ -5138,6 +5279,8 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     document.getElementById("btnCopyDeviceId").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
     document.getElementById("btnCopyDeviceModal").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
     document.getElementById("btnActivatePro").addEventListener("click", activateProKey);
+    document.getElementById("btnScanProQr").addEventListener("click", startProQrScan);
+    document.getElementById("btnStopProQr").addEventListener("click", stopProQrScan);
 
     const IOS_GUIDE_DISMISS_KEY = "ktpp_ios_guide_dismissed_at";
     function showIosInstallGuide(forceSafari) {
