@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.39 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.40 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.39</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.40</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1811,19 +1811,39 @@ TRẢ CHẬM 0% LÃI SUẤT
     </button>
   </nav>
 
+  <!-- Welcome Thank-You Modal -->
+  <div id="welcomeModal" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:440px;">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;color:#1D4ED8;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;margin-bottom:10px;">💙 Lời cảm ơn từ 23185 - Kim Thành</div>
+      <div style="font-size:17px;font-weight:900;color:#0F172A;line-height:1.3;margin-bottom:10px;">Cảm ơn anh/chị đã tin dùng Kim Thành Print Pro!</div>
+      <div style="font-size:13px;line-height:1.55;color:#334155;margin-bottom:10px;">App được 23185 - Kim Thành tự tay xây dựng từ chính công việc hằng ngày tại siêu thị, với mong muốn giúp anh em mình in giá Event nhanh hơn đẹp hơn, kiểm kho nhanh hơn và bớt đi những khâu làm tay tốn thời gian.</div>
+      <div style="font-size:13px;line-height:1.55;color:#334155;margin-bottom:12px;">Trong quá trình sử dụng, nếu anh/chị cần thêm mẫu mới hay góp ý để app tiện hơn, cứ nhắn trực tiếp cho Thành nhé! Cảm ơn ạ</div>
+      <div style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:10px 11px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;color:#92400E;margin-bottom:3px;">🎁 Quà làm quen dành cho đồng nghiệp</div>
+        <div style="font-size:11.5px;line-height:1.45;color:#78350F;">Dùng thử miễn phí • Giới thiệu đồng nghiệp tặng +15 ngày PRO • Đặc biệt: Fan MU nhắn “GGMU” tặng FREE 1 tháng!</div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:12px;cursor:pointer;">
+        <input type="checkbox" id="chkHideWelcomeIos" style="width:16px;height:16px;" />
+        <span>Không hiện lại lời cảm ơn này ở lần mở sau</span>
+      </label>
+      <button type="button" id="btnWelcomeStart" class="btn btn-primary" style="margin-bottom:8px;">Bắt đầu làm việc ngay</button>
+      <button type="button" id="btnWelcomeToPro" class="btn btn-soft">☕ Mời Thành 2 ly Cf • Xem gói PRO</button>
+    </div>
+  </div>
+
   <!-- PRO Modal -->
   <div id="proModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <div style="font-size:16px;font-weight:900;">⭐ Kích Hoạt Bản Quyền PRO</div>
+        <div style="font-size:16px;font-weight:900;">☕ Mời Thành Ly Cà Phê (PRO)</div>
         <button type="button" id="btnCloseProModal" class="btn btn-soft btn-sm">Đóng</button>
       </div>
       <div id="modalLicenseInfo" class="info-box" style="margin-bottom:10px;"></div>
-      <label class="field-label">Chọn gói gia hạn (VietQR tự động điền số tiền)</label>
+      <label class="field-label">Chọn gói cà phê ủng hộ (VietQR tự động điền số tiền)</label>
       <div class="chip-row" id="proPlanChips">
-        <button type="button" class="chip active" data-amount="30000" data-label="1T">1 Tháng • 30k</button>
-        <button type="button" class="chip" data-amount="60000" data-label="2T">2 Tháng • 60k</button>
-        <button type="button" class="chip" data-amount="150000" data-label="6T">6 Tháng • 150k</button>
+        <button type="button" class="chip active" data-amount="30000" data-label="1T">1 Tháng • ☕ 2 ly Cf (30k)</button>
+        <button type="button" class="chip" data-amount="79000" data-label="3T">3 Tháng • ☕ 5 ly Cf (79k)</button>
+        <button type="button" class="chip" data-amount="149000" data-label="6T">6 Tháng • ☕ 10 ly Cf (149k)</button>
       </div>
       <div style="display:flex;gap:11px;align-items:center;background:#F8FAFC;border:1px solid var(--border);border-radius:14px;padding:11px;margin-top:10px;">
         <div id="vietQrBox" style="width:128px;height:128px;flex-shrink:0;background:#fff;padding:5px;border-radius:10px;border:1px solid #CBD5E1;"></div>
@@ -1834,6 +1854,14 @@ TRẢ CHẬM 0% LÃI SUẤT
           <div>Nội dung: <code id="qrMemoText" style="font-weight:800;color:var(--primary);"></code></div>
           <button type="button" id="btnCopyDeviceModal" class="btn btn-soft btn-sm mt-6">Copy Mã Máy</button>
         </div>
+      </div>
+      <div style="background:#F0FDF4;border:1px dashed #86EFAC;border-radius:12px;padding:9px 10px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:11.5px;color:#166534;line-height:1.35;"><b>🤝 Mời 1 đồng nghiệp dùng thử</b><br/>Tặng ngay <b>+15 ngày PRO</b> cho cả 2 máy</div>
+        <button type="button" id="btnShareInvitePro" class="btn btn-sm" style="background:#16A34A;color:#fff;flex-shrink:0;padding:7px 10px;font-size:11px;">Copy Mời</button>
+      </div>
+      <div style="background:#FEF2F2;border:1.5px dashed #F87171;border-radius:12px;padding:9px 10px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="font-size:11.5px;color:#991B1B;line-height:1.35;"><b>🔴 Đặc quyền đồng môn Fan MU!</b><br/>Nhắn <b>“GGMU”</b> kèm Mã Máy — <b>FREE 1 tháng PRO</b></div>
+        <button type="button" id="btnFanMuPro" class="btn btn-sm" style="background:#DC2626;color:#fff;flex-shrink:0;padding:7px 10px;font-size:11px;">Fan MU</button>
       </div>
       <div class="mt-10">
         <button type="button" id="btnScanProQr" class="btn btn-soft" style="width:100%;border:1.5px solid var(--primary);color:var(--primary);font-weight:800;">📷 Quét QR Kích Hoạt Nhanh</button>
@@ -5745,7 +5773,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     const btnExportBackup = document.getElementById("btnExportBackupJson");
     if (btnExportBackup) {
       btnExportBackup.addEventListener("click", async () => {
-        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.39", exportedAt: new Date().toISOString(), data: {} };
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.40", exportedAt: new Date().toISOString(), data: {} };
         Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
         const jsonStr = JSON.stringify(payload, null, 2);
         const now = new Date();
@@ -6048,6 +6076,34 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("btnCopyDeviceId").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
     document.getElementById("btnCopyDeviceModal").addEventListener("click", () => copyText(state.deviceId, "Đã sao chép Mã Máy: " + state.deviceId));
     document.getElementById("btnActivatePro").addEventListener("click", activateProKey);
+    document.getElementById("btnShareInvitePro")?.addEventListener("click", () => {
+      const invite = `Mình đang dùng app Kim Thành Print Pro (in giá Event, nhập Excel, kiểm kho cực nhanh). Mở dùng thử rồi nhắn Mã Máy của mình (${state.deviceId}) cho anh Thành để cả 2 cùng nhận +15 ngày PRO nha!`;
+      copyText(invite, "Đã copy lời mời đồng nghiệp — dán gửi Zalo ngay!");
+    });
+    document.getElementById("btnFanMuPro")?.addEventListener("click", () => {
+      const muMsg = `GGMU anh Thành ơi! Mình là Fan MU, gửi anh Mã Máy: ${state.deviceId} xin nhận FREE 1 tháng PRO nha hehe 🔴⚽`;
+      copyText(muMsg, "GGMU! Đã copy tin nhắn Fan MU — mở Zalo gửi anh Thành nhé!");
+      try { window.open("https://zalo.me/0945252983", "_blank"); } catch (e) {}
+    });
+    (function initWelcomeModalIos() {
+      const HIDE_KEY = "ktpp_ios_hide_welcome_v1";
+      const modal = document.getElementById("welcomeModal");
+      if (!modal) return;
+      let hidden = false;
+      try { hidden = localStorage.getItem(HIDE_KEY) === "1"; } catch (e) {}
+      if (!hidden) modal.classList.add("open");
+      function closeWelcome(openPro) {
+        const chk = document.getElementById("chkHideWelcomeIos");
+        if (chk && chk.checked) {
+          try { localStorage.setItem(HIDE_KEY, "1"); } catch (e) {}
+        }
+        modal.classList.remove("open");
+        if (openPro) openProModal();
+      }
+      document.getElementById("btnWelcomeStart")?.addEventListener("click", () => closeWelcome(false));
+      document.getElementById("btnWelcomeToPro")?.addEventListener("click", () => closeWelcome(true));
+      modal.addEventListener("click", e => { if (e.target === modal) closeWelcome(false); });
+    })();
     document.getElementById("btnScanProQr").addEventListener("click", () => openUnifiedSplitCamera("proKey"));
     document.getElementById("btnStopProQr").addEventListener("click", stopProQrScan);
 
@@ -7702,7 +7758,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     // =========================================================================
     (function initUniversalFormAutoSave() {
       const DRAFT_KEY = "ktpp_ios_form_drafts_v1";
-      const EXCLUDE_IDS = new Set(["proKeyInput", "auSearch", "bcStockSearch", "auScanInput", "bulkBanner", "bulkPromoDays", "bulkDate"]);
+      const EXCLUDE_IDS = new Set(["proKeyInput", "auSearch", "bcStockSearch", "auScanInput", "bulkBanner", "bulkPromoDays", "bulkDate", "chkHideWelcomeIos"]);
       let drafts = {};
       try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}") || {}; } catch (e) { drafts = {}; }
 
