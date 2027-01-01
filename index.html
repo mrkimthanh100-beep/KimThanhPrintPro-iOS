@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.37 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.38 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.37</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.38</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -2714,8 +2714,8 @@ TRẢ CHẬM 0% LÃI SUẤT
       ctx.fillStyle = "#000000";
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
-      ctx.font = `700 ${Math.max(8, Math.round(h * 0.22))}px "Roboto Mono", monospace`;
-      ctx.fillText(clean, x + w / 2, y + h);
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.21))}px "Roboto Mono", monospace`;
+      ctx.fillText(clean, x + w / 2, y + h, w);
     }
 
     function drawQrOnCanvas(ctx, text, x, y, size) {
@@ -2742,6 +2742,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       const fontFam = data.font || state.bgFont || "Anton";
       const style = data.style || state.bgStyle || "giacheo";
       const iconType = data.icon !== undefined ? data.icon : state.bgIcon;
+      const hasIcon = Boolean(iconType && iconType !== "none");
       const pct = (data.oldP > data.newP && data.oldP > 0) ? Math.round(((data.oldP - data.newP) / data.oldP) * 100) : 0;
       const badgeMap = {
         giacheo: "GIÁ RẺ QUÁ", samtet: "SẮM TẾT X2 ƯU ĐÃI",
@@ -2749,221 +2750,285 @@ TRẢ CHẬM 0% LÃI SUẤT
         phieuqua: "TẶNG PHIẾU MUA HÀNG", tragop0: "TRẢ CHẬM 0% LÃI SUẤT", popup: "SIÊU SALE ĐỒ HỌA"
       };
       const bannerTxt = (data.banner || badgeMap[style] || "GIÁ RẺ QUÁ").trim().toUpperCase();
-      const scaleRef = W / 840;
+      const dateStr = (data.date || "").trim();
+      const showDate = Boolean(dateStr && dateStr !== "0");
+      const scaleRef = Math.min(W / 840, H / 620);
+      const isPortrait = H > W * 1.05;
 
       ctx.save();
       ctx.translate(x, y);
 
-      // Card outer rounded white background + crisp border
-      const rad = Math.round(24 * scaleRef);
+      // Card outer rounded white background
+      const rad = Math.round(22 * scaleRef);
       roundRectPath(ctx, 0, 0, W, H, rad);
       ctx.fillStyle = "#FFFFFF";
       ctx.fill();
       ctx.save();
       ctx.clip();
 
-      // Header section (Clean white header with bold black text in B&W mode like Android 1000019121.jpg!)
-      const hdrH = H * 0.19;
-      ctx.fillStyle = th.headBg;
-      ctx.fillRect(0, 0, W, hdrH);
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = Math.max(2, 3.2 * scaleRef);
-      ctx.beginPath(); ctx.moveTo(0, hdrH); ctx.lineTo(W, hdrH); ctx.stroke();
+      // Inner margin for Android-style double border
+      const inset = Math.round(12 * scaleRef);
+      const padX = Math.round(W * 0.055);
 
-      // Header title + promo icon (measured together so icon sits right next to text like Android!)
-      const titleBase = Math.round((data.titleSz || state.bgTitleSz || 42) * 1.48 * scaleRef);
+      // Header section (Title + Date right underneath, like Android yellow card)
+      const hdrH = H * (showDate ? (isPortrait ? 0.215 : 0.235) : (isPortrait ? 0.165 : 0.185));
+      if (!th.bw) {
+        ctx.fillStyle = th.headBg;
+        ctx.fillRect(0, 0, W, hdrH);
+      }
+
+      // Header title + optional promo icon
+      const titleUserRatio = Math.max(0.65, Math.min(1.35, (data.titleSz || state.bgTitleSz || 42) / 42));
+      const titleBase = Math.round(Math.min(W * 0.135, hdrH * (showDate ? 0.56 : 0.68)) * titleUserRatio);
       ctx.font = `900 ${titleBase}px "${fontFam}", Impact, "Arial Black", sans-serif`;
       let tw = ctx.measureText(bannerTxt).width;
-      const iconSz = (iconType && iconType !== "none") ? titleBase * 0.85 : 0;
-      const maxHdrW = W * 0.86 - (iconSz ? iconSz + 18 * scaleRef : 0);
+      const iconSz = hasIcon ? titleBase * 0.84 : 0;
+      const maxHdrW = W * 0.86 - (iconSz ? iconSz + 16 * scaleRef : 0);
       let effTitle = titleBase;
       if (tw > maxHdrW && tw > 0) {
         effTitle = Math.max(18, Math.floor(titleBase * (maxHdrW / tw)));
         ctx.font = `900 ${effTitle}px "${fontFam}", Impact, "Arial Black", sans-serif`;
         tw = ctx.measureText(bannerTxt).width;
       }
-      const effIconSz = (iconType && iconType !== "none") ? effTitle * 0.82 : 0;
-      const totalHdrW = tw + (effIconSz ? effIconSz + 16 * scaleRef : 0);
+      const effIconSz = hasIcon ? effTitle * 0.82 : 0;
+      const totalHdrW = tw + (effIconSz ? effIconSz + 14 * scaleRef : 0);
       const startX = (W - totalHdrW) / 2;
+      const titleY = showDate ? (inset + (hdrH - inset) * 0.39) : (inset + (hdrH - inset) * 0.52);
+
       if (effIconSz) {
-        drawCanvasPromoIcon(ctx, iconType, startX + effIconSz / 2, hdrH / 2, effIconSz, th.headFg);
+        drawCanvasPromoIcon(ctx, iconType, startX + effIconSz / 2, titleY, effIconSz, th.headFg);
       }
-      ctx.fillStyle = th.headFg;
+      ctx.fillStyle = th.bw ? "#000000" : th.headFg;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(bannerTxt, startX + (effIconSz ? effIconSz + 16 * scaleRef : 0), hdrH / 2 + 2 * scaleRef);
+      ctx.fillText(bannerTxt, startX + (effIconSz ? effIconSz + 14 * scaleRef : 0), titleY + 2 * scaleRef);
 
-      // Store Name (like ĐMX-VÕ THỊ SÁU in Android 1000019121.jpg)
-      let cy = hdrH + H * 0.055;
-      const storeTxt = (data.store || "").trim().toUpperCase();
-      if (storeTxt) {
-        ctx.fillStyle = th.bw ? "#475569" : th.border;
+      // Date directly under banner title (Android style: "24/12 - 03/01")
+      if (showDate) {
+        const dateSz = Math.round(Math.min(W * 0.052, (hdrH - inset) * 0.22));
+        ctx.fillStyle = th.bw ? "#000000" : th.headFg;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = `800 ${Math.round(20 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
-        ctx.fillText(storeTxt, W / 2, cy);
-        cy += H * 0.052;
+        ctx.font = `900 ${dateSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+        ctx.fillText(dateStr, W / 2, inset + (hdrH - inset) * 0.79, W * 0.84);
       }
 
-      // Optional product image
-      if (data.imgObj) {
-        const maxIH = H * 0.14, maxIW = W * 0.35;
-        const r = Math.min(maxIW / data.imgObj.width, maxIH / data.imgObj.height);
-        const dw = data.imgObj.width * r, dh = data.imgObj.height * r;
-        ctx.save();
-        if (th.bw) ctx.filter = "grayscale(100%) contrast(125%)";
-        ctx.drawImage(data.imgObj, (W - dw) / 2, cy - dh * 0.2, dw, dh);
-        ctx.restore();
-        cy += dh + H * 0.025;
-      }
-
-      // Product Name (bold, clean)
-      const nameBase = Math.round((data.nameSz || state.bgNameSz || 26) * 1.18 * scaleRef);
-      drawFitText(ctx, data.name || "Sản phẩm", W / 2, cy, W * 0.88, nameBase, "Be Vietnam Pro", "900", "#000000", null, 0, null);
-      cy += H * 0.075;
-
-      // Style-specific extra badge (Trả chậm 0%, Sắm Tết, Popup)
-      if (style === "tragop0" || style === "baogia") {
-        const bw2 = W * 0.34, bh2 = H * 0.052;
-        roundRectPath(ctx, W / 2 - bw2 - 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
-        ctx.fillStyle = th.bw ? "#000000" : th.headBg; ctx.fill();
-        drawFitText(ctx, "0đ TRẢ TRƯỚC", W / 2 - bw2 / 2 - 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.62, fontFam, "900", "#FFFFFF", null, 0, null);
-        roundRectPath(ctx, W / 2 + 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
-        ctx.fillStyle = th.badgeBg; ctx.fill();
-        drawFitText(ctx, "0% LÃI SUẤT", W / 2 + bw2 / 2 + 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.62, fontFam, "900", th.badgeFg, null, 0, null);
-        cy += H * 0.068;
-      }
-
-      // Old price + dark pill -32% badge (exact Android 1000019121.jpg!)
-      if (data.oldP > data.newP) {
-        const oldStr = fmtVnd(data.oldP);
-        const pctStr = `-${pct}%`;
-        const oldSz = Math.round(28 * scaleRef);
-        ctx.font = `800 ${oldSz}px "Be Vietnam Pro", -apple-system, sans-serif`;
-        const ow = ctx.measureText(oldStr).width;
-        const pillW = Math.round(92 * scaleRef), pillH = Math.round(38 * scaleRef);
-        const gap = Math.round(14 * scaleRef);
-        const rowStartX = (W - (ow + gap + pillW)) / 2;
-
-        ctx.fillStyle = "#475569";
-        ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(oldStr, rowStartX, cy);
-        // Strikethrough line
-        ctx.strokeStyle = th.bw ? "#000000" : "#DC2626";
-        ctx.lineWidth = Math.max(2, 3 * scaleRef);
-        ctx.beginPath(); ctx.moveTo(rowStartX - 4 * scaleRef, cy + 2 * scaleRef); ctx.lineTo(rowStartX + ow + 4 * scaleRef, cy - 3 * scaleRef); ctx.stroke();
-
-        // Pill -32%
-        const px = rowStartX + ow + gap;
-        roundRectPath(ctx, px, cy - pillH / 2, pillW, pillH, pillH / 2);
-        ctx.fillStyle = th.badgeBg; ctx.fill();
-        ctx.fillStyle = th.badgeFg;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = `900 ${Math.round(21 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
-        ctx.fillText(pctStr, px + pillW / 2, cy);
-        cy += H * 0.095;
-      } else {
-        cy += H * 0.03;
-      }
-
-      // GIANT PROMO PRICE (nổi bật tối đa giá khuyến mãi)
-      const priceStr = fmtVnd(data.newP);
-      const priceBase = Math.round((data.priceSz || state.bgPriceSz || 84) * 1.72 * scaleRef);
-      drawFitText(ctx, priceStr, W / 2, cy + H * 0.038, W * 0.92, priceBase, fontFam, "900", th.price, null, 0, null);
-      cy += H * 0.155;
-
-      // Tier 3 / PMH ribbon if tang3 or phieuqua
-      if ((style === "tang3" || style === "phieuqua") && data.extra) {
-        const lbl = style === "phieuqua" ? `TẶNG PMH: ${data.extra}` : `GIÁ CUỐI CHỈ CÒN: ${data.extra}`;
-        const rw = W * 0.72, rh = H * 0.056;
-        roundRectPath(ctx, (W - rw) / 2, cy - rh / 2, rw, rh, 10 * scaleRef);
-        ctx.fillStyle = th.badgeBg; ctx.fill();
-        drawFitText(ctx, lbl, W / 2, cy, rw * 0.9, rh * 0.56, "Be Vietnam Pro", "900", th.badgeFg, null, 0, null);
-        cy += H * 0.068;
-      }
-
-      // Date line: "Áp dụng: 24/12 - 31/12"
-      const dateStr = (data.date || "").trim();
-      if (dateStr) {
-        ctx.fillStyle = "#475569";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = `700 ${Math.round(20 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
-        ctx.fillText(`Áp dụng: ${dateStr}`, W / 2, cy);
-      }
-
-      // Bottom Footer Row: Khung Quà tặng/KM rộng nổi bật + Mã vạch & QR thu gọn thẩm mỹ
-      const footY = H * 0.755;
-      const footH = H * 0.168;
-      const padX = W * 0.04;
-      const bcVal = (data.barcode || "").trim();
-      const qrSize = bcVal ? footH * 0.70 : 0;
-      const bcW = bcVal ? W * 0.17 : 0;
-      const gapF = 10 * scaleRef;
-      const promoW = W - padX * 2 - (bcVal ? (bcW + qrSize + gapF * 2) : 0);
-
-      // Promo Box
-      roundRectPath(ctx, padX, footY, promoW, footH, 14 * scaleRef);
-      ctx.fillStyle = th.promoBg;
-      ctx.fill();
-      ctx.strokeStyle = th.promoBorder;
-      ctx.lineWidth = Math.max(2, 3 * scaleRef);
+      // Crisp horizontal divider line under header
+      ctx.strokeStyle = th.bw ? "#000000" : th.border;
+      ctx.lineWidth = Math.max(2.5, 4.2 * scaleRef);
+      ctx.beginPath();
+      ctx.moveTo(padX, hdrH);
+      ctx.lineTo(W - padX, hdrH);
       ctx.stroke();
 
-      const pIconSz = footH * 0.38;
-      drawCanvasPromoIcon(ctx, iconType === "none" ? "gift" : iconType, padX + pIconSz * 0.85, footY + footH / 2, pIconSz, th.promoFg);
-      // Wrap promo text cleanly into 1–2 lines
-      const promoText = (data.promo || "Trả chậm 0% • Bảo hành 24 tháng").trim();
-      const pTextX = padX + pIconSz * 1.65;
-      const pTextMaxW = promoW - pIconSz * 1.9;
-      const promoSz = Math.round((data.promoSz || state.bgPromoSz || 20) * 1.24 * scaleRef);
-      ctx.fillStyle = th.promoFg;
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.font = `900 ${promoSz}px "Be Vietnam Pro", -apple-system, sans-serif`;
-      const words = promoText.split(/\s+/);
-      const lines = [];
-      let cur = "";
-      for (const w of words) {
-        const test = cur ? cur + " " + w : w;
-        if (ctx.measureText(test).width > pTextMaxW && cur) { lines.push(cur); cur = w; }
-        else cur = test;
+      // Footer geometry (computed upfront so body fills space cleanly with zero overlap!)
+      const footH = H * (isPortrait ? 0.145 : 0.185);
+      const footY = H - inset - H * 0.036 - footH;
+      const bodyTop = hdrH + H * 0.018;
+      const bodyBot = footY - H * 0.018;
+      const bodyH = Math.max(60, bodyBot - bodyTop);
+
+      // Build ordered body rows with relative weights so nothing ever collides
+      const storeTxt = (data.store || "").trim().toUpperCase();
+      const hasOld = data.oldP > data.newP;
+      const hasExtraBadge = (style === "tragop0" || style === "baogia");
+      const hasTier3 = (style === "tang3" || style === "phieuqua") && Boolean(data.extra);
+      const hasProdImg = Boolean(data.imgObj);
+
+      const rows = [];
+      if (storeTxt) rows.push({ id: "store", w: 0.10 });
+      if (hasProdImg) rows.push({ id: "img", w: 0.22 });
+      rows.push({ id: "name", w: isPortrait ? 0.19 : 0.18 });
+      if (hasExtraBadge) rows.push({ id: "ebadge", w: 0.11 });
+      if (hasOld) rows.push({ id: "old", w: isPortrait ? 0.18 : 0.17 });
+      rows.push({ id: "price", w: isPortrait ? 0.42 : 0.40 });
+      if (hasTier3) rows.push({ id: "tier3", w: 0.12 });
+
+      const totalW = rows.reduce((acc, r) => acc + r.w, 0);
+      let curY = bodyTop;
+      const nameUserRatio = Math.max(0.65, Math.min(1.4, (data.nameSz || state.bgNameSz || 26) / 26));
+      const priceUserRatio = Math.max(0.65, Math.min(1.35, (data.priceSz || state.bgPriceSz || 84) / 84));
+
+      for (const row of rows) {
+        const slotH = bodyH * (row.w / totalW);
+        const cy = curY + slotH / 2;
+
+        if (row.id === "store") {
+          const stSz = Math.round(Math.min(W * 0.052, slotH * 0.72));
+          ctx.fillStyle = th.bw ? "#000000" : th.border;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `900 ${stSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+          ctx.fillText(storeTxt, W / 2, cy, W * 0.86);
+        } else if (row.id === "img" && data.imgObj) {
+          const maxIH = slotH * 0.90, maxIW = W * 0.40;
+          const r = Math.min(maxIW / data.imgObj.width, maxIH / data.imgObj.height);
+          const dw = data.imgObj.width * r, dh = data.imgObj.height * r;
+          ctx.save();
+          if (th.bw) ctx.filter = "grayscale(100%) contrast(125%)";
+          ctx.drawImage(data.imgObj, (W - dw) / 2, cy - dh / 2, dw, dh);
+          ctx.restore();
+        } else if (row.id === "name") {
+          const nameBase = Math.round(Math.min(slotH * 0.82, W * 0.105 * nameUserRatio));
+          drawFitText(ctx, data.name || "Sản phẩm", W / 2, cy, W * 0.88, nameBase, fontFam, "900", "#000000", null, 0, null);
+        } else if (row.id === "ebadge") {
+          const bw2 = W * 0.36, bh2 = Math.min(slotH * 0.76, 44 * scaleRef);
+          roundRectPath(ctx, W / 2 - bw2 - 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
+          ctx.fillStyle = th.bw ? "#000000" : th.headBg; ctx.fill();
+          drawFitText(ctx, "0đ TRẢ TRƯỚC", W / 2 - bw2 / 2 - 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.64, fontFam, "900", "#FFFFFF", null, 0, null);
+          roundRectPath(ctx, W / 2 + 8 * scaleRef, cy - bh2 / 2, bw2, bh2, 8 * scaleRef);
+          ctx.fillStyle = th.badgeBg; ctx.fill();
+          drawFitText(ctx, "0% LÃI SUẤT", W / 2 + bw2 / 2 + 8 * scaleRef, cy, bw2 * 0.9, bh2 * 0.64, fontFam, "900", th.badgeFg, null, 0, null);
+        } else if (row.id === "old") {
+          const oldStr = fmtVnd(data.oldP);
+          const pctStr = `-${pct}%`;
+          const oldSz = Math.round(Math.min(slotH * 0.62, W * 0.088));
+          ctx.font = `900 ${oldSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+          const ow = ctx.measureText(oldStr).width;
+          const pctSz = Math.round(oldSz * 0.82);
+          ctx.font = `900 ${pctSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+          const pw = ctx.measureText(pctStr).width;
+          const pillH = Math.round(oldSz * 1.12);
+          const pillW = Math.round(pw + pillH * 0.78);
+          const gap = Math.round(oldSz * 0.45);
+          const rowStartX = (W - (ow + gap + pillW)) / 2;
+
+          ctx.fillStyle = th.bw ? "#000000" : "#334155";
+          ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.font = `900 ${oldSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+          ctx.fillText(oldStr, rowStartX, cy);
+
+          // Bold strikethrough line
+          ctx.strokeStyle = th.bw ? "#000000" : "#DC2626";
+          ctx.lineWidth = Math.max(2.5, oldSz * 0.085);
+          ctx.beginPath();
+          ctx.moveTo(rowStartX - 4 * scaleRef, cy + oldSz * 0.08);
+          ctx.lineTo(rowStartX + ow + 4 * scaleRef, cy - oldSz * 0.12);
+          ctx.stroke();
+
+          // Solid dark pill -38%
+          const px = rowStartX + ow + gap;
+          roundRectPath(ctx, px, cy - pillH / 2, pillW, pillH, pillH / 2);
+          ctx.fillStyle = th.bw ? "#000000" : th.badgeBg; ctx.fill();
+          ctx.fillStyle = th.bw ? "#FFFFFF" : th.badgeFg;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = `900 ${pctSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+          ctx.fillText(pctStr, px + pillW / 2, cy + 1 * scaleRef);
+        } else if (row.id === "price") {
+          const priceStr = fmtVnd(data.newP);
+          // Fill cleanly up to 92% of slot height & 90% of card width, never colliding!
+          const maxPriceH = slotH * 0.90;
+          const targetPriceH = Math.min(maxPriceH, Math.round(W * 0.24 * priceUserRatio));
+          drawFitText(ctx, priceStr, W / 2, cy, W * 0.90, targetPriceH, fontFam, "900", th.bw ? "#000000" : th.price, null, 0, null);
+        } else if (row.id === "tier3") {
+          const lbl = style === "phieuqua" ? `TẶNG PMH: ${data.extra}` : `GIÁ CUỐI CHỈ CÒN: ${data.extra}`;
+          const rw = W * 0.78, rh = Math.min(slotH * 0.76, 48 * scaleRef);
+          roundRectPath(ctx, (W - rw) / 2, cy - rh / 2, rw, rh, 10 * scaleRef);
+          ctx.fillStyle = th.bw ? "#000000" : th.badgeBg; ctx.fill();
+          drawFitText(ctx, lbl, W / 2, cy, rw * 0.9, rh * 0.58, "Be Vietnam Pro", "900", th.bw ? "#FFFFFF" : th.badgeFg, null, 0, null);
+        }
+
+        curY += slotH;
       }
-      if (cur) lines.push(cur);
-      const showLines = lines.slice(0, 2);
-      const lh = promoSz * 1.24;
+
+      // Bottom Footer Row: Promo Box + Wide Crisp Barcode + QR
+      const bcVal = (data.barcode || "").trim();
+      const gapF = Math.round(12 * scaleRef);
+      const qrSize = bcVal ? Math.min(footH * 0.92, W * 0.22) : 0;
+      const bcW = bcVal ? Math.min(W * 0.26, footH * 1.48) : 0;
+      const promoW = W - padX * 2 - (bcVal ? (bcW + qrSize + gapF * 2) : 0);
+
+      // Promo Box (thick crisp border matching Android)
+      roundRectPath(ctx, padX, footY, promoW, footH, 14 * scaleRef);
+      ctx.fillStyle = th.bw ? "#FFFFFF" : th.promoBg;
+      ctx.fill();
+      ctx.strokeStyle = th.bw ? "#000000" : th.promoBorder;
+      ctx.lineWidth = Math.max(2.5, 3.6 * scaleRef);
+      ctx.stroke();
+
+      const promoText = (data.promo || "MUA Ở ĐÂY GIÁ RẺ HƠN").trim().toUpperCase();
+      const promoUserRatio = Math.max(0.7, Math.min(1.4, (data.promoSz || state.bgPromoSz || 20) / 20));
+      let pTextCenterX = padX + promoW / 2;
+      let pTextMaxW = promoW - 18 * scaleRef;
+
+      if (hasIcon) {
+        const pIconSz = Math.min(footH * 0.54, promoW * 0.22);
+        const iconCx = padX + pIconSz * 0.72;
+        drawCanvasPromoIcon(ctx, iconType, iconCx, footY + footH / 2, pIconSz, th.bw ? "#000000" : th.promoFg);
+        const leftEdge = padX + pIconSz * 1.38;
+        pTextMaxW = Math.max(30, padX + promoW - leftEdge - 10 * scaleRef);
+        pTextCenterX = leftEdge + pTextMaxW / 2;
+      }
+
+      // Auto-wrap & fit promo text into 1–2 bold centered lines (Android style!)
+      let promoSz = Math.round(Math.min(footH * 0.36, W * 0.055) * promoUserRatio);
+      ctx.fillStyle = th.bw ? "#000000" : th.promoFg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let showLines = [];
+      for (let attempt = 0; attempt < 6; attempt++) {
+        ctx.font = `900 ${promoSz}px "${fontFam}", "Be Vietnam Pro", -apple-system, sans-serif`;
+        const words = promoText.split(/\s+/);
+        const lines = [];
+        let cur = "";
+        for (const w of words) {
+          const test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width > pTextMaxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        if (lines.length <= 2 || promoSz <= 12) { showLines = lines.slice(0, 2); break; }
+        promoSz = Math.max(12, Math.floor(promoSz * 0.86));
+      }
+      const lh = promoSz * 1.18;
       const sy = footY + footH / 2 - ((showLines.length - 1) * lh) / 2;
       showLines.forEach((ln, idx) => {
-        ctx.fillText(ln, pTextX, sy + idx * lh, pTextMaxW);
+        ctx.fillText(ln, pTextCenterX, sy + idx * lh, pTextMaxW);
       });
 
-      // Barcode + QR boxes (thu gọn thanh lịch, đồng bộ cùng mã)
+      // Barcode + QR boxes (wide enough so barcode digits NEVER clip!)
       if (bcVal) {
-        const bcH = footH * 0.72;
+        const bcH = Math.min(footH * 0.90, qrSize);
         const bcY = footY + (footH - bcH) / 2;
         const bcX = padX + promoW + gapF;
         roundRectPath(ctx, bcX, bcY, bcW, bcH, 8 * scaleRef);
         ctx.fillStyle = "#FFFFFF"; ctx.fill();
-        ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = Math.max(1, 1.4 * scaleRef); ctx.stroke();
-        drawCode128OnCanvas(ctx, bcVal, bcX + 6 * scaleRef, bcY + 6 * scaleRef, bcW - 12 * scaleRef, bcH - 12 * scaleRef);
+        ctx.strokeStyle = th.bw ? "#000000" : "#CBD5E1";
+        ctx.lineWidth = Math.max(1, 1.4 * scaleRef);
+        ctx.stroke();
+        drawCode128OnCanvas(ctx, bcVal, bcX + 5 * scaleRef, bcY + 5 * scaleRef, bcW - 10 * scaleRef, bcH - 10 * scaleRef);
 
         const qrX = bcX + bcW + gapF;
-        roundRectPath(ctx, qrX, footY + (footH - qrSize) / 2, qrSize, qrSize, 8 * scaleRef);
+        const qrY = footY + (footH - qrSize) / 2;
+        roundRectPath(ctx, qrX, qrY, qrSize, qrSize, 8 * scaleRef);
         ctx.fillStyle = "#FFFFFF"; ctx.fill();
-        ctx.strokeStyle = "#CBD5E1"; ctx.stroke();
-        drawQrOnCanvas(ctx, bcVal, qrX + 4 * scaleRef, footY + (footH - qrSize) / 2 + 4 * scaleRef, qrSize - 8 * scaleRef);
+        ctx.strokeStyle = th.bw ? "#000000" : "#CBD5E1";
+        ctx.stroke();
+        drawQrOnCanvas(ctx, bcVal, qrX + 4 * scaleRef, qrY + 4 * scaleRef, qrSize - 8 * scaleRef);
       }
 
       // Signature bottom line
-      ctx.fillStyle = "#64748B";
+      ctx.fillStyle = th.bw ? "#000000" : "#64748B";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = `700 ${Math.round(16 * scaleRef)}px "Be Vietnam Pro", -apple-system, sans-serif`;
-      ctx.fillText("23185 - Kim Thành", W / 2, H * 0.96);
+      ctx.font = `700 ${Math.round(Math.max(11, 15 * scaleRef))}px "Be Vietnam Pro", -apple-system, sans-serif`;
+      ctx.fillText("23185 - Kim Thành", W / 2, H - inset - H * 0.016);
 
       ctx.restore();
-      // Outer crisp border stroke
-      roundRectPath(ctx, 1.5 * scaleRef, 1.5 * scaleRef, W - 3 * scaleRef, H - 3 * scaleRef, rad);
-      ctx.strokeStyle = th.border;
-      ctx.lineWidth = Math.max(3, 4.5 * scaleRef);
+
+      // Android-style crisp DOUBLE BORDER (outer thick + inner thin)
+      const outerStroke = Math.max(3.5, 5.2 * scaleRef);
+      roundRectPath(ctx, outerStroke / 2, outerStroke / 2, W - outerStroke, H - outerStroke, rad);
+      ctx.strokeStyle = th.bw ? "#000000" : th.border;
+      ctx.lineWidth = outerStroke;
       ctx.stroke();
+
+      const innerStroke = Math.max(1.5, 2.2 * scaleRef);
+      const innerRad = Math.max(6, rad - inset * 0.6);
+      roundRectPath(ctx, inset, inset, W - inset * 2, H - inset * 2, innerRad);
+      ctx.strokeStyle = th.bw ? "#000000" : th.border;
+      ctx.lineWidth = innerStroke;
+      ctx.stroke();
+
       ctx.restore();
     }
 
@@ -3005,7 +3070,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       if (!cv) return;
       const layout = document.getElementById("stLayout").value;
       cv.width = 840;
-      cv.height = layout === "A4" ? 1120 : 620;
+      cv.height = (layout === "A4" || layout === "A6") ? 1120 : 600;
       const ctx = cv.getContext("2d");
       ctx.clearRect(0, 0, cv.width, cv.height);
       drawBgCardOnCanvas(ctx, 8, 8, cv.width - 16, cv.height - 16, currentBgData());
@@ -3079,7 +3144,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       const cv = document.createElement("canvas");
       const layout = document.getElementById("stLayout").value;
       cv.width = 1260;
-      cv.height = layout === "A4" ? 1680 : 930;
+      cv.height = (layout === "A4" || layout === "A6") ? 1680 : 900;
       const ctx = cv.getContext("2d");
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(0, 0, cv.width, cv.height);
@@ -5374,7 +5439,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     const btnExportBackup = document.getElementById("btnExportBackupJson");
     if (btnExportBackup) {
       btnExportBackup.addEventListener("click", async () => {
-        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.37", exportedAt: new Date().toISOString(), data: {} };
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.38", exportedAt: new Date().toISOString(), data: {} };
         Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
         const jsonStr = JSON.stringify(payload, null, 2);
         const now = new Date();
