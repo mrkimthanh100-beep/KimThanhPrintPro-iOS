@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.30 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.34 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,10 +342,14 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.30</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.34</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
+    <div id="renewalBanner" style="display:none;margin:8px 12px 0;padding:9px 12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#92400E;font-size:12.5px;font-weight:800;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="renewalBannerText">⏳ Bản quyền PRO sắp hết hạn — Bấm để gia hạn ngay</span>
+      <span style="background:#D97706;color:#FFF;padding:4px 9px;border-radius:8px;font-size:11.5px;white-space:nowrap;">Gia hạn</span>
+    </div>
     <div id="muBanner" class="show" title="Bấm để đổi câu nói Sir Alex">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <span class="mu-badge">★ MU PREMIUM • SIR ALEX ERA</span>
@@ -684,6 +688,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             </div>
             <div class="card-title mt-10"><span>2. Chọn Bố Cục &amp; Chế Độ In</span></div>
             <div class="chip-row" id="spLayoutChips">
+              <button type="button" class="chip" data-splayout="promo_box">🏷️ Tờ Giá Rẻ Quá (Tự Điền)</button>
               <button type="button" class="chip active" data-splayout="big_number">Số % Khổng Lồ (10% / 40%)</button>
               <button type="button" class="chip" data-splayout="split_zero">0đ Trả Trước | 0% Lãi Suất</button>
               <button type="button" class="chip" data-splayout="sale_photo">Tiêu Đề + Ảnh Sản Phẩm</button>
@@ -729,6 +734,23 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
             <div class="mt-8">
               <label class="field-label">Ưu Đãi / Quà Tặng (cho mẫu 0đ | 0%)</label>
               <input type="text" id="spGift" value="TẶNG PMH 400K" />
+            </div>
+            <div id="spPromoBoxFields" style="display:none;margin-top:8px;padding:10px;background:#FEFCE8;border:1.5px solid #EAB308;border-radius:10px;">
+              <label class="field-label">Nội Dung Tờ Giá Rẻ Quá (mỗi dòng 1 ý — tự căn giữa)</label>
+              <textarea id="spPromoBody" rows="4" style="width:100%;font-weight:700;">ƯU ĐÃI TỐT
+MIỄN PHÍ CÔNG LẮP ĐẶT, BAO VẬT TƯ
+TRẢ CHẬM 0% LÃI SUẤT
+0Đ TRẢ TRƯỚC</textarea>
+              <div class="grid-2 mt-8">
+                <div>
+                  <label class="field-label">Khung Đáy Trái</label>
+                  <input type="text" id="spFooterLeft" value="BAO GIÁ HOÀN TIỀN NẾU ĐÂU RẺ HƠN" />
+                </div>
+                <div>
+                  <label class="field-label">Khung Đáy Phải</label>
+                  <input type="text" id="spFooterRight" value="1 ĐỔI 1 TRONG 30 NGÀY" />
+                </div>
+              </div>
             </div>
             <div class="grid-2 mt-8" id="spPhotoRow" style="display:none;">
               <div>
@@ -917,8 +939,9 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
                 <div class="chip-row" id="bcStockStatusChips"></div>
                 <label class="field-label mt-6">Bố cục in A4 tiết kiệm giấy</label>
                 <div class="chip-row" id="bcStockColsChips">
-                  <button type="button" class="chip active" data-bcols="2">⚡ 2 cột tiết kiệm (24 SP/A4)</button>
-                  <button type="button" class="chip" data-bcols="1">📄 1 cột gọn (16 SP/A4)</button>
+                  <button type="button" class="chip" data-bcols="3">🔥 3 cột siêu gọn (48 SP/A4)</button>
+              <button type="button" class="chip active" data-bcols="2">⚡ 2 cột gọn (36 SP/A4)</button>
+              <button type="button" class="chip" data-bcols="1">📄 1 cột rộng (20 SP/A4)</button>
                 </div>
               </div>
               <input type="text" id="bcStockSearch" class="mt-8" placeholder="🔍 Tìm tên SP, Mã SP, IMEI, Mã ST, Trạng thái..." />
@@ -1196,8 +1219,9 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <label class="field-label">Lọc nhóm Trạng thái sản phẩm khi in (chọn 1 hoặc nhiều)</label>
               <div class="chip-row" id="auStatusChips"></div>
               <div class="chip-row mt-6" id="auRowColsChips">
-                <button type="button" class="chip active" data-aucols="2">⚡ 2 cột tiết kiệm (24 SP/A4)</button>
-                <button type="button" class="chip" data-aucols="1">📄 1 cột gọn (16 SP/A4)</button>
+                <button type="button" class="chip" data-aucols="3">🔥 3 cột siêu gọn (48 SP/A4)</button>
+              <button type="button" class="chip active" data-aucols="2">⚡ 2 cột gọn (36 SP/A4)</button>
+              <button type="button" class="chip" data-aucols="1">📄 1 cột rộng (20 SP/A4)</button>
               </div>
             </div>
             <button type="button" id="btnAuPrintRowQr" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">📋 In Bảng Tồn Kèm QR Tiết Kiệm (A4)</button>
@@ -1688,7 +1712,21 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>2. Cài App Ra Màn Hình Chính iPhone</span></div>
+          <div class="card-title"><span>2. Sao Lưu & Khôi Phục Dữ Liệu (JSON)</span></div>
+          <div style="font-size:12px;line-height:1.5;color:#475569;margin-bottom:10px;">
+            Sao lưu toàn bộ danh sách sản phẩm, mẫu in, tem FIFO, kiểm kê và cài đặt ra file <b>.json</b> (giữ nguyên bản quyền PRO). Khi khôi phục, dữ liệu hiện tại sẽ bị ghi đè — file sao lưu iOS chỉ dùng cho bản iOS.
+          </div>
+          <div class="grid-2">
+            <button type="button" id="btnExportBackupJson" class="btn btn-outline btn-sm" style="width:100%;">📤 Xuất Sao Lưu</button>
+            <label class="btn btn-soft btn-sm" style="width:100%;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+              📥 Khôi Phục JSON
+              <input type="file" id="importBackupJsonFile" accept=".json,application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>3. Cài App Ra Màn Hình Chính iPhone</span></div>
           <div style="font-size:12.5px;line-height:1.55;color:#334155;">
             <b>Bước 1:</b> Mở link app bằng trình duyệt <b>Safari</b> trên iPhone.<br/>
             <b>Bước 2:</b> Chạm biểu tượng <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên ở cạnh dưới).<br/>
@@ -1699,7 +1737,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         </div>
 
         <div class="card">
-          <div class="card-title"><span>3. Lưu Ý In Trên iPhone (AirPrint)</span></div>
+          <div class="card-title"><span>4. Lưu Ý In Trên iPhone (AirPrint)</span></div>
           <div class="warn-box">
             <b>• Máy in A4 (Brother HL-L2360D & máy văn phòng):</b> Bấm nút <b>In AirPrint</b> → chọn máy in Wi-Fi → chọn khổ <b>A4</b> → bấm <b>In</b>.<br/>
             <b>• Máy in nhiệt LAN cổng 9100:</b> Safari iOS không hỗ trợ mở socket TCP thô cổng 9100, nên trên iPhone toàn bộ Bảng Giá, Sticker Bát Giác, Tem Tomy 117/105, Tem Kiện Hàng và Phiếu A7 sẽ in trực tiếp cực nét qua <b>AirPrint</b>.
@@ -1828,19 +1866,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
   </div>
 
   <div id="iosPrintModal" class="modal-backdrop" style="display:none;align-items:center;justify-content:center;padding:14px;z-index:200;">
-    <div class="modal-sheet" style="max-width:420px;width:100%;border-radius:18px;padding:16px;max-height:90vh;overflow-y:auto;">
+    <div class="modal-sheet" style="max-width:440px;width:100%;border-radius:18px;padding:16px;max-height:92vh;overflow-y:auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-size:16px;font-weight:900;color:#0F172A;">🖨️ Bản In A4 (iOS AirPrint)</div>
+        <div style="font-size:16px;font-weight:900;color:#0F172A;">👁️ Xem Trước Bản In A4</div>
         <button type="button" id="btnCloseIosPrint" class="btn btn-soft btn-sm">Đóng</button>
       </div>
       <div id="iosPrintStatus" style="font-size:12.5px;color:#1D4ED8;font-weight:700;background:#EFF6FF;padding:9px 11px;border-radius:10px;margin-bottom:10px;">
-        Bấm nút bên dưới → chọn <b>"In" (AirPrint)</b> trong bảng Chia sẻ của iPhone.
+        Kiểm tra bố cục từng trang trước khi in. Bấm nút xanh để mở bảng <b>In (AirPrint)</b>.
       </div>
-      <div id="iosPrintThumbWrap" style="background:#E2E8F0;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px;max-height:46vh;overflow-y:auto;"></div>
-      <button type="button" id="btnIosSharePdf" class="btn btn-primary" style="width:100%;margin-bottom:8px;">🖨️ Mở Bảng In AirPrint (PDF A4)</button>
+      <div id="iosPrintThumbWrap" style="background:#E2E8F0;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px;max-height:52vh;overflow-y:auto;"></div>
+      <button type="button" id="btnIosSharePdf" class="btn btn-primary" style="width:100%;margin-bottom:8px;">🖨️ In Ngay (AirPrint PDF A4)</button>
       <div class="grid-2">
         <button type="button" id="btnIosDownloadPdf" class="btn btn-soft btn-sm" style="width:100%;">📄 Tải / Mở File PDF</button>
-        <button type="button" id="btnIosTryDirectPrint" class="btn btn-soft btn-sm" style="width:100%;">🌐 Thử In Safari</button>
+        <button type="button" id="btnIosTryDirectPrint" class="btn btn-soft btn-sm" style="width:100%;">🌐 In Trực Tiếp Safari</button>
       </div>
     </div>
   </div>
@@ -2281,15 +2319,15 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (state.proExpiryYmd && state.proKey) {
         const parsed = parseSignedProKey(state.proKey);
         if (parsed && parsed.expiryYmd === state.proExpiryYmd && verifySignedProKey(state.deviceId, parsed.expiryYmd, parsed.sig)) {
-          if (state.proExpiryYmd === "99991231") return { active: true, badge: "PRO VIP", cls: "", desc: "Bản quyền PRO VIP Vĩnh Viễn đã kích hoạt." };
+          if (state.proExpiryYmd === "99991231") return { active: true, isVip: true, isPro: true, daysLeft: 99999, badge: "PRO VIP", cls: "", desc: "Bản quyền PRO VIP Vĩnh Viễn đã kích hoạt." };
           const y = +state.proExpiryYmd.slice(0,4), m = +state.proExpiryYmd.slice(4,6)-1, d = +state.proExpiryYmd.slice(6,8);
           const daysLeft = Math.ceil((new Date(y,m,d,23,59,59).getTime() - effNow) / 86400000);
-          if (daysLeft >= 0) return { active: true, badge: `PRO • ${daysLeft}N`, cls: "", desc: `Bản quyền PRO đến ${String(d).padStart(2,"0")}/${String(m+1).padStart(2,"0")}/${y} (còn ${daysLeft} ngày).` };
+          if (daysLeft >= 0) return { active: true, isVip: false, isPro: true, daysLeft, badge: `PRO • ${daysLeft}N`, cls: "", desc: `Bản quyền PRO đến ${String(d).padStart(2,"0")}/${String(m+1).padStart(2,"0")}/${y} (còn ${daysLeft} ngày).` };
         }
       }
       const trialLeft = Math.ceil((state.firstSeenMs + TRIAL_DAYS * 86400000 - effNow) / 86400000);
-      if (trialLeft > 0) return { active: true, badge: `THỬ • ${trialLeft}N`, cls: "trial", desc: `Đang dùng thử miễn phí (còn ${trialLeft} ngày). Nâng cấp PRO chỉ 30.000đ/tháng.` };
-      return { active: false, badge: "GIA HẠN 30K", cls: "expired", desc: "Đã hết hạn dùng thử 7 ngày. Vui lòng chuyển khoản và nhập mã kích hoạt PRO." };
+      if (trialLeft > 0) return { active: true, isVip: false, isPro: false, daysLeft: trialLeft, badge: `THỬ • ${trialLeft}N`, cls: "trial", desc: `Đang dùng thử miễn phí (còn ${trialLeft} ngày). Nâng cấp PRO chỉ 30.000đ/tháng.` };
+      return { active: false, isVip: false, isPro: false, daysLeft: 0, badge: "GIA HẠN 30K", cls: "expired", desc: "Đã hết hạn dùng thử 7 ngày. Vui lòng chuyển khoản và nhập mã kích hoạt PRO." };
     }
 
     function updateLicenseUI() {
@@ -2300,6 +2338,18 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const st = document.getElementById("setLicenseStatus");
       st.textContent = lic.desc; st.style.color = lic.active ? "var(--success)" : "var(--danger)";
       document.getElementById("modalLicenseInfo").textContent = lic.desc;
+      const rb = document.getElementById("renewalBanner");
+      if (rb) {
+        if (lic.isPro && !lic.isVip && lic.daysLeft >= 0 && lic.daysLeft <= 7) {
+          document.getElementById("renewalBannerText").textContent =
+            lic.daysLeft === 0
+              ? "⏳ Bản quyền PRO hết hạn hôm nay — Gia hạn ngay để không gián đoạn in"
+              : `⏳ Bản quyền PRO còn ${lic.daysLeft} ngày — Bấm để gia hạn trước khi hết hạn`;
+          rb.style.display = "flex";
+        } else {
+          rb.style.display = "none";
+        }
+      }
     }
 
     function requirePro() {
@@ -2425,96 +2475,108 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       return false;
     }
 
-    function openIosPrintModal(pdfBlob, thumbUrls, filename) {
+    function openIosPrintModal(pdfBlob, thumbUrls, filename, isLandscape) {
       currentIosPdfBlob = pdfBlob;
       currentIosPdfName = filename || "KimThanh_BanIn_A4.pdf";
+      const orientLbl = isLandscape ? "A4 Ngang" : "A4 Đứng";
       const modal = document.getElementById("iosPrintModal");
       const wrap = document.getElementById("iosPrintThumbWrap");
       wrap.innerHTML = thumbUrls.map((u, idx) =>
         `<div style="margin-bottom:${idx < thumbUrls.length - 1 ? 10 : 0}px;">
           <img src="${u}" alt="Trang ${idx + 1}" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.18);background:#fff;display:block;margin:0 auto;" />
-          <div style="font-size:11px;color:#475569;font-weight:700;margin-top:4px;">Trang ${idx + 1} / ${thumbUrls.length} (Khổ A4 chuẩn)</div>
+          <div style="font-size:11px;color:#475569;font-weight:700;margin-top:4px;">Trang ${idx + 1} / ${thumbUrls.length} (${orientLbl})</div>
         </div>`
       ).join("");
       document.getElementById("iosPrintStatus").innerHTML =
-        `Đã tạo xong <b>${thumbUrls.length} trang PDF A4</b>! Bấm nút xanh bên dưới → chọn <b>"In" (AirPrint)</b> trong bảng Chia sẻ iPhone.`;
+        `Xem trước <b>${thumbUrls.length} trang PDF ${orientLbl}</b>. Kiểm tra ổn rồi bấm <b>In Ngay (AirPrint)</b> bên dưới.`;
       modal.style.display = "flex";
     }
 
     async function triggerAirPrintFromCanvases(canvases, filename) {
       if (!requirePro()) return;
-      const ua = navigator.userAgent || "";
-      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      if (!canvases || !canvases.length) { showToast("Chưa có dữ liệu để in!"); return; }
+      const isLandscape = canvases[0].width > canvases[0].height;
+      const pageW = isLandscape ? 297 : 210;
+      const pageH = isLandscape ? 210 : 297;
       const jpegs = canvases.map(c => c.toDataURL("image/jpeg", 0.94));
-      if (isIos) {
-        const pdfBytes = buildPdfBytesFromJpegs(jpegs, 210, 297);
-        const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
-        if (isStandalone) {
-          openIosPrintModal(pdfBlob, jpegs, filename || "KimThanh_Poster_A4.pdf");
-          await sharePdfFile(pdfBlob, filename || "KimThanh_Poster_A4.pdf");
-          return;
-        }
-      }
-      const html = jpegs.map(u => `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${u}" style="max-width:202mm;max-height:289mm;width:auto;height:auto;display:block;" /></div>`).join("");
+      const maxW = isLandscape ? "289mm" : "202mm";
+      const maxH = isLandscape ? "202mm" : "289mm";
+      const html = jpegs.map(u => `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${u}" style="max-width:${maxW};max-height:${maxH};width:auto;height:auto;display:block;" /></div>`).join("");
       document.getElementById("print-stage").innerHTML = html;
-      try { window.print(); } catch (e) { showToast("Hãy bấm nút Chia sẻ của Safari → chọn In"); }
+      const pdfBytes = buildPdfBytesFromJpegs(jpegs, pageW, pageH);
+      const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+      openIosPrintModal(pdfBlob, jpegs, filename || "KimThanh_BanIn_A4.pdf", isLandscape);
     }
 
     async function triggerAirPrint(pagesHtml) {
       if (!requirePro()) return;
       const stage = document.getElementById("print-stage");
       stage.innerHTML = pagesHtml;
-      const ua = navigator.userAgent || "";
-      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
 
-      if (isIos && isStandalone) {
-        // iOS Home Screen PWA disables window.print().
-        // Render exact A4 pages to a real PDF and open native iOS Share Sheet -> AirPrint!
-        showToast("Đang tạo bản in PDF A4 cho iPhone...");
-        if (typeof window.html2canvas === "function") {
-          const holder = document.createElement("div");
-          holder.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;";
-          holder.innerHTML = pagesHtml;
-          document.body.appendChild(holder);
-          try {
-            const pageEls = Array.from(holder.querySelectorAll(".print-page"));
-            const targets = pageEls.length ? pageEls : [holder];
-            const jpegs = [];
-            for (const el of targets) {
-              el.style.width = "794px";
-              el.style.minHeight = "1123px";
-              el.style.height = "1123px";
-              el.style.background = "#FFFFFF";
-              el.style.overflow = "hidden";
-              const cv = await window.html2canvas(el, {
-                scale: 1.8,
-                useCORS: true,
-                allowTaint: true,
-                backgroundColor: "#FFFFFF",
-                width: 794,
-                height: 1123,
-                windowWidth: 794,
-                windowHeight: 1123
-              });
-              jpegs.push(cv.toDataURL("image/jpeg", 0.93));
+      // Always render high-DPI A4 preview modal BEFORE printing (works in both Safari & Home Screen PWA)
+      if (typeof window.html2canvas === "function") {
+        showToast("Đang tạo bản xem trước A4 nét cao...");
+        const holder = document.createElement("div");
+        holder.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;";
+        holder.innerHTML = pagesHtml;
+        document.body.appendChild(holder);
+        try {
+          const pageEls = Array.from(holder.querySelectorAll(".print-page"));
+          const targets = pageEls.length ? pageEls : [holder];
+          const A4_W = 794, A4_H = 1123;
+          const jpegs = [];
+          for (const el of targets) {
+            el.style.width = A4_W + "px";
+            el.style.minHeight = A4_H + "px";
+            el.style.height = "auto";
+            el.style.background = "#FFFFFF";
+            el.style.overflow = "visible";
+            const rawH = Math.ceil(el.scrollHeight || A4_H);
+            const fullH = rawH <= A4_H + 18 ? A4_H : rawH;
+            // Cap scale dynamically to stay safely under iOS Safari's ~16.7MP canvas limit while keeping 3.0x (~288 DPI) for normal A4 pages
+            const safeScale = Math.max(1.5, Math.min(3.0, Math.floor(Math.sqrt(14000000 / (A4_W * fullH)) * 10) / 10));
+            const cv = await window.html2canvas(el, {
+              scale: safeScale,
+              useCORS: true,
+              allowTaint: true,
+              backgroundColor: "#FFFFFF",
+              width: A4_W,
+              height: fullH,
+              windowWidth: A4_W,
+              windowHeight: fullH
+            });
+            if (fullH <= A4_H) {
+              jpegs.push(cv.toDataURL("image/jpeg", 0.96));
+            } else {
+              // Slice tall content cleanly into multiple A4 pages without clipping
+              const pagePxW = cv.width;
+              const pagePxH = Math.round(A4_H * (cv.width / A4_W));
+              const totalSlices = Math.ceil(cv.height / pagePxH);
+              for (let s = 0; s < totalSlices; s++) {
+                const sliceCanvas = document.createElement("canvas");
+                sliceCanvas.width = pagePxW;
+                sliceCanvas.height = pagePxH;
+                const sctx = sliceCanvas.getContext("2d");
+                sctx.fillStyle = "#FFFFFF";
+                sctx.fillRect(0, 0, pagePxW, pagePxH);
+                const sy = s * pagePxH;
+                const sh = Math.min(pagePxH, cv.height - sy);
+                if (sh > 0) sctx.drawImage(cv, 0, sy, pagePxW, sh, 0, 0, pagePxW, sh);
+                jpegs.push(sliceCanvas.toDataURL("image/jpeg", 0.96));
+              }
             }
-            document.body.removeChild(holder);
-            const pdfBytes = buildPdfBytesFromJpegs(jpegs, 210, 297);
-            const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
-            openIosPrintModal(pdfBlob, jpegs, "KimThanh_BanIn_A4.pdf");
-            await sharePdfFile(pdfBlob, "KimThanh_BanIn_A4.pdf");
-            return;
-          } catch (err) {
-            if (holder.parentNode) holder.parentNode.removeChild(holder);
           }
+          document.body.removeChild(holder);
+          const pdfBytes = buildPdfBytesFromJpegs(jpegs, 210, 297);
+          const pdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+          openIosPrintModal(pdfBlob, jpegs, "KimThanh_BanIn_A4.pdf", false);
+          return;
+        } catch (err) {
+          if (holder.parentNode) holder.parentNode.removeChild(holder);
         }
-        showToast("Mở link app bằng trình duyệt Safari để In AirPrint 1 chạm nhé anh!");
-        return;
       }
 
-      // Synchronous print call (works natively in Safari on iPhone/iPad & Desktop)
+      // Fallback when html2canvas is unavailable
       try {
         window.print();
       } catch (e) {
@@ -4177,6 +4239,100 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       const ctaTxt = (document.getElementById("spCta").value || "MUA TỪ 3 SẢN PHẨM").trim().toUpperCase();
       const giftTxt = (document.getElementById("spGift").value || "TẶNG PMH 400K").trim().toUpperCase();
 
+      if (state.spLayout === "promo_box") {
+        const bgCol = bw ? "#FFFFFF" : "#FACC15";
+        const fgCol = "#000000";
+        const unit = Math.min(W, H);
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = unit * 0.022;
+        const ox = pad, oy = pad, ow = W - pad * 2, oh = H - pad * 2;
+        const borderW = Math.max(4, unit * 0.011);
+        ctx.strokeStyle = fgCol;
+        ctx.lineWidth = borderW;
+        ctx.strokeRect(ox, oy, ow, oh);
+
+        const hdrH = oh * 0.285;
+        const hdrBot = oy + hdrH;
+        ctx.beginPath(); ctx.moveTo(ox, hdrBot); ctx.lineTo(ox + ow, hdrBot); ctx.stroke();
+
+        const iconS = Math.min(hdrH, ow * 0.24);
+        ctx.fillStyle = fgCol;
+        ctx.fillRect(ox, oy, iconS, hdrH);
+        (function drawGiftIcon(ix, iy, iw, ih) {
+          const s = Math.min(iw, ih), cx = ix + iw / 2, cy = iy + ih / 2;
+          const bxW = s * 0.56, bxH = s * 0.42, bxL = cx - bxW * 0.56, bxT = cy + s * 0.04;
+          ctx.fillStyle = bgCol;
+          ctx.fillRect(bxL, bxT, bxW, bxH);
+          ctx.fillStyle = fgCol;
+          ctx.fillRect(bxL + bxW * 0.42, bxT, bxW * 0.16, bxH);
+          ctx.save();
+          ctx.translate(bxL + bxW * 0.25, bxT);
+          ctx.rotate(-0.38);
+          ctx.translate(-(bxL + bxW * 0.25), -bxT);
+          const lidX = bxL - s * 0.04, lidY = bxT - s * 0.16, lidW = bxW + s * 0.08, lidH = s * 0.14;
+          ctx.fillStyle = bgCol;
+          ctx.fillRect(lidX, lidY, lidW, lidH);
+          ctx.strokeStyle = bgCol;
+          ctx.lineWidth = Math.max(3, s * 0.045);
+          const bowX = lidX + lidW / 2, bowY = lidY;
+          ctx.beginPath(); ctx.ellipse(bowX - s * 0.10, bowY - s * 0.07, s * 0.095, s * 0.075, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(bowX + s * 0.10, bowY - s * 0.07, s * 0.095, s * 0.075, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = bgCol;
+          [[cx + s * 0.14, cy - s * 0.06, s * 0.075], [cx + s * 0.27, cy - s * 0.19, s * 0.09], [cx + s * 0.30, cy + s * 0.04, s * 0.065]].forEach(([sx, sy, sr]) => {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - sr); ctx.lineTo(sx + sr * 0.32, sy - sr * 0.32);
+            ctx.lineTo(sx + sr, sy); ctx.lineTo(sx + sr * 0.32, sy + sr * 0.32);
+            ctx.lineTo(sx, sy + sr); ctx.lineTo(sx - sr * 0.32, sy + sr * 0.32);
+            ctx.lineTo(sx - sr, sy); ctx.lineTo(sx - sr * 0.32, sy - sr * 0.32);
+            ctx.closePath(); ctx.fill();
+          });
+        })(ox, oy, iconS, hdrH);
+
+        const tLeft = ox + iconS + ow * 0.025, tRight = ox + ow - ow * 0.025;
+        const pTitle = (document.getElementById("spHeadline")?.value || "GIÁ RẺ QUÁ").trim().toUpperCase() || "GIÁ RẺ QUÁ";
+        drawFitText(ctx, pTitle, (tLeft + tRight) / 2, oy + hdrH * 0.52, (tRight - tLeft) * 0.96, hdrH * 0.62 * Math.min(tScale, 1.15), fontFam, "900", fgCol, null, 0, null);
+
+        const fLeft = (document.getElementById("spFooterLeft")?.value || "").trim().toUpperCase();
+        const fRight = (document.getElementById("spFooterRight")?.value || "").trim().toUpperCase();
+        const hasFooter = !!(fLeft || fRight);
+        const fH = hasFooter ? oh * 0.115 : 0;
+        const fPadX = ow * 0.022, fPadB = oh * 0.024;
+        const fTop = oy + oh - fPadB - fH;
+        if (hasFooter) {
+          ctx.strokeStyle = fgCol;
+          ctx.lineWidth = Math.max(2.5, unit * 0.006);
+          const fFullW = ow - fPadX * 2, fGap = ow * 0.016;
+          if (fLeft && fRight) {
+            const lw = (fFullW - fGap) * 0.61;
+            const rx = ox + fPadX + lw + fGap, rw = fFullW - lw - fGap;
+            ctx.strokeRect(ox + fPadX, fTop, lw, fH);
+            ctx.strokeRect(rx, fTop, rw, fH);
+            drawFitText(ctx, fLeft, ox + fPadX + lw / 2, fTop + fH / 2, lw * 0.92, fH * 0.46, fontFam, "900", fgCol, null, 0, null);
+            drawFitText(ctx, fRight, rx + rw / 2, fTop + fH / 2, rw * 0.90, fH * 0.46, fontFam, "900", fgCol, null, 0, null);
+          } else {
+            const txt = fLeft || fRight;
+            ctx.strokeRect(ox + fPadX, fTop, fFullW, fH);
+            drawFitText(ctx, txt, ox + ow / 2, fTop + fH / 2, fFullW * 0.94, fH * 0.48, fontFam, "900", fgCol, null, 0, null);
+          }
+        }
+
+        const bodyTop = hdrBot + oh * 0.03;
+        const bodyBot = (hasFooter ? fTop : (oy + oh)) - oh * 0.03;
+        const bodyH = Math.max(60, bodyBot - bodyTop);
+        const rawBody = (document.getElementById("spPromoBody")?.value || "ƯU ĐÃI TỐT").split(/\r?\n/).map(s => s.trim().toUpperCase()).filter(Boolean);
+        const bLines = rawBody.length ? rawBody : ["ƯU ĐÃI TỐT"];
+        const slotH = bodyH / bLines.length;
+        bLines.forEach((ln, idx) => {
+          const cy = bodyTop + slotH * (idx + 0.5);
+          const maxH = Math.min(slotH * 0.72, oh * 0.145) * Math.min(tScale, 1.15);
+          drawFitText(ctx, ln, ox + ow / 2, cy, ow * 0.92, maxH, fontFam, "900", fgCol, null, 0, null);
+        });
+        return;
+      }
+
       // Background
       if (bw) {
         ctx.fillStyle = "#FFFFFF";
@@ -4268,18 +4424,19 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         ctx.stroke();
         drawFitText(ctx, headline, W / 2, yCur + hbH * 0.25, hbW * 0.9, W * 0.105 * tScale, fontFam, "900", bw ? "#000000" : th.primary, null, 0, null);
 
-        // Split 0đ | 0%
+        // Split 0đ | 0% (raised above ribbons to prevent overlap at any scale)
         const midY = H * 0.49;
-        drawFitText(ctx, "0đ", W * 0.28, midY - H * 0.02, W * 0.40, Math.min(W * 0.28, H * 0.22) * tScale, fontFam, "900", bw ? "#000000" : th.primary, "#FFFFFF", Math.max(8, W * 0.018), "rgba(0,0,0,0.22)");
-        drawFitText(ctx, "0%", W * 0.72, midY - H * 0.02, W * 0.40, Math.min(W * 0.28, H * 0.22) * tScale, fontFam, "900", bw ? "#000000" : th.primary, "#FFFFFF", Math.max(8, W * 0.018), "rgba(0,0,0,0.22)");
+        const zeroFontH = Math.min(W * 0.25, H * 0.18) * Math.min(tScale, 1.08);
+        drawFitText(ctx, "0đ", W * 0.28, midY - H * 0.042, W * 0.40, zeroFontH, fontFam, "900", bw ? "#000000" : th.primary, "#FFFFFF", Math.max(8, W * 0.016), "rgba(0,0,0,0.22)");
+        drawFitText(ctx, "0%", W * 0.72, midY - H * 0.042, W * 0.40, zeroFontH, fontFam, "900", bw ? "#000000" : th.primary, "#FFFFFF", Math.max(8, W * 0.016), "rgba(0,0,0,0.22)");
 
         // Divider line
         ctx.strokeStyle = bw ? "#000000" : th.secondary;
         ctx.lineWidth = Math.max(3, W * 0.005);
-        ctx.beginPath(); ctx.moveTo(W / 2, midY - H * 0.13); ctx.lineTo(W / 2, midY + H * 0.11); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W / 2, midY - H * 0.14); ctx.lineTo(W / 2, midY + H * 0.09); ctx.stroke();
 
         // 2 dark sub-ribbons
-        const ribW = W * 0.36, ribH = H * 0.056, ribY = midY + H * 0.115;
+        const ribW = W * 0.36, ribH = H * 0.054, ribY = midY + H * 0.12;
         [[W * 0.28, "TRẢ TRƯỚC"], [W * 0.72, "LÃI SUẤT"]].forEach(([rx, lbl]) => {
           roundRectPath(ctx, rx - ribW / 2, ribY - ribH / 2, ribW, ribH, 8 * basePx);
           ctx.fillStyle = bw ? "#000000" : th.header;
@@ -5049,6 +5206,75 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       try { window.print(); } catch (e) { showToast("Hãy mở app bằng trình duyệt Safari để in trực tiếp!"); }
     });
 
+    // Renewal banner click
+    const renewalBannerEl = document.getElementById("renewalBanner");
+    if (renewalBannerEl) renewalBannerEl.addEventListener("click", () => openProModal());
+
+    // JSON Backup & Restore (excludes license/trial/deviceId keys)
+    const LICENSE_PROTECTED_KEYS = new Set(["deviceId", "firstSeenMs", "maxSeenMs", "proExpiryYmd", "proKey"]);
+    const btnExportBackup = document.getElementById("btnExportBackupJson");
+    if (btnExportBackup) {
+      btnExportBackup.addEventListener("click", async () => {
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.34", exportedAt: new Date().toISOString(), data: {} };
+        Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
+        const fname = `KimThanhPrintPro_iOS_Backup_${stamp}.json`;
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        try {
+          const f = new File([blob], fname, { type: "application/json" });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: "Sao lưu Kim Thành Print Pro iOS" });
+            showToast("Đã mở bảng lưu / chia sẻ file sao lưu!");
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        showToast("Đã xuất file sao lưu JSON!");
+      });
+    }
+    const importBackupInput = document.getElementById("importBackupJsonFile");
+    if (importBackupInput) {
+      importBackupInput.addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            if (parsed && parsed.app && parsed.app !== "KimThanhPrintPro_iOS") {
+              showToast("File sao lưu này không phải của bản iOS!");
+              importBackupInput.value = "";
+              return;
+            }
+            const src = (parsed && typeof parsed.data === "object" && parsed.data) ? parsed.data : parsed;
+            if (!src || typeof src !== "object" || Array.isArray(src)) throw new Error("Invalid format");
+            const validKeys = Object.keys(src).filter(k => !LICENSE_PROTECTED_KEYS.has(k) && Object.prototype.hasOwnProperty.call(state, k));
+            if (validKeys.length === 0) throw new Error("No matching settings");
+            if (!window.confirm("Khôi phục sẽ ghi đè toàn bộ danh sách sản phẩm, mẫu in và cài đặt hiện tại (giữ nguyên bản quyền PRO). Anh có muốn tiếp tục không?")) {
+              importBackupInput.value = "";
+              return;
+            }
+            validKeys.forEach(k => { state[k] = src[k]; });
+            persist();
+            showToast("Khôi phục thành công! Đang tải lại...");
+            setTimeout(() => location.reload(), 700);
+          } catch (err) {
+            showToast("File sao lưu JSON không hợp lệ!");
+          }
+          importBackupInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+    }
+
     document.getElementById("bcPaperChips").addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       state.bcPaper = c.dataset.bcpaper; persist();
@@ -5063,12 +5289,31 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       document.querySelectorAll("#spThemeChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderSeasonalPoster();
     });
+    function syncSpPromoFields() {
+      const box = document.getElementById("spPromoBoxFields");
+      if (box) box.style.display = state.spLayout === "promo_box" ? "block" : "none";
+    }
     document.getElementById("spLayoutChips").addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       state.spLayout = c.dataset.splayout; persist();
       document.querySelectorAll("#spLayoutChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      if (state.spLayout === "promo_box") {
+        const hl = document.getElementById("spHeadline");
+        if (hl) hl.value = "GIÁ RẺ QUÁ";
+        if (state.spPaper === "a4p" || state.spPaper === "a5p") {
+          state.spPaper = "a5l"; persist();
+          document.querySelectorAll("#spPaperChips .chip").forEach(x => x.classList.toggle("active", x.dataset.sppaper === "a5l"));
+          updateSpTilingUI();
+        }
+      }
+      syncSpPromoFields();
       renderSeasonalPoster();
     });
+    ["spPromoBody", "spFooterLeft", "spFooterRight"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", renderSeasonalPoster);
+    });
+    syncSpPromoFields();
     document.getElementById("spBwChips").addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       state.spBw = c.dataset.spbw === "bw"; persist();
@@ -5627,9 +5872,10 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       if (cur && lines.length < maxLines) lines.push(cur);
       return lines.length ? lines : [String(text || "")];
     }
+    function auRowPerPage(cols) { return cols === 3 ? 48 : (cols === 1 ? 20 : 36); }
     function auBuildRowQrCanvases(items, columns = 2, statusFilterLabel = "") {
-      const safeCols = columns === 1 ? 1 : 2;
-      const perPage = safeCols === 2 ? 24 : 16;
+      const safeCols = columns === 3 ? 3 : (columns === 1 ? 1 : 2);
+      const perPage = auRowPerPage(safeCols);
       const PW = 1654, PH = 2339, padX = 44, padTop = 104, padBot = 42;
       const store = (document.getElementById("auStore")?.value || "CỬA HÀNG KIM THÀNH").toUpperCase();
       const dateStr = new Date().toLocaleDateString("vi-VN");
@@ -5656,91 +5902,136 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
         ctx.fillText(`Ngày: ${dateStr} • Trang ${canvases.length + 1}/${totalPages}`, PW - padX, 38);
         ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(padX, 94); ctx.lineTo(PW - padX, 94); ctx.stroke();
 
-        if (safeCols === 2) {
-          const rowsPerCol = 12, colGap = 20;
-          const colW = Math.floor((PW - padX * 2 - colGap) / 2);
+        if (safeCols === 3) {
+          const rowsPerCol = 16, cPadX = 34, colGap = 12;
+          const colW = Math.floor((PW - cPadX * 2 - colGap * 2) / 3);
           const rowH = Math.floor(usableH / rowsPerCol);
           chunk.forEach((it, idx) => {
-            const col = idx % 2, row = Math.floor(idx / 2);
-            const x = padX + col * (colW + colGap);
+            const col = idx % 3, row = Math.floor(idx / 3);
+            const x = cPadX + col * (colW + colGap);
             const y = padTop + row * rowH;
-            const hBox = rowH - 10;
-            const sttW = 54;
+            const hBox = rowH - 7;
+            const sttW = 38;
 
             ctx.fillStyle = "#F1F5F9"; ctx.fillRect(x, y, sttW, hBox);
             ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + sttW, y, colW - sttW, hBox);
             ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(x, y, colW, hBox);
             ctx.beginPath(); ctx.moveTo(x + sttW, y); ctx.lineTo(x + sttW, y + hBox); ctx.stroke();
 
-            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 18px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText(String(i + idx + 1), x + sttW / 2, y + hBox / 2);
 
-            const qrS = Math.min(hBox - 16, 148);
-            const qrX = x + colW - qrS - 10;
+            const qrS = Math.min(hBox - 10, 108);
+            const qrX = x + colW - qrS - 6;
             const qrY = y + (hBox - qrS) / 2;
             const qv = auQrVal(it);
             drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
 
-            const tx = x + sttW + 14;
-            const tw = qrX - tx - 12;
+            const tx = x + sttW + 9;
+            const tw = qrX - tx - 7;
             ctx.textAlign = "left"; ctx.textBaseline = "top";
-            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 18px -apple-system, sans-serif";
             const nameLines = auWrapCanvasLines(ctx, it.name || it.sku || ("SP " + qv), tw, 2);
-            let ty = y + 12;
-            nameLines.forEach(ln => { ctx.fillText(ln, tx, ty, tw); ty += 26; });
+            let ty = y + 8;
+            nameLines.forEach(ln => { ctx.fillText(ln, tx, ty, tw); ty += 21; });
 
             const meta = [];
             if (it.storeCode) meta.push(`ST:${it.storeCode}`);
             if (it.productStatus) meta.push(it.productStatus);
             if (it.hasImei && it.sku) meta.push(`MSP:${it.sku}`);
             meta.push(`SL:${it.expected || 1}`);
-            ctx.fillStyle = "#475569"; ctx.font = "700 18px -apple-system, sans-serif";
-            ctx.fillText(meta.join(" • "), tx, Math.min(ty + 4, y + hBox - 56), tw);
+            ctx.fillStyle = "#475569"; ctx.font = "700 15px -apple-system, sans-serif";
+            ctx.fillText(meta.join(" • "), tx, Math.min(ty + 2, y + hBox - 44), tw);
 
             ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
-            ctx.font = "900 20px monospace";
-            ctx.fillText(`${it.hasImei ? "IMEI" : "MÃ SP"}: ${qv}`, tx, y + hBox - 30, tw);
+            ctx.font = "900 17px monospace";
+            ctx.fillText(`${it.hasImei ? "IM" : "MSP"}:${qv}`, tx, y + hBox - 24, tw);
+          });
+        } else if (safeCols === 2) {
+          const rowsPerCol = 18, colGap = 16;
+          const colW = Math.floor((PW - padX * 2 - colGap) / 2);
+          const rowH = Math.floor(usableH / rowsPerCol);
+          chunk.forEach((it, idx) => {
+            const col = idx % 2, row = Math.floor(idx / 2);
+            const x = padX + col * (colW + colGap);
+            const y = padTop + row * rowH;
+            const hBox = rowH - 7;
+            const sttW = 46;
+
+            ctx.fillStyle = "#F1F5F9"; ctx.fillRect(x, y, sttW, hBox);
+            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(x + sttW, y, colW - sttW, hBox);
+            ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(x, y, colW, hBox);
+            ctx.beginPath(); ctx.moveTo(x + sttW, y); ctx.lineTo(x + sttW, y + hBox); ctx.stroke();
+
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 20px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(String(i + idx + 1), x + sttW / 2, y + hBox / 2);
+
+            const qrS = Math.min(hBox - 10, 102);
+            const qrX = x + colW - qrS - 8;
+            const qrY = y + (hBox - qrS) / 2;
+            const qv = auQrVal(it);
+            drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
+
+            const tx = x + sttW + 12;
+            const tw = qrX - tx - 10;
+            ctx.textAlign = "left"; ctx.textBaseline = "top";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 20px -apple-system, sans-serif";
+            const nameLines = auWrapCanvasLines(ctx, it.name || it.sku || ("SP " + qv), tw, 2);
+            let ty = y + 8;
+            nameLines.forEach(ln => { ctx.fillText(ln, tx, ty, tw); ty += 23; });
+
+            const meta = [];
+            if (it.storeCode) meta.push(`ST:${it.storeCode}`);
+            if (it.productStatus) meta.push(it.productStatus);
+            if (it.hasImei && it.sku) meta.push(`MSP:${it.sku}`);
+            meta.push(`SL:${it.expected || 1}`);
+            ctx.fillStyle = "#475569"; ctx.font = "700 16px -apple-system, sans-serif";
+            ctx.fillText(meta.join(" • "), tx, Math.min(ty + 2, y + hBox - 44), tw);
+
+            ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
+            ctx.font = "900 18px monospace";
+            ctx.fillText(`${it.hasImei ? "IMEI" : "MÃ SP"}: ${qv}`, tx, y + hBox - 24, tw);
           });
         } else {
-          const rowsPerPage = 16;
+          const rowsPerPage = 20;
           const rowH = Math.floor(usableH / rowsPerPage);
           const wBox = PW - padX * 2;
           chunk.forEach((it, idx) => {
             const y = padTop + idx * rowH;
-            const hBox = rowH - 8;
-            const sttW = 66;
+            const hBox = rowH - 7;
+            const sttW = 58;
 
             ctx.fillStyle = "#F1F5F9"; ctx.fillRect(padX, y, sttW, hBox);
             ctx.fillStyle = "#FFFFFF"; ctx.fillRect(padX + sttW, y, wBox - sttW, hBox);
             ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.strokeRect(padX, y, wBox, hBox);
             ctx.beginPath(); ctx.moveTo(padX + sttW, y); ctx.lineTo(padX + sttW, y + hBox); ctx.stroke();
 
-            ctx.fillStyle = "#0F172A"; ctx.font = "900 24px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText(String(i + idx + 1), padX + sttW / 2, y + hBox / 2);
 
-            const qrS = Math.min(hBox - 12, 118);
-            const qrX = padX + wBox - qrS - 12;
+            const qrS = Math.min(hBox - 10, 96);
+            const qrX = padX + wBox - qrS - 10;
             const qrY = y + (hBox - qrS) / 2;
             const qv = auQrVal(it);
             drawQrOnCanvas(ctx, qv, qrX, qrY, qrS);
 
-            const tx = padX + sttW + 18;
-            const tw = qrX - tx - 18;
+            const tx = padX + sttW + 16;
+            const tw = qrX - tx - 16;
             ctx.textAlign = "left"; ctx.textBaseline = "top";
-            ctx.fillStyle = "#0F172A"; ctx.font = "900 24px -apple-system, sans-serif";
-            ctx.fillText(it.name || it.sku || ("SP " + qv), tx, y + 12, tw);
+            ctx.fillStyle = "#0F172A"; ctx.font = "900 22px -apple-system, sans-serif";
+            ctx.fillText(it.name || it.sku || ("SP " + qv), tx, y + 8, tw);
 
             const meta = [];
             if (it.storeCode) meta.push(`Mã ST: ${it.storeCode}`);
             if (it.productStatus) meta.push(`TT: ${it.productStatus}`);
             if (it.hasImei && it.sku) meta.push(`Mã SP: ${it.sku}`);
             meta.push(`SL: ${it.expected || 1}`);
-            ctx.fillStyle = "#475569"; ctx.font = "700 19px -apple-system, sans-serif";
-            ctx.fillText(meta.join(" • "), tx, y + 46, tw);
+            ctx.fillStyle = "#475569"; ctx.font = "700 17px -apple-system, sans-serif";
+            ctx.fillText(meta.join(" • "), tx, y + 36, tw);
 
             ctx.fillStyle = it.hasImei ? "#1D4ED8" : "#0F172A";
-            ctx.font = "900 22px monospace";
-            ctx.fillText(`${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${qv}`, tx, y + hBox - 32, tw);
+            ctx.font = "900 20px monospace";
+            ctx.fillText(`${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${qv}`, tx, y + hBox - 26, tw);
           });
         }
 
@@ -6280,7 +6571,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       }).join("");
       box.innerHTML = html;
       const filtered = getAuStatusFiltered(base);
-      const pages = Math.max(1, Math.ceil(filtered.length / (auRowCols === 2 ? 24 : 16)));
+      const pages = Math.max(1, Math.ceil(filtered.length / auRowPerPage(auRowCols)));
       const btn = document.getElementById("btnAuPrintRowQr");
       if (btn) btn.textContent = `📋 In Bảng Tồn Kèm QR (${filtered.length} SP • ~${pages} tờ A4)`;
     }
@@ -6294,7 +6585,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     });
     document.getElementById("auRowColsChips")?.addEventListener("click", e => {
       const c = e.target.closest("[data-aucols]"); if (!c) return;
-      auRowCols = parseInt(c.dataset.aucols, 10) === 1 ? 1 : 2;
+      const v = parseInt(c.dataset.aucols, 10); auRowCols = v === 3 ? 3 : (v === 1 ? 1 : 2);
       document.querySelectorAll("#auRowColsChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderAuStatusChips();
     });
@@ -6348,7 +6639,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
       renderBcStockStatusChips();
       const list = getFilteredBcStock();
       const imC = list.filter(x => x.hasImei).length;
-      const pages = Math.max(1, Math.ceil(list.length / (bcStockCols === 2 ? 24 : 16)));
+      const pages = Math.max(1, Math.ceil(list.length / auRowPerPage(bcStockCols)));
       const sumEl = document.getElementById("bcStockSummary");
       if (sumEl) sumEl.textContent = `${list.length} SP (${imC} IMEI • ${list.length - imC} Mã SP • ~${pages} tờ A4)`;
       const btnP = document.getElementById("btnBcStockPrint");
@@ -6388,7 +6679,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
     });
     document.getElementById("bcStockColsChips")?.addEventListener("click", e => {
       const c = e.target.closest("[data-bcols]"); if (!c) return;
-      bcStockCols = parseInt(c.dataset.bcols, 10) === 1 ? 1 : 2;
+      const v = parseInt(c.dataset.bcols, 10); bcStockCols = v === 3 ? 3 : (v === 1 ? 1 : 2);
       document.querySelectorAll("#bcStockColsChips .chip").forEach(x => x.classList.toggle("active", x === c));
       renderBcStockList();
     });
