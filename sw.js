@@ -1,5 +1,5 @@
-const CACHE = 'ktpp-ios-v2936';
-const LOCAL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'ktpp-ios-v2937';
+const LOCAL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './promo_tet.png', './promo_xuan.png', './promo_gift.png', './promo_sale_burst.png', './promo_flash_sale.png', './promo_sale_tags.png'];
 const CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',

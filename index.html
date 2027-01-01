@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.35 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.37 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.35</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.37</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -364,7 +364,7 @@
         <div class="sub-tabs" id="stickerSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
           <button type="button" class="sub-tab-btn active" data-sub="bg" style="flex:0 0 auto;white-space:nowrap;">Bảng Giá v2.2+</button>
           <button type="button" class="sub-tab-btn" data-sub="oct" style="flex:0 0 auto;white-space:nowrap;">Bát Giác (5)</button>
-          <button type="button" class="sub-tab-btn" data-sub="bulk" style="flex:0 0 auto;white-space:nowrap;">Dán Nhanh</button>
+          <button type="button" class="sub-tab-btn" data-sub="bulk" style="flex:0 0 auto;white-space:nowrap;">In Giá Nhanh</button>
           <button type="button" class="sub-tab-btn" data-sub="poster" style="flex:0 0 auto;white-space:nowrap;">Poster Mùa Vụ (10)</button>
         </div>
 
@@ -449,11 +449,12 @@
             <div class="mt-8">
               <label class="field-label">Hình trang trí (Hộp quà / Khuyến mãi):</label>
               <div class="chip-row" id="bgIconChips">
-                <button type="button" class="chip active" data-bgicon="gift">🎁 Hộp Quà</button>
-                <button type="button" class="chip" data-bgicon="burst">💥 Sale Sốc</button>
-                <button type="button" class="chip" data-bgicon="tag">🏷️ Nhãn %</button>
-                <button type="button" class="chip" data-bgicon="flash">⚡ Flash Sale</button>
-                <button type="button" class="chip" data-bgicon="megaphone">📢 Loa KM</button>
+                <button type="button" class="chip" data-bgicon="tet"><img src="./promo_tet.png" alt="Tết" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Tết</button>
+                <button type="button" class="chip" data-bgicon="xuan"><img src="./promo_xuan.png" alt="Xuân" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Xuân</button>
+                <button type="button" class="chip active" data-bgicon="gift"><img src="./promo_gift.png" alt="Hộp Quà" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Hộp Quà</button>
+                <button type="button" class="chip" data-bgicon="burst"><img src="./promo_sale_burst.png" alt="Sale Sốc" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Sale Sốc</button>
+                <button type="button" class="chip" data-bgicon="flash"><img src="./promo_flash_sale.png" alt="Flash Sale" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Flash Sale</button>
+                <button type="button" class="chip" data-bgicon="tag"><img src="./promo_sale_tags.png" alt="Nhãn Sale" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;" />Nhãn Sale</button>
                 <button type="button" class="chip" data-bgicon="none">Tắt hình</button>
               </div>
             </div>
@@ -480,7 +481,10 @@
               </div>
               <div>
                 <label class="field-label">Thời gian áp dụng</label>
-                <input type="text" id="stDate" value="24/12 - 31/12" />
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="stDate" value="24/12 - 31/12" style="flex:1;min-width:0;" />
+                  <input type="number" id="stPromoDays" min="1" max="365" inputmode="numeric" placeholder="Số ngày" title="Nhập số ngày KM (VD: 5) để tự cộng ngày" style="width:78px;flex-shrink:0;text-align:center;" />
+                </div>
               </div>
             </div>
             <div class="mt-8">
@@ -514,7 +518,10 @@
               </div>
               <div>
                 <label class="field-label">Mã vạch / QR SP (tuỳ chọn)</label>
-                <input type="text" id="stBarcode" value="8936123456789" placeholder="Để trống nếu tắt mã" />
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" id="stBarcode" value="8936123456789" placeholder="Để trống nếu tắt mã" style="flex:1;min-width:0;" />
+                  <button type="button" id="btnScanStBarcode" class="btn btn-soft" style="width:auto;padding:8px 11px;flex-shrink:0;" title="Quét mã bằng camera">📷</button>
+                </div>
               </div>
             </div>
             <div class="grid-2 mt-8">
@@ -643,14 +650,36 @@
           </div>
         </div>
 
-        <!-- Sub-tab 1C: Dán Nhanh Nhiều SP -->
+        <!-- Sub-tab 1C: In Giá Nhanh (Excel + Lọc + Nhập Tay) -->
         <div id="sub-bulk" style="display:none;">
           <div class="card">
             <div class="card-title">
-              <span>Dán Nhanh Nhiều Sản Phẩm</span>
+              <span>In Giá Nhanh Hàng Loạt</span>
               <span id="bulkCountBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 bảng</span>
             </div>
-            <label class="field-label">Mỗi dòng: Tên SP | Giá gốc | Giá KM | Ghi chú | Số bản</label>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <button type="button" id="btnBulkImportExcel" class="btn btn-soft" style="padding:9px;font-size:12.5px;">📥 Nhập Excel / CSV</button>
+              <button type="button" id="btnBulkExportTemplate" class="btn btn-soft" style="padding:9px;font-size:12.5px;">📤 Xuất Excel Mẫu</button>
+              <input type="file" id="bulkExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </div>
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
+              <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;">➕ Nhập nhanh 1 sản phẩm</div>
+              <input type="text" id="bulkAddName" placeholder="Tên sản phẩm (VD: Máy Lạnh Casper 1HP)" style="margin-bottom:6px;" />
+              <div class="grid-2" style="gap:6px;margin-bottom:6px;">
+                <input type="text" inputmode="numeric" id="bulkAddOld" placeholder="Giá gốc (VD: 7990000)" />
+                <input type="text" inputmode="numeric" id="bulkAddNew" placeholder="Giá bán (VD: 5990000)" />
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="text" id="bulkAddPromo" placeholder="Khuyến mãi / Quà tặng" style="flex:1;min-width:0;" />
+                <input type="number" id="bulkAddQty" value="1" min="1" max="20" inputmode="numeric" style="width:58px;flex-shrink:0;text-align:center;" title="Số bản in" />
+                <button type="button" id="btnBulkAddManual" class="btn btn-primary" style="width:auto;padding:8px 12px;flex-shrink:0;font-size:12.5px;">+ Thêm</button>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="field-label">🔍 Lọc danh sách (áp dụng cho cả xem &amp; in)</label>
+              <input type="text" id="bulkFilter" placeholder="Gõ tên SP hoặc khuyến mãi để lọc..." />
+            </div>
+            <label class="field-label">Danh sách (Mỗi dòng: Tên SP | Giá gốc | Giá bán | KM | SL)</label>
             <textarea id="bulkInput">Nồi Chiên Không Dầu 6.5L | 2490000 | 1690000 | Trả chậm 0% | 2
 Máy Xay Sinh Tố Đa Năng | 950000 | 690000 | Tặng cối xay thịt | 2
 Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
@@ -664,7 +693,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
                 </select>
               </div>
               <div style="display:flex;align-items:flex-end;">
-                <button type="button" id="btnPrintBulk" class="btn btn-primary" style="padding:10px;">🖨️ In Hàng Loạt A4</button>
+                <button type="button" id="btnPrintBulk" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Nhanh A4</button>
               </div>
             </div>
             <div id="bulkPreviewList" class="mt-8"></div>
@@ -816,8 +845,7 @@ TRẢ CHẬM 0% LÃI SUẤT
         <div class="sub-tabs" id="labelSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
           <button type="button" class="sub-tab-btn active" data-sub="fifo" style="flex:0 0 auto;white-space:nowrap;">Tem FIFO</button>
           <button type="button" class="sub-tab-btn" data-sub="barcode" style="flex:0 0 auto;white-space:nowrap;">Tạo Mã Vạch/QR</button>
-          <button type="button" class="sub-tab-btn" data-sub="parcel" style="flex:0 0 auto;white-space:nowrap;">Tem Kiện Hàng</button>
-          <button type="button" class="sub-tab-btn" data-sub="qrsize" style="flex:0 0 auto;white-space:nowrap;">QR / Vạch Size</button>
+          <button type="button" class="sub-tab-btn" data-sub="parcel" style="flex:0 0 auto;white-space:nowrap;">Tem CK SLL</button>
           <button type="button" class="sub-tab-btn" data-sub="audit" style="flex:0 0 auto;white-space:nowrap;">📦 Kiểm Kê Kho</button>
         </div>
 
@@ -1000,10 +1028,10 @@ TRẢ CHẬM 0% LÃI SUẤT
           </div>
         </div>
 
-        <!-- Sub-tab 2C: Tem Kiện Hàng -->
+        <!-- Sub-tab 2C: Tem CK SLL (20 tem / A4 dọc + SHD + Mã Vạch & QR) -->
         <div id="sub-parcel" style="display:none;">
           <div class="card">
-            <div class="card-title"><span>Tem Kiện Hàng Chuyển Kho</span></div>
+            <div class="card-title"><span>Tem CK SLL (Chuyển Kho Số Lượng Lớn)</span></div>
             <div class="grid-2">
               <div>
                 <label class="field-label">Kho xuất</label>
@@ -1016,12 +1044,22 @@ TRẢ CHẬM 0% LÃI SUẤT
             </div>
             <div class="grid-2 mt-8">
               <div>
+                <label class="field-label">Số hóa đơn (SHD)</label>
+                <input type="text" id="pcShd" value="" placeholder="VD: SHD-2026-001" />
+              </div>
+              <div>
+                <label class="field-label">Mã kiện / Mã vạch-QR</label>
+                <input type="text" id="pcCode" value="KT-2026-0889" placeholder="VD: KT-2026-0889" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
                 <label class="field-label">Người gửi / Mã NV</label>
                 <input type="text" id="pcSender" value="23185 - Kim Thành" />
               </div>
               <div>
                 <label class="field-label">Số lượng / Mã phiếu</label>
-                <input type="text" id="pcQty" value="12 sản phẩm • XK-2512" />
+                <input type="text" id="pcQty" value="12 sản phẩm" />
               </div>
             </div>
             <div class="mt-8">
@@ -1030,57 +1068,32 @@ TRẢ CHẬM 0% LÃI SUẤT
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Số lượng kiện (tự tạo 1/N → N/N)</label>
-                <input type="number" id="pcTotal" min="1" max="200" value="1" inputmode="numeric" placeholder="VD: 10" />
+                <label class="field-label">Số lượng kiện (1/N → N/N)</label>
+                <input type="number" id="pcTotal" min="1" max="200" value="20" inputmode="numeric" placeholder="VD: 20" />
               </div>
               <div>
-                <label class="field-label">Khổ in A4</label>
-                <select id="pcLayout">
-                  <option value="1">1 Tem lớn / Tờ A4</option>
-                  <option value="2" selected>2 Tem A5 / Tờ A4</option>
-                  <option value="4">4 Tem A6 / Tờ A4</option>
+                <label class="field-label">Kiểu mã trên tem</label>
+                <select id="pcCodeType">
+                  <option value="both" selected>Mã Vạch + QR</option>
+                  <option value="barcode">Chỉ Mã Vạch</option>
+                  <option value="qr">Chỉ Mã QR</option>
                 </select>
               </div>
             </div>
+            <div class="mt-8">
+              <label class="field-label">Khổ in A4</label>
+              <select id="pcLayout">
+                <option value="20" selected>20 Tem gọn / 1 Tờ A4 Dọc (2×10)</option>
+                <option value="4">4 Tem A6 / Tờ A4</option>
+                <option value="2">2 Tem A5 / Tờ A4</option>
+                <option value="1">1 Tem lớn / Tờ A4</option>
+              </select>
+            </div>
           </div>
           <div class="card">
-            <div class="card-title"><span>Xem Trước Tem Kiện Hàng</span></div>
+            <div class="card-title"><span>Xem Trước Tem CK SLL</span></div>
             <div class="preview-frame"><div id="parcelPreview" class="preview-paper"></div></div>
-            <button type="button" id="btnPrintParcel" class="btn btn-primary mt-10">🖨️ In Tem Kiện Hàng (AirPrint A4)</button>
-          </div>
-        </div>
-
-        <!-- Sub-tab 2D: QR / Vạch Size -->
-        <div id="sub-qrsize" style="display:none;">
-          <div class="card">
-            <div class="card-title"><span>In QR / Mã Vạch Tùy Chỉnh Cỡ (mm)</span></div>
-            <div class="chip-row" id="qsTypeChips">
-              <button type="button" class="chip active" data-qstype="qr">Mã QR</button>
-              <button type="button" class="chip" data-qstype="code128">Mã Vạch (Code128)</button>
-            </div>
-            <div class="mt-8">
-              <label class="field-label">Nội dung mã (Link, IMEI, Mã chuyển khoản...)</label>
-              <input type="text" id="qsData" value="https://mrkimthanh100-beep.github.io/KimThanhPrintPro-iOS/" />
-            </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Tiêu đề hiển thị</label>
-                <input type="text" id="qsTitle" value="Quét cài Kim Thành Print Pro" />
-              </div>
-              <div>
-                <label class="field-label">Kích thước mã (mm)</label>
-                <input type="number" id="qsMm" value="70" min="25" max="160" />
-              </div>
-            </div>
-            <div class="mt-8">
-              <label class="field-label">Ghi chú bên dưới</label>
-              <input type="text" id="qsSub" value="Quét bằng Camera iPhone → Mở Safari → Thêm vào Màn hình chính" />
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-title"><span>Xem Trước Mã Tùy Chỉnh</span></div>
-            <div class="preview-frame"><div id="qsPreview" class="preview-paper" style="padding:14px;text-align:center;"></div></div>
-            <button type="button" id="btnPrintQrSize" class="btn btn-primary mt-10">🖨️ In Mã Cỡ Chuẩn (AirPrint A4)</button>
+            <button type="button" id="btnPrintParcel" class="btn btn-primary mt-10">🖨️ In Tem CK SLL (AirPrint A4)</button>
           </div>
         </div>
         <!-- Sub-tab 2E: Kiểm Kê Kho (Excel Tồn Kho + Camera IMEI/Mã SP + Tự Tạo QR + In A4) -->
@@ -2594,9 +2607,37 @@ TRẢ CHẬM 0% LÃI SUẤT
       green: { headBg: "#047857", headFg: "#FEF08A", border: "#047857", price: "#D80000", badgeBg: "#D80000", badgeFg: "#FFFFFF", promoBg: "#ECFDF5", promoFg: "#064E3B", promoBorder: "#047857", bw: false }
     };
 
+    window._ktPromoImgMap = {};
+    (function preloadPromoIcons() {
+      const files = {
+        tet: "./promo_tet.png",
+        xuan: "./promo_xuan.png",
+        gift: "./promo_gift.png",
+        burst: "./promo_sale_burst.png",
+        flash: "./promo_flash_sale.png",
+        tag: "./promo_sale_tags.png"
+      };
+      Object.entries(files).forEach(([k, src]) => {
+        const im = new Image();
+        im.onload = () => { if (typeof renderStickerPreview === "function") renderStickerPreview(); };
+        im.src = src;
+        window._ktPromoImgMap[k] = im;
+      });
+    })();
     function drawCanvasPromoIcon(ctx, iconType, cx, cy, sz, color) {
       if (!iconType || iconType === "none") return;
       ctx.save();
+      const PROMO_PNG_MAP = window._ktPromoImgMap;
+      const pImg = PROMO_PNG_MAP && PROMO_PNG_MAP[iconType];
+      if (pImg && pImg.complete && pImg.naturalWidth > 0) {
+        const box = sz * 1.18;
+        const aspect = pImg.naturalWidth / pImg.naturalHeight;
+        const dw = aspect >= 1 ? box : box * aspect;
+        const dh = aspect >= 1 ? box / aspect : box;
+        ctx.drawImage(pImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+        return;
+      }
       ctx.translate(cx, cy);
       const r = sz * 0.5;
       ctx.strokeStyle = color;
@@ -3290,10 +3331,11 @@ TRẢ CHẬM 0% LÃI SUẤT
     }
 
     // =========================================================================
-    // 7. TAB 1C — DÁN NHANH NHIỀU SẢN PHẨM
+    // 7. TAB 1C — IN GIÁ NHANH (EXCEL + LỌC + NHẬP TAY)
     // =========================================================================
-    function parseBulkProducts() {
+    function parseBulkProducts(applyFilter = true) {
       const lines = (document.getElementById("bulkInput").value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const q = applyFilter ? (document.getElementById("bulkFilter")?.value || "").trim().toLowerCase() : "";
       const items = [];
       for (const line of lines) {
         const parts = line.split("|").map(s => s.trim());
@@ -3302,36 +3344,100 @@ TRẢ CHẬM 0% LÃI SUẤT
         const newP = Number((parts[2] || "0").replace(/[^\d]/g, "")) || oldP;
         const promo = parts[3] || "";
         const qty = Math.max(1, Math.min(20, Number(parts[4]) || 1));
-        for (let i = 0; i < qty; i++) items.push({ name, oldP, newP, promo, banner: "GIÁ RẺ QUÁ", extra: "", img: "" });
+        const barcode = parts[5] || "";
+        if (q && !name.toLowerCase().includes(q) && !promo.toLowerCase().includes(q) && !barcode.toLowerCase().includes(q)) continue;
+        for (let i = 0; i < qty; i++) items.push({ name, oldP, newP, promo, barcode, banner: "GIÁ RẺ QUÁ", extra: "" });
       }
       return items;
     }
 
     function renderBulkList() {
-      const items = parseBulkProducts();
+      const items = parseBulkProducts(true);
       document.getElementById("bulkCountBadge").textContent = `${items.length} bảng`;
-      document.getElementById("bulkPreviewList").innerHTML = items.slice(0, 8).map((it, i) => `
+      document.getElementById("bulkPreviewList").innerHTML = items.slice(0, 12).map((it, i) => `
         <div class="list-row">
-          <div><b>#${i+1} ${escHtml(it.name)}</b><br/><span style="color:var(--danger);font-weight:800;">${fmtVnd(it.newP)}</span> ${it.promo ? "• " + escHtml(it.promo) : ""}</div>
-        </div>`).join("") + (items.length > 8 ? `<div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;">...và ${items.length - 8} bảng nữa</div>` : "");
+          <div><b>#${i+1} ${escHtml(it.name)}</b><br/><span style="color:var(--danger);font-weight:800;">${fmtVnd(it.newP)}</span> ${it.oldP > it.newP ? `<span style="color:#64748B;text-decoration:line-through;font-size:11px;">${fmtVnd(it.oldP)}</span>` : ""} ${it.promo ? "• " + escHtml(it.promo) : ""}</div>
+        </div>`).join("") + (items.length > 12 ? `<div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:6px;">...và ${items.length - 12} bảng nữa</div>` : "");
+    }
+
+    function bulkExportTemplate() {
+      const rows = [
+        { "Tên SP": "Nồi Chiên Không Dầu 6.5L", "Giá gốc": 2490000, "Giá bán": 1690000, "Khuyến mãi": "Trả chậm 0%", "Số lượng": 2, "Mã vạch": "8936123456789" },
+        { "Tên SP": "Máy Xay Sinh Tố Đa Năng", "Giá gốc": 950000, "Giá bán": 690000, "Khuyến mãi": "Tặng cối xay thịt", "Số lượng": 2, "Mã vạch": "" },
+        { "Tên SP": "Bếp Từ Đơn 2000W", "Giá gốc": 1290000, "Giá bán": 890000, "Khuyến mãi": "Tặng nồi lẩu", "Số lượng": 1, "Mã vạch": "" }
+      ];
+      if (typeof window.XLSX !== "undefined") {
+        const ws = window.XLSX.utils.json_to_sheet(rows);
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, ws, "InGiaNhanh");
+        window.XLSX.writeFile(wb, "Mau_InGiaNhanh_KimThanh.xlsx");
+        showToast("Đã xuất file Excel mẫu!");
+        return;
+      }
+      const csv = "\uFEFFTên SP,Giá gốc,Giá bán,Khuyến mãi,Số lượng,Mã vạch\nNồi Chiên Không Dầu 6.5L,2490000,1690000,Trả chậm 0%,2,8936123456789\nMáy Xay Sinh Tố Đa Năng,950000,690000,Tặng cối xay thịt,2,\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Mau_InGiaNhanh_KimThanh.csv";
+      a.click();
+      showToast("Đã xuất file CSV mẫu!");
+    }
+
+    function bulkHandleExcelFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          if (typeof window.XLSX === "undefined") {
+            showToast("Đang tải bộ đọc Excel, anh thử lại sau 2 giây!");
+            return;
+          }
+          const wb = window.XLSX.read(new Uint8Array(reader.result), { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          if (!rows || !rows.length) { showToast("File Excel trống!"); return; }
+          const outLines = [];
+          const startIdx = (String(rows[0][0] || "").toLowerCase().includes("tên") || String(rows[0][0] || "").toLowerCase().includes("name") || String(rows[0][1] || "").toLowerCase().includes("giá")) ? 1 : 0;
+          for (let r = startIdx; r < rows.length; r++) {
+            const row = rows[r];
+            const name = String(row[0] || "").trim();
+            if (!name) continue;
+            const oldP = String(row[1] || "0").replace(/[^\d]/g, "") || "0";
+            const newP = String(row[2] || oldP).replace(/[^\d]/g, "") || oldP;
+            const promo = String(row[3] || "").trim();
+            const qty = Math.max(1, Math.min(20, parseInt(row[4], 10) || 1));
+            const bc = String(row[5] || "").trim();
+            outLines.push(bc ? `${name} | ${oldP} | ${newP} | ${promo} | ${qty} | ${bc}` : `${name} | ${oldP} | ${newP} | ${promo} | ${qty}`);
+          }
+          if (!outLines.length) { showToast("Không tìm thấy dòng sản phẩm hợp lệ!"); return; }
+          const ta = document.getElementById("bulkInput");
+          ta.value = outLines.join("\n");
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+          showToast(`Đã nhập ${outLines.length} sản phẩm từ Excel!`);
+        } catch (err) {
+          showToast("Không đọc được file Excel. Anh kiểm tra lại định dạng nhé!");
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function printBulk() {
-      const items = parseBulkProducts();
-      if (!items.length) { showToast("Hãy nhập ít nhất 1 sản phẩm!"); return; }
+      const items = parseBulkProducts(true);
+      if (!items.length) { showToast("Không có sản phẩm nào để in!"); return; }
       const perPage = Number(document.getElementById("bulkPerPage").value) || 4;
-      let pages = "";
-      for (let i = 0; i < items.length; i += perPage) {
-        const chunk = items.slice(i, i + perPage);
-        if (perPage === 1) {
-          pages += `<div class="print-page" style="padding:12mm;">${buildBgCardHtml(chunk[0], 2.2)}</div>`;
-        } else if (perPage === 2) {
-          pages += `<div class="print-page" style="padding:8mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${chunk.map(d => buildBgCardHtml(d, 1.55)).join("")}</div>`;
-        } else {
-          pages += `<div class="print-page" style="padding:8mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6mm;">${chunk.map(d => buildBgCardHtml(d, 1.05)).join("")}</div>`;
-        }
-      }
-      triggerAirPrint(pages);
+      const layout = perPage === 1 ? "A4" : perPage === 2 ? "A5" : "A6";
+      const base = currentBgData();
+      const cards = items.map(it => Object.assign({}, base, {
+        name: it.name,
+        oldP: it.oldP,
+        newP: it.newP,
+        promo: it.promo || base.promo,
+        barcode: it.barcode || "",
+        banner: base.banner || "GIÁ RẺ QUÁ",
+        imgObj: null
+      }));
+      const canvases = buildBgPrintCanvases(cards, layout);
+      triggerAirPrintFromCanvases(canvases, `InGiaNhanh_${cards.length}SP_KimThanh.pdf`);
     }
 
     // =========================================================================
@@ -3572,62 +3678,103 @@ TRẢ CHẬM 0% LÃI SUẤT
       triggerAirPrint(pages);
     }
 
-    // Tem Kiện Hàng (tự động đánh số 1/N → N/N)
+    // Tem CK SLL (20 tem / A4 dọc + SHD + Mã Vạch & QR + tự động đánh số 1/N → N/N)
     function getParcelTotal() {
       const raw = parseInt(document.getElementById("pcTotal")?.value || "1", 10);
       return Math.max(1, Math.min(200, isNaN(raw) ? 1 : raw));
     }
-    function buildParcelHtml(scale, idx, total) {
+    function buildParcelHtml(scale, idx, total, compact20) {
       const s = scale || 1;
       const curIdx = idx || 1;
       const curTot = total || getParcelTotal();
-      const from = escHtml(document.getElementById("pcFrom").value || "");
-      const to = escHtml(document.getElementById("pcTo").value || "");
-      const sender = escHtml(document.getElementById("pcSender").value || "");
-      const qty = escHtml(document.getElementById("pcQty").value || "");
-      const note = escHtml(document.getElementById("pcNote").value || "");
+      const from = escHtml(document.getElementById("pcFrom")?.value || "");
+      const to = escHtml(document.getElementById("pcTo")?.value || "");
+      const shdRaw = (document.getElementById("pcShd")?.value || "").trim();
+      const shd = escHtml(shdRaw);
+      const codeRaw = (document.getElementById("pcCode")?.value || "").trim() || shdRaw || `CK-${curIdx}`;
+      const codeEsc = escHtml(codeRaw);
+      const sender = escHtml(document.getElementById("pcSender")?.value || "");
+      const qty = escHtml(document.getElementById("pcQty")?.value || "");
+      const note = escHtml(document.getElementById("pcNote")?.value || "");
+      const codeType = document.getElementById("pcCodeType")?.value || "both";
       const seqLabel = `${curIdx}/${curTot}`;
-      const qrTxt = `${from} -> ${to} | Kien ${seqLabel} | ${qty} | ${sender}`;
-      return `<div style="width:100%;height:100%;border:${2.5*s}px solid #0F172A;border-radius:${8*s}px;padding:${10*s}px;background:#fff;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;">
-        <div style="background:#0F172A;color:#FACC15;font-weight:900;font-size:${13.5*s}px;padding:${6*s}px ${10*s}px;border-radius:${5*s}px;display:flex;align-items:center;justify-content:space-between;gap:${6*s}px;">
-          <span>TEM KIỆN HÀNG CHUYỂN KHO</span>
-          <span style="background:#DC2626;color:#FFFFFF;padding:${2*s}px ${8*s}px;border-radius:${4*s}px;font-size:${13*s}px;letter-spacing:0.5px;">KIỆN ${seqLabel}</span>
+      const qrTxt = shdRaw ? `${codeRaw} | SHD:${shdRaw} | ${seqLabel}` : `${codeRaw} | ${seqLabel}`;
+
+      if (compact20) {
+        const showBc = codeType === "both" || codeType === "barcode";
+        const showQr = codeType === "both" || codeType === "qr";
+        return `<div style="width:100%;height:100%;border:0.35mm solid #0F172A;border-radius:1.4mm;padding:1.2mm 1.8mm;background:#fff;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-sizing:border-box;">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#0F172A;color:#FACC15;font-weight:900;font-size:2.3mm;padding:0.6mm 1.4mm;border-radius:0.8mm;">
+            <span>TEM CK SLL${shd ? ` • SHD: ${shd}` : ""}</span>
+            <span style="background:#DC2626;color:#FFF;padding:0.2mm 1.2mm;border-radius:0.6mm;font-size:2.2mm;">${seqLabel}</span>
+          </div>
+          <div style="display:flex;gap:1.5mm;align-items:center;flex:1;min-height:0;margin-top:0.6mm;">
+            <div style="flex:1;min-width:0;font-size:2.15mm;line-height:1.28;overflow:hidden;">
+              <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><b>TỪ:</b> ${from}</div>
+              <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><b>ĐẾN:</b> <span style="color:#DC2626;font-weight:900;">${to}</span></div>
+              <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><b>SL:</b> ${qty} • ${sender}</div>
+              ${showBc ? `<div style="height:5.8mm;margin-top:0.5mm;display:flex;flex-direction:column;align-items:flex-start;">
+                <div style="width:36mm;height:4.4mm;overflow:hidden;">${code128Svg(codeRaw)}</div>
+                <div style="font-family:monospace;font-size:1.75mm;font-weight:800;line-height:1;">${codeEsc}</div>
+              </div>` : (note ? `<div style="font-size:1.85mm;color:#92400E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚠️ ${note}</div>` : "")}
+            </div>
+            ${showQr ? `<div style="width:14.5mm;height:14.5mm;flex-shrink:0;">${QR.toSvg(qrTxt, 1)}</div>` : ""}
+          </div>
+        </div>`;
+      }
+
+      const showBc = codeType === "both" || codeType === "barcode";
+      const showQr = codeType === "both" || codeType === "qr";
+      return `<div style="width:100%;height:100%;border:${2.5*s}px solid #0F172A;border-radius:${8*s}px;padding:${10*s}px;background:#fff;font-family:-apple-system,sans-serif;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;">
+        <div style="background:#0F172A;color:#FACC15;font-weight:900;font-size:${13*s}px;padding:${6*s}px ${10*s}px;border-radius:${5*s}px;display:flex;align-items:center;justify-content:space-between;gap:${6*s}px;">
+          <span>TEM CK SLL${shd ? ` • SHD: ${shd}` : ""}</span>
+          <span style="background:#DC2626;color:#FFFFFF;padding:${2*s}px ${8*s}px;border-radius:${4*s}px;font-size:${12.5*s}px;letter-spacing:0.5px;">KIỆN ${seqLabel}</span>
         </div>
-        <div style="display:flex;gap:${10*s}px;align-items:center;margin:${8*s}px 0;">
-          <div style="flex:1;font-size:${11.5*s}px;line-height:1.55;">
+        <div style="display:flex;gap:${10*s}px;align-items:center;margin:${6*s}px 0;">
+          <div style="flex:1;font-size:${11.5*s}px;line-height:1.5;">
             <div><b>TỪ:</b> ${from}</div>
             <div><b>ĐẾN:</b> <span style="color:#DC2626;font-weight:900;font-size:${13*s}px;">${to}</span></div>
+            ${shd ? `<div><b>SHD:</b> <span style="color:#1D4ED8;font-weight:900;">${shd}</span></div>` : ""}
             <div><b>NGƯỜI GỬI:</b> ${sender}</div>
             <div><b>SỐ LƯỢNG:</b> ${qty} • <b style="color:#1D4ED8;">Kiện ${seqLabel}</b></div>
           </div>
-          <div style="width:${66*s}px;height:${66*s}px;flex-shrink:0;">${QR.toSvg(qrTxt, 1)}</div>
+          ${showQr ? `<div style="width:${66*s}px;height:${66*s}px;flex-shrink:0;">${QR.toSvg(qrTxt, 1)}</div>` : ""}
         </div>
-        <div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:${10.5*s}px;font-weight:800;padding:${5*s}px ${8*s}px;border-radius:${5*s}px;text-align:center;">⚠️ ${note}</div>
+        ${showBc ? `<div style="text-align:center;margin:${2*s}px 0;"><div style="height:${34*s}px;max-width:${210*s}px;margin:0 auto;">${code128Svg(codeRaw)}</div><div style="font-family:monospace;font-weight:800;font-size:${10*s}px;letter-spacing:1px;">${codeEsc}</div></div>` : ""}
+        <div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;font-size:${10*s}px;font-weight:800;padding:${4*s}px ${8*s}px;border-radius:${5*s}px;text-align:center;">⚠️ ${note}</div>
       </div>`;
     }
     function renderParcelPreview() {
       const tot = getParcelTotal();
-      document.getElementById("parcelPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildParcelHtml(1, 1, tot)}</div>`;
+      const layout = Number(document.getElementById("pcLayout")?.value || "20");
+      if (layout === 20) {
+        document.getElementById("parcelPreview").innerHTML = `<div style="width:100%;aspect-ratio:98/27;max-width:340px;margin:0 auto;">${buildParcelHtml(1, 1, tot, true)}</div><div style="text-align:center;font-size:11px;color:#64748B;margin-top:6px;">Khổ gọn: <b>20 tem / 1 tờ A4 dọc</b> (2 cột × 10 hàng)</div>`;
+      } else {
+        document.getElementById("parcelPreview").innerHTML = `<div style="aspect-ratio:210/148;width:100%;">${buildParcelHtml(1, 1, tot, false)}</div>`;
+      }
       const btn = document.getElementById("btnPrintParcel");
       if (btn) {
         btn.textContent = tot > 1
-          ? `🖨️ In ${tot} Tem Kiện Hàng (1/${tot} → ${tot}/${tot})`
-          : "🖨️ In Tem Kiện Hàng (AirPrint A4)";
+          ? `🖨️ In ${tot} Tem CK SLL (1/${tot} → ${tot}/${tot})`
+          : "🖨️ In Tem CK SLL (AirPrint A4)";
       }
     }
     function printParcel() {
       const mode = document.getElementById("pcLayout").value;
-      const perPage = Number(mode) || 2;
+      const perPage = Number(mode) || 20;
       const total = getParcelTotal();
+      const is20 = perPage === 20;
       const scale = perPage === 1 ? 2.1 : perPage === 2 ? 1.5 : 1.0;
       const pages = [];
       for (let start = 1; start <= total; start += perPage) {
         const slots = [];
         for (let i = start; i < start + perPage; i++) {
-          if (i <= total) slots.push(buildParcelHtml(scale, i, total));
+          if (i <= total) slots.push(buildParcelHtml(scale, i, total, is20));
           else slots.push(`<div></div>`);
         }
-        if (perPage === 1) {
+        if (is20) {
+          pages.push(`<div class="print-page" style="padding:4.5mm 5mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,1fr);gap:2mm 3mm;box-sizing:border-box;">${slots.join("")}</div>`);
+        } else if (perPage === 1) {
           pages.push(`<div class="print-page" style="padding:12mm;">${slots[0]}</div>`);
         } else if (perPage === 2) {
           pages.push(`<div class="print-page" style="padding:8mm;display:grid;grid-template-rows:1fr 1fr;gap:6mm;">${slots.join("")}</div>`);
@@ -3636,32 +3783,6 @@ TRẢ CHẬM 0% LÃI SUẤT
         }
       }
       triggerAirPrint(pages.join(""));
-    }
-
-    // QR / Vạch Size
-    function renderQrSizePreview() {
-      const data = document.getElementById("qsData").value || "KT";
-      const title = escHtml(document.getElementById("qsTitle").value || "");
-      const sub = escHtml(document.getElementById("qsSub").value || "");
-      const mm = Math.max(25, Math.min(160, Number(document.getElementById("qsMm").value) || 70));
-      const box = state.qsType === "qr"
-        ? `<div style="width:150px;height:150px;margin:8px auto;">${QR.toSvg(data, 2)}</div>`
-        : `<div style="width:240px;height:74px;margin:10px auto;">${code128Svg(data)}</div><div style="font-family:monospace;font-weight:800;font-size:13px;">${escHtml(data)}</div>`;
-      document.getElementById("qsPreview").innerHTML = `<div style="font-weight:900;font-size:14px;">${title}</div>${box}<div style="font-size:11.5px;color:#475569;margin-top:6px;">${sub} • Khổ in: <b>${mm}mm</b></div>`;
-    }
-    function printQrSize() {
-      const data = document.getElementById("qsData").value || "KT";
-      const title = escHtml(document.getElementById("qsTitle").value || "");
-      const sub = escHtml(document.getElementById("qsSub").value || "");
-      const mm = Math.max(25, Math.min(160, Number(document.getElementById("qsMm").value) || 70));
-      const codeHtml = state.qsType === "qr"
-        ? `<div style="width:${mm}mm;height:${mm}mm;margin:6mm auto;">${QR.toSvg(data, 2)}</div>`
-        : `<div style="width:${mm}mm;height:${Math.round(mm*0.38)}mm;margin:6mm auto;">${code128Svg(data)}</div><div style="font-family:monospace;font-size:16px;font-weight:900;">${escHtml(data)}</div>`;
-      triggerAirPrint(`<div class="print-page" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15mm;text-align:center;font-family:-apple-system,sans-serif;">
-        <div style="font-size:22px;font-weight:900;margin-bottom:4mm;">${title}</div>
-        ${codeHtml}
-        <div style="font-size:14px;color:#334155;margin-top:4mm;max-width:160mm;">${sub}</div>
-      </div>`);
     }
 
     // =========================================================================
@@ -4903,7 +5024,7 @@ TRẢ CHẬM 0% LÃI SUẤT
 
     wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "poster"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "poster") renderSeasonalPoster(); });
     wireSubTabs("printSubTabs", ["tet", "freetext", "decor"], s => { if (s === "tet") renderTetUI(); if (s === "freetext") renderFreeTextPreview(); if (s === "decor") renderDecorPreview(); });
-    wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "qrsize", "audit"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "qrsize") renderQrSizePreview(); if (s === "audit") { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "flex"; renderAuditUI(); } });
+    wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "audit"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "audit") { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "flex"; renderAuditUI(); } });
     wireSubTabs("workSubTabs", ["a7", "installment", "cash", "alarm"], s => { if (s === "alarm") renderTasks(); });
 
     // Tab 1 events
@@ -4920,6 +5041,20 @@ TRẢ CHẬM 0% LÃI SUẤT
       renderStickerPreview();
     });
     ["stStore","stDate","stName","stOldPrice","stNewPrice","stExtraPrice","stBanner","stPromo","stBarcode"].forEach(id => document.getElementById(id).addEventListener("input", renderStickerPreview));
+    document.getElementById("stPromoDays")?.addEventListener("input", e => {
+      const days = parseInt(e.target.value, 10);
+      if (!isNaN(days) && days > 0 && days <= 365) {
+        const now = new Date();
+        const end = new Date(now.getTime() + days * 86400000);
+        const f = d => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+        const dateEl = document.getElementById("stDate");
+        if (dateEl) {
+          dateEl.value = `${f(now)} - ${f(end)}`;
+          dateEl.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+    });
+    document.getElementById("btnScanStBarcode")?.addEventListener("click", () => openUnifiedSplitCamera("stBarcode"));
     document.getElementById("stImgFile").addEventListener("change", e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const rd = new FileReader();
@@ -4960,9 +5095,33 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("btnClearOctLogo").addEventListener("click", () => { octLogoDataUrl = ""; octLogoImg = null; document.getElementById("octLogoFile").value = ""; renderOctPreview(); });
     document.getElementById("btnPrintOct").addEventListener("click", printOctagon);
 
-    // Bulk events
+    // Bulk events (In Giá Nhanh)
     document.getElementById("bulkInput").addEventListener("input", renderBulkList);
+    document.getElementById("bulkFilter")?.addEventListener("input", renderBulkList);
     document.getElementById("btnPrintBulk").addEventListener("click", printBulk);
+    document.getElementById("btnBulkExportTemplate")?.addEventListener("click", bulkExportTemplate);
+    document.getElementById("btnBulkImportExcel")?.addEventListener("click", () => document.getElementById("bulkExcelFile")?.click());
+    document.getElementById("bulkExcelFile")?.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) bulkHandleExcelFile(f);
+      e.target.value = "";
+    });
+    document.getElementById("btnBulkAddManual")?.addEventListener("click", () => {
+      const name = (document.getElementById("bulkAddName")?.value || "").trim();
+      if (!name) { showToast("Anh nhập Tên sản phẩm trước nhé!"); return; }
+      const oldP = (document.getElementById("bulkAddOld")?.value || "0").replace(/[^\d]/g, "") || "0";
+      const newP = (document.getElementById("bulkAddNew")?.value || oldP).replace(/[^\d]/g, "") || oldP;
+      const promo = (document.getElementById("bulkAddPromo")?.value || "").trim();
+      const qty = Math.max(1, Math.min(20, parseInt(document.getElementById("bulkAddQty")?.value || "1", 10) || 1));
+      const ta = document.getElementById("bulkInput");
+      const cur = (ta.value || "").trim();
+      const line = `${name} | ${oldP} | ${newP} | ${promo} | ${qty}`;
+      ta.value = cur ? cur + "\n" + line : line;
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+      ["bulkAddName","bulkAddOld","bulkAddNew","bulkAddPromo"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      document.getElementById("bulkAddQty").value = "1";
+      showToast(`Đã thêm "${name}" vào danh sách In Giá Nhanh!`);
+    });
 
     // Tab 2 events
     document.getElementById("fifoPaperChips").addEventListener("click", e => {
@@ -5215,7 +5374,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     const btnExportBackup = document.getElementById("btnExportBackupJson");
     if (btnExportBackup) {
       btnExportBackup.addEventListener("click", async () => {
-        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.35", exportedAt: new Date().toISOString(), data: {} };
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.37", exportedAt: new Date().toISOString(), data: {} };
         Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
         const jsonStr = JSON.stringify(payload, null, 2);
         const now = new Date();
@@ -5434,17 +5593,9 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("btnBcClear").addEventListener("click", () => { document.getElementById("bcInput").value = ""; renderBarcodePreview(); });
     document.getElementById("btnPrintBarcode").addEventListener("click", printBarcodes);
 
-    ["pcFrom","pcTo","pcSender","pcQty","pcNote","pcTotal"].forEach(id => document.getElementById(id)?.addEventListener("input", renderParcelPreview));
+    ["pcFrom","pcTo","pcShd","pcCode","pcSender","pcQty","pcNote","pcTotal"].forEach(id => document.getElementById(id)?.addEventListener("input", renderParcelPreview));
+    ["pcCodeType","pcLayout"].forEach(id => document.getElementById(id)?.addEventListener("change", renderParcelPreview));
     document.getElementById("btnPrintParcel").addEventListener("click", printParcel);
-
-    document.getElementById("qsTypeChips").addEventListener("click", e => {
-      const c = e.target.closest(".chip"); if (!c) return;
-      state.qsType = c.dataset.qstype; persist();
-      document.querySelectorAll("#qsTypeChips .chip").forEach(x => x.classList.toggle("active", x === c));
-      renderQrSizePreview();
-    });
-    ["qsData","qsTitle","qsMm","qsSub"].forEach(id => document.getElementById(id).addEventListener("input", renderQrSizePreview));
-    document.getElementById("btnPrintQrSize").addEventListener("click", printQrSize);
 
     // Tab 3 events
     document.getElementById("a7CompanyChips").addEventListener("click", e => {
@@ -6272,6 +6423,16 @@ TRẢ CHẬM 0% LÃI SUẤT
       if (code === auLastScan && now - auLastTime < 1500) return;
       auLastScan = code; auLastTime = now;
       auBeep();
+      if (auCamMode === "stBarcode") {
+        const inp = document.getElementById("stBarcode");
+        if (inp) {
+          inp.value = code;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        showToast("Đã quét mã SP: " + code);
+        auCloseSplitCam();
+        return;
+      }
       if (auCamMode === "batch") {
         const ta = document.getElementById("bcInput");
         if (ta) {
@@ -6752,8 +6913,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("bgPromoSz").value = state.bgPromoSz;
     document.querySelectorAll("#bgIconChips .chip").forEach(c => c.classList.toggle("active", c.dataset.bgicon === state.bgIcon));
     applyMuThemeUI();
-    document.querySelectorAll("#qsTypeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.qstype === state.qsType));
-    document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c.dataset.co === state.a7Company));
+        document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c.dataset.co === state.a7Company));
 
     updateLicenseUI();
     renderStickerPreview();
@@ -6765,8 +6925,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     renderBarcodePreview();
     renderParcelPreview();
     renderAuditUI();
-    renderQrSizePreview();
-    renderA7Preview();
+        renderA7Preview();
     initPviSelectors();
     buildCashRows();
     renderTasks();
