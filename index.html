@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.34 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.35 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.34</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.35</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -5215,7 +5215,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     const btnExportBackup = document.getElementById("btnExportBackupJson");
     if (btnExportBackup) {
       btnExportBackup.addEventListener("click", async () => {
-        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.34", exportedAt: new Date().toISOString(), data: {} };
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.35", exportedAt: new Date().toISOString(), data: {} };
         Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
         const jsonStr = JSON.stringify(payload, null, 2);
         const now = new Date();
@@ -5263,6 +5263,8 @@ TRẢ CHẬM 0% LÃI SUẤT
               return;
             }
             validKeys.forEach(k => { state[k] = src[k]; });
+            // Xóa bản nháp ô nhập cũ để không đè lên dữ liệu vừa khôi phục
+            try { localStorage.removeItem("ktpp_ios_form_drafts_v1"); } catch (e) {}
             persist();
             showToast("Khôi phục thành công! Đang tải lại...");
             setTimeout(() => location.reload(), 700);
@@ -7143,6 +7145,58 @@ TRẢ CHẬM 0% LÃI SUẤT
     }
 
     
+
+    // =========================================================================
+    // UNIVERSAL FORM AUTO-SAVE (giữ nguyên 100% nội dung đã nhập khi chuyển tab hoặc mở lại app)
+    // =========================================================================
+    (function initUniversalFormAutoSave() {
+      const DRAFT_KEY = "ktpp_ios_form_drafts_v1";
+      const EXCLUDE_IDS = new Set(["proKeyInput", "auSearch", "bcStockSearch", "auScanInput"]);
+      let drafts = {};
+      try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}") || {}; } catch (e) { drafts = {}; }
+
+      // 1. Restore saved input / textarea / select values across all tabs
+      Object.keys(drafts).forEach(id => {
+        if (EXCLUDE_IDS.has(id)) return;
+        const el = document.getElementById(id);
+        if (!el) return;
+        const tag = (el.tagName || "").toUpperCase();
+        const type = (el.type || "").toLowerCase();
+        if (type === "file" || type === "button" || type === "submit") return;
+        if (type === "checkbox" || type === "radio") {
+          el.checked = !!drafts[id];
+        } else if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          el.value = drafts[id];
+        }
+      });
+
+      // Trigger preview refreshes after restore
+      try { if (typeof renderBgPreview === "function") renderBgPreview(); } catch (e) {}
+      try { if (typeof renderOctPreview === "function") renderOctPreview(); } catch (e) {}
+      try { if (typeof renderSeasonalPoster === "function") renderSeasonalPoster(); } catch (e) {}
+      try { if (typeof renderFreetextPreview === "function") renderFreetextPreview(); } catch (e) {}
+      try { if (typeof renderBarcodePreview === "function") renderBarcodePreview(); } catch (e) {}
+      try { if (typeof renderA7Preview === "function") renderA7Preview(); } catch (e) {}
+      try { if (typeof renderPkgPreview === "function") renderPkgPreview(); } catch (e) {}
+      try { if (typeof renderQuickQrPreview === "function") renderQuickQrPreview(); } catch (e) {}
+
+      // 2. Auto-save on any input or change event across the entire app
+      let saveTimer = null;
+      function saveEl(el) {
+        if (!el || !el.id || EXCLUDE_IDS.has(el.id)) return;
+        const tag = (el.tagName || "").toUpperCase();
+        const type = (el.type || "").toLowerCase();
+        if (type === "file" || type === "button" || type === "submit") return;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") return;
+        drafts[el.id] = (type === "checkbox" || type === "radio") ? !!el.checked : el.value;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch (e) {}
+        }, 120);
+      }
+      document.addEventListener("input", e => saveEl(e.target), true);
+      document.addEventListener("change", e => saveEl(e.target), true);
+    })();
   })();
   </script>
 </body>
