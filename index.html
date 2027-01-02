@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.47 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.48 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.47</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.48</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -1132,10 +1132,22 @@ TRẢ CHẬM 0% LÃI SUẤT
                 <span id="bcStockSummary" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 dòng</span>
               </div>
               <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
-                Tự đọc <b>Mã ST, Mã SP, Tên SP, IMEI, Trạng thái</b>. Có IMEI tự ưu tiên tạo QR bằng IMEI.
+                Đủ 3 cách: <b>Quét Camera</b>, <b>Nhập tay</b> hoặc <b>Nhập & lọc Excel (.xlsx/.csv)</b>. Có IMEI tự ưu tiên tạo QR bằng IMEI.
               </div>
-              <button type="button" id="btnBcStockExcel" class="btn btn-primary" style="width:100%;background:#15803D;">📊 Nhập File Báo Cáo Tồn Excel (.xlsx / .csv)</button>
+              <div class="grid-2">
+                <button type="button" id="btnBcStockCam" class="btn btn-primary btn-sm" style="width:100%;padding:10px 8px;">📷 Quét Camera (Bíp)</button>
+                <button type="button" id="btnBcStockExcel" class="btn btn-outline btn-sm" style="width:100%;padding:10px 8px;border-color:#15803D;color:#15803D;">📊 Nhập & Lọc Excel</button>
+              </div>
               <input type="file" id="bcStockExcelFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+              <div class="mt-8">
+                <label class="field-label">Nhập tay Mã SP / IMEI (hoặc Mã | Tên SP, mỗi dòng 1 mã)</label>
+                <textarea id="bcStockManualInput" style="min-height:60px;" placeholder="VD: 358912094512301 | Máy giặt Samsung"></textarea>
+              </div>
+              <div style="display:grid;grid-template-columns:1.1fr 1fr 0.9fr;gap:6px;" class="mt-6">
+                <button type="button" id="btnBcStockAddManual" class="btn btn-primary btn-sm" style="width:100%;padding:8px 4px;">+ Thêm mã</button>
+                <button type="button" id="btnBcStockDedup" class="btn btn-soft btn-sm" style="width:100%;padding:8px 4px;">Lọc trùng</button>
+                <button type="button" id="btnBcStockClear" class="btn btn-danger-soft btn-sm" style="width:100%;padding:8px 4px;">Xóa hết</button>
+              </div>
               <div id="bcStockStatusWrap" style="display:none;margin-top:8px;">
                 <label class="field-label">Chọn nhóm Trạng thái sản phẩm cần in (chọn 1 hoặc nhiều)</label>
                 <div class="chip-row" id="bcStockStatusChips"></div>
@@ -1186,10 +1198,12 @@ TRẢ CHẬM 0% LÃI SUẤT
               <label class="field-label">Danh sách IMEI / Serial / Mã SP (mỗi dòng 1 mã)</label>
               <textarea id="bcInput"></textarea>
             </div>
-            <div class="grid-2 mt-8">
-              <button type="button" id="btnBcSample" class="btn btn-soft btn-sm" style="width:100%;">Điền 6 mã mẫu</button>
-              <button type="button" id="btnBcClear" class="btn btn-danger-soft btn-sm" style="width:100%;">Xóa danh sách</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;" class="mt-8">
+              <button type="button" id="btnBcSample" class="btn btn-soft btn-sm" style="width:100%;padding:8px 4px;">6 mã mẫu</button>
+              <button type="button" id="btnBcDedup" class="btn btn-soft btn-sm" style="width:100%;padding:8px 4px;">Lọc trùng</button>
+              <button type="button" id="btnBcClear" class="btn btn-danger-soft btn-sm" style="width:100%;padding:8px 4px;">Xóa hết</button>
             </div>
+            <div id="bcTomyTableWrap" class="mt-8"></div>
             <div class="info-box mt-8">
               Căn lề Tomy: X=<b id="bcCalX">0</b>mm, Y=<b id="bcCalY">0</b>mm (<span id="bcFeedLabel">Nạp giữa khay Brother</span>). <span id="bcSpecNote">Đặt tờ Tomy 105 chiều dọc (6×5), chọn <b>A4 đứng</b>.</span>
             </div>
@@ -4781,6 +4795,51 @@ TRẢ CHẬM 0% LÃI SUẤT
       document.getElementById("bcCountBadge").textContent = `${codes.length} mã (${Math.max(1, Math.ceil(codes.length / cap))} tờ)`;
       const scale = 310 / 793.7;
       document.getElementById("bcPreview").innerHTML = `<div style="width:310px;height:${Math.round(1122.5*scale)}px;overflow:hidden;position:relative;"><div style="transform:scale(${scale});transform-origin:top left;">${buildBarcodePageHtml(codes.slice(0, cap), true)}</div></div>`;
+      const tblWrap = document.getElementById("bcTomyTableWrap");
+      if (tblWrap) {
+        if (!codes.length) {
+          tblWrap.innerHTML = "";
+        } else {
+          const previewRows = codes.slice(0, 40);
+          const isQr = state.bcType === "qr";
+          const rowsHtml = previewRows.map((rawEntry, idx) => {
+            const pIdx = rawEntry.indexOf("|");
+            const code = (pIdx >= 0 ? rawEntry.slice(0, pIdx) : rawEntry).trim();
+            const prodName = pIdx >= 0 ? rawEntry.slice(pIdx + 1).trim() : "";
+            const bg = idx % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+            const thumb = isQr
+              ? `<div style="width:34px;height:34px;margin:0 auto;">${QR.toSvg(code, 1)}</div>`
+              : `<div style="width:66px;height:24px;margin:0 auto;">${code128Svg(code)}</div>`;
+            return `<tr style="background:${bg};border-top:1px solid #E2E8F0;">
+              <td style="padding:6px 4px;text-align:center;font-size:11px;font-weight:700;color:#64748B;width:30px;">${idx + 1}</td>
+              <td style="padding:6px 6px;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <div style="font-family:monospace;font-size:11.5px;font-weight:800;color:#0F172A;overflow:hidden;text-overflow:ellipsis;">${escHtml(code)}</div>
+                ${prodName ? `<div style="font-size:10.5px;color:#475569;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${escHtml(prodName)}</div>` : ""}
+              </td>
+              <td style="padding:4px;text-align:center;width:${isQr ? 44 : 74}px;">${thumb}</td>
+              <td style="padding:4px;text-align:center;width:28px;">
+                <button type="button" data-deltomyidx="${idx}" style="background:none;border:none;color:#DC2626;font-size:15px;font-weight:900;cursor:pointer;padding:2px 4px;">✕</button>
+              </td>
+            </tr>`;
+          }).join("");
+          const moreNote = codes.length > 40
+            ? `<div style="font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;text-align:center;padding:7px;border-top:1px solid #E2E8F0;">... và còn ${codes.length - 40} mã nữa (sẽ in đủ 100% ${codes.length} mã)</div>`
+            : "";
+          tblWrap.innerHTML = `<div style="border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff;">
+            <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+              <thead>
+                <tr style="background:#F1F5F9;">
+                  <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:30px;text-align:center;">STT</th>
+                  <th style="padding:7px 6px;font-size:10.5px;font-weight:800;color:#0F172A;text-align:left;">Mã Vạch / QR & Tên SP</th>
+                  <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:${isQr ? 44 : 74}px;text-align:center;">${isQr ? "QR" : "Mã"}</th>
+                  <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:28px;text-align:center;">Xóa</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>${moreNote}
+          </div>`;
+        }
+      }
     }
     function printBarcodes() {
       const codes = parseBarcodeLines(), spec = getBcSpec(), cap = spec.cols * spec.rows;
@@ -6864,6 +6923,31 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("bcInput").addEventListener("input", renderBarcodePreview);
     document.getElementById("btnBcSample").addEventListener("click", () => { document.getElementById("bcInput").value = "358912094512301\n358912094512302\n358912094512303\nSN-LAP-ASUS-001\nSN-LAP-DELL-002\nSN-LAP-HP-003"; renderBarcodePreview(); });
     document.getElementById("btnBcClear").addEventListener("click", () => { document.getElementById("bcInput").value = ""; tomyAllFilteredCodes = []; tomyExcelItems = []; tomySelectedStatuses.clear(); const w = document.getElementById("tomyExcelFilterWrap"); if (w) w.style.display = "none"; renderBarcodePreview(); });
+    document.getElementById("btnBcDedup")?.addEventListener("click", () => {
+      const unique = Array.from(new Set(parseBarcodeLines()));
+      if (tomyAllFilteredCodes.length) {
+        tomyAllFilteredCodes = unique;
+        document.getElementById("bcInput").value = "";
+      } else {
+        document.getElementById("bcInput").value = unique.join("\n");
+      }
+      renderBarcodePreview();
+      showToast(`Còn ${unique.length} mã không trùng!`);
+    });
+    document.getElementById("bcTomyTableWrap")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-deltomyidx]"); if (!btn) return;
+      const idx = parseInt(btn.dataset.deltomyidx, 10);
+      if (isNaN(idx)) return;
+      if (idx < tomyAllFilteredCodes.length) {
+        tomyAllFilteredCodes.splice(idx, 1);
+      } else {
+        const mIdx = idx - tomyAllFilteredCodes.length;
+        const ta = document.getElementById("bcInput");
+        const arr = (ta.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (mIdx >= 0 && mIdx < arr.length) { arr.splice(mIdx, 1); ta.value = arr.join("\n"); }
+      }
+      renderBarcodePreview();
+    });
     document.getElementById("btnPrintBarcode").addEventListener("click", printBarcodes);
 
     ["pcFrom","pcTo","pcShd","pcCode","pcSender","pcQty","pcNote","pcTotal"].forEach(id => document.getElementById(id)?.addEventListener("input", renderParcelPreview));
@@ -7763,6 +7847,17 @@ TRẢ CHẬM 0% LÃI SUẤT
         activateProKey();
         return;
       }
+      if (auCamMode === "stockqr") {
+        const item = bcMakeManualStockItem(code);
+        if (item) {
+          bcStockItems.unshift(item);
+          renderBcStockList();
+        }
+        auUpdateCamFeed({ code, title: "Đã thêm vào Bảng QR Kiểm Kê", badge: "ĐÃ QUÉT", fg: "#15803D", bg: "#DCFCE7" });
+        const prog = document.getElementById("auCamProgBadge");
+        if (prog) prog.textContent = `Đã quét: ${auCamLogs.length} mã`;
+        return;
+      }
       if (auCamMode === "batch") {
         const ta = document.getElementById("bcInput");
         if (ta) {
@@ -8192,18 +8287,39 @@ TRẢ CHẬM 0% LÃI SUẤT
         return;
       }
       const preview = list.slice(0, 40);
-      box.innerHTML = preview.map((it, idx) => {
+      const rowsHtml = preview.map((it, idx) => {
         const qv = auQrVal(it);
-        const meta = [it.storeCode ? `Mã ST: ${escHtml(it.storeCode)}` : "", it.productStatus ? escHtml(it.productStatus) : "", (it.hasImei && it.sku) ? `Mã SP: ${escHtml(it.sku)}` : ""].filter(Boolean).join(" • ");
-        return `<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:6px;background:#fff;">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:12px;font-weight:800;color:#0F172A;line-height:1.3;">${idx + 1}. ${escHtml(it.name || it.sku)}</div>
-            ${meta ? `<div style="font-size:10.5px;color:#475569;margin-top:2px;">${meta}</div>` : ""}
-            <div style="font-size:11px;font-family:monospace;font-weight:900;color:${it.hasImei ? "#1D4ED8" : "#0F172A"};margin-top:2px;">${it.hasImei ? "QR IMEI" : "QR MÃ SP"}: ${escHtml(qv)}</div>
-          </div>
-          <div style="width:52px;height:52px;flex-shrink:0;">${QR.toSvg(qv, 1)}</div>
-        </div>`;
-      }).join("") + (list.length > 40 ? `<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:6px;">... và còn ${list.length - 40} dòng nữa (sẽ in đầy đủ khi bấm In A4)</div>` : "");
+        const bg = idx % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+        const meta = [it.productStatus ? escHtml(it.productStatus) : "", (it.hasImei && it.sku) ? `SKU: ${escHtml(it.sku)}` : ""].filter(Boolean).join(" • ");
+        return `<tr style="background:${bg};border-top:1px solid #E2E8F0;">
+          <td style="padding:6px 4px;text-align:center;font-size:11px;font-weight:700;color:#64748B;width:30px;">${idx + 1}</td>
+          <td style="padding:6px 6px;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <div style="font-family:monospace;font-size:11.5px;font-weight:800;color:${it.hasImei ? "#1D4ED8" : "#0F172A"};overflow:hidden;text-overflow:ellipsis;">${escHtml(qv)}</div>
+            <div style="font-size:11px;color:#0F172A;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${escHtml(it.name || it.sku)}</div>
+            ${meta ? `<div style="font-size:9.5px;color:#64748B;overflow:hidden;text-overflow:ellipsis;">${meta}</div>` : ""}
+          </td>
+          <td style="padding:4px;text-align:center;width:44px;"><div style="width:36px;height:36px;margin:0 auto;">${QR.toSvg(qv, 1)}</div></td>
+          <td style="padding:4px;text-align:center;width:28px;">
+            <button type="button" data-delstockid="${escHtml(it.id)}" style="background:none;border:none;color:#DC2626;font-size:15px;font-weight:900;cursor:pointer;padding:2px 4px;">✕</button>
+          </td>
+        </tr>`;
+      }).join("");
+      const moreNote = list.length > 40
+        ? `<div style="font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;text-align:center;padding:7px;border-top:1px solid #E2E8F0;">... và còn ${list.length - 40} dòng nữa (sẽ in đủ 100% ${list.length} SP khi bấm In A4)</div>`
+        : "";
+      box.innerHTML = `<div style="border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff;">
+        <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+          <thead>
+            <tr style="background:#F1F5F9;">
+              <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:30px;text-align:center;">STT</th>
+              <th style="padding:7px 6px;font-size:10.5px;font-weight:800;color:#0F172A;text-align:left;">Mã SP / IMEI & Tên SP</th>
+              <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:44px;text-align:center;">QR</th>
+              <th style="padding:7px 4px;font-size:10.5px;font-weight:800;color:#0F172A;width:28px;text-align:center;">Xóa</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>${moreNote}
+      </div>`;
     }
     document.getElementById("bcStockStatusChips")?.addEventListener("click", e => {
       const c = e.target.closest("[data-bcst]"); if (!c) return;
@@ -8229,6 +8345,60 @@ TRẢ CHẬM 0% LÃI SUẤT
       if (tw) tw.style.display = m === "tomy" ? "block" : "none";
       if (m === "stockqr") renderBcStockList();
     });
+    function bcMakeManualStockItem(rawLine) {
+      const clean = String(rawLine || "").trim();
+      if (!clean) return null;
+      const pIdx = clean.indexOf("|");
+      const codePart = (pIdx >= 0 ? clean.slice(0, pIdx) : clean).trim();
+      const namePart = (pIdx >= 0 ? clean.slice(pIdx + 1) : "").trim();
+      if (!codePart) return null;
+      const looksImei = /^\d{14,16}$/.test(codePart);
+      return {
+        id: "st_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        sku: looksImei ? "" : codePart,
+        imei: looksImei ? codePart : "",
+        name: namePart || (looksImei ? "Máy " + codePart : "SP " + codePart),
+        hasImei: looksImei,
+        expected: 1,
+        actual: 1,
+        storeCode: "",
+        productStatus: ""
+      };
+    }
+    document.getElementById("btnBcStockCam")?.addEventListener("click", () => openUnifiedSplitCamera("stockqr"));
+    document.getElementById("btnBcStockAddManual")?.addEventListener("click", () => {
+      const ta = document.getElementById("bcStockManualInput");
+      const lines = (ta?.value || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const added = lines.map(bcMakeManualStockItem).filter(Boolean);
+      if (!added.length) { showToast("Hãy nhập ít nhất 1 mã SP hoặc IMEI!"); return; }
+      bcStockItems = added.concat(bcStockItems);
+      if (ta) ta.value = "";
+      renderBcStockList();
+      showToast(`Đã thêm ${added.length} mã vào bảng QR kiểm kê!`);
+    });
+    document.getElementById("btnBcStockDedup")?.addEventListener("click", () => {
+      const seen = new Set();
+      bcStockItems = bcStockItems.filter(it => {
+        const k = auQrVal(it).toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      });
+      renderBcStockList();
+      showToast(`Còn ${bcStockItems.length} mã không trùng!`);
+    });
+    document.getElementById("btnBcStockClear")?.addEventListener("click", () => {
+      bcStockItems = [];
+      bcSelectedStatuses.clear();
+      const s = document.getElementById("bcStockSearch"); if (s) s.value = "";
+      const ta = document.getElementById("bcStockManualInput"); if (ta) ta.value = "";
+      renderBcStockList();
+    });
+    document.getElementById("bcStockList")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-delstockid]"); if (!btn) return;
+      const id = btn.dataset.delstockid;
+      bcStockItems = bcStockItems.filter(it => String(it.id) !== String(id));
+      renderBcStockList();
+    });
     document.getElementById("btnBcStockExcel")?.addEventListener("click", () => document.getElementById("bcStockExcelFile")?.click());
     document.getElementById("bcStockExcelFile")?.addEventListener("change", e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -8236,7 +8406,13 @@ TRẢ CHẬM 0% LÃI SUẤT
       const rd = new FileReader();
       rd.onload = ev => {
         try {
-          const parsed = auParseWorkbookToItems(ev.target.result);
+          let parsed = auParseWorkbookToItems(ev.target.result);
+          if (!parsed.length) {
+            const wb = window.XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }).map(r => r.map(c => String(c ?? "").trim()));
+            parsed = rows.map(r => r[0]).filter(Boolean).map(bcMakeManualStockItem).filter(Boolean);
+          }
           if (!parsed.length) { showToast("Không tìm thấy dữ liệu trong file Excel!"); return; }
           bcStockItems = parsed;
           bcSelectedStatuses.clear();
