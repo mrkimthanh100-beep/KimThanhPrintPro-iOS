@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.44 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.45 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.44</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.45</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -529,9 +529,15 @@
               <div>
                 <label class="field-label">Khổ giấy in (AirPrint)</label>
                 <select id="stLayout">
-                  <option value="A4">1 Bảng / Tờ A4 Đứng</option>
-                  <option value="A5" selected>2 Bảng A5 / Tờ A4</option>
-                  <option value="A6">4 Bảng A6 / Tờ A4</option>
+                  <option value="A4">1 Popup A4 / tờ</option>
+                  <option value="A5" selected>2 Tem A5 Ngang / A4</option>
+                  <option value="A5_V">2 Tem A5 Đứng / A4 Ngang</option>
+                  <option value="A6">4 Tem A6 / A4 (2×2)</option>
+                  <option value="6">6 Tem A7 / A4 (2×3)</option>
+                  <option value="8">8 Tem / A4 (2×4)</option>
+                  <option value="9">9 Tem / A4 (3×3)</option>
+                  <option value="12">12 Tem / A4 (3×4)</option>
+                  <option value="16">16 Tem / A4 (4×4)</option>
                 </select>
               </div>
               <div>
@@ -641,9 +647,10 @@
                 <label class="field-label">Số tem Bát Giác / tờ A4</label>
                 <select id="octCount">
                   <option value="1">1 Bát Giác lớn / A4</option>
-                  <option value="2">2 Bát Giác / A4</option>
+                  <option value="2">2 Bát Giác vừa / A4</option>
                   <option value="4" selected>4 Bát Giác / A4 (2×2)</option>
-                  <option value="6">6 Bát Giác / A4 (2×3)</option>
+                  <option value="6">6 Bát Giác nhỏ / A4 (2×3)</option>
+                  <option value="8">8 Bát Giác Mini / A4 (2×4)</option>
                   <option value="9">9 Bát Giác / A4 (3×3)</option>
                 </select>
               </div>
@@ -716,13 +723,20 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               <div>
                 <label class="field-label">Số bảng / tờ A4</label>
                 <select id="bulkPerPage">
-                  <option value="2">2 bảng A5 / tờ A4</option>
-                  <option value="4" selected>4 bảng A6 / tờ A4</option>
-                  <option value="1">1 bảng A4 / tờ</option>
+                  <option value="A4">1 Popup A4 / tờ</option>
+                  <option value="A5">2 Tem A5 Ngang / A4</option>
+                  <option value="A5_V">2 Tem A5 Đứng / A4 Ngang</option>
+                  <option value="A6" selected>4 Tem A6 / A4 (2×2)</option>
+                  <option value="6">6 Tem A7 / A4 (2×3)</option>
+                  <option value="8">8 Tem / A4 (2×4)</option>
+                  <option value="9">9 Tem / A4 (3×3)</option>
+                  <option value="12">12 Tem / A4 (3×4)</option>
+                  <option value="16">16 Tem / A4 (4×4)</option>
                 </select>
               </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button type="button" id="btnPrintBulk" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Nhanh A4</button>
+              <div style="display:flex;gap:6px;align-items:flex-end;">
+                <button type="button" id="btnPreviewBulk" class="btn btn-soft" style="padding:10px;width:auto;white-space:nowrap;">👁️ Xem A4</button>
+                <button type="button" id="btnPrintBulk" class="btn btn-primary" style="padding:10px;flex:1;">🖨️ In A4</button>
               </div>
             </div>
           </div>
@@ -781,6 +795,24 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
                 <button type="button" class="chip active" data-evkind="bg">🏷️ Bảng Giá Chuẩn</button>
                 <button type="button" class="chip" data-evkind="oct">🛑 Sticker Bát Giác (5 kiểu)</button>
               </div>
+              <div id="evBgConfigWrap" style="margin-top:8px;">
+                <div class="chip-row" id="evBgStyleChips" style="margin:0 0 6px 0;">
+                  <button type="button" class="chip active" data-evbgstyle="giacheo">Giá Chéo</button>
+                  <button type="button" class="chip" data-evbgstyle="samtet">Sắm Tết X2</button>
+                  <button type="button" class="chip" data-evbgstyle="baogia">Trả Chậm &amp; Bao Giá</button>
+                  <button type="button" class="chip" data-evbgstyle="tang3">3 Tầng Giá</button>
+                  <button type="button" class="chip" data-evbgstyle="phieuqua">Phiếu Quà</button>
+                  <button type="button" class="chip" data-evbgstyle="tragop0">Trả Chậm 0%</button>
+                  <button type="button" class="chip" data-evbgstyle="popup">Popup Đồ Họa</button>
+                </div>
+                <div class="chip-row" id="evBgThemeChips" style="margin:0;">
+                  <button type="button" class="chip active" data-evbgtheme="bw">🖨️ Đen Trắng (Laser)</button>
+                  <button type="button" class="chip" data-evbgtheme="blue">Xanh Hiện Đại</button>
+                  <button type="button" class="chip" data-evbgtheme="red">Đỏ Vàng Tết</button>
+                  <button type="button" class="chip" data-evbgtheme="orange">Cam Flash Sale</button>
+                  <button type="button" class="chip" data-evbgtheme="green">Xanh Siêu Thị</button>
+                </div>
+              </div>
               <div id="evOctConfigWrap" style="display:none;margin-top:8px;">
                 <div class="chip-row" id="evOctModelChips" style="margin:0 0 6px 0;">
                   <button type="button" class="chip active" data-evoct="pct">Phần Trăm (-00%)</button>
@@ -817,16 +849,27 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
 
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Số bảng / tờ A4</label>
+                <label class="field-label">Cỡ tem / trang A4</label>
                 <select id="evPerPage">
-                  <option value="2">2 bảng A5 / tờ A4</option>
-                  <option value="4" selected>4 bảng A6 / tờ A4</option>
-                  <option value="1">1 bảng A4 / tờ</option>
+                  <option value="A4">1 Popup A4 / tờ</option>
+                  <option value="A5">2 Tem A5 Ngang / A4</option>
+                  <option value="A5_V">2 Tem A5 Đứng / A4 Ngang</option>
+                  <option value="A6" selected>4 Tem A6 / A4 (2×2)</option>
+                  <option value="6">6 Tem A7 / A4 (2×3)</option>
+                  <option value="8">8 Tem / A4 (2×4)</option>
+                  <option value="9">9 Tem / A4 (3×3)</option>
+                  <option value="12">12 Tem / A4 (3×4)</option>
+                  <option value="16">16 Tem / A4 (4×4)</option>
                 </select>
               </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button type="button" id="btnPrintEvent" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Event A4</button>
+              <div>
+                <label class="field-label">Bắt đầu từ Ô số</label>
+                <input type="number" id="evStartSlot" min="1" max="16" value="1" inputmode="numeric" style="text-align:center;" />
               </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <button type="button" id="btnPreviewEvent" class="btn btn-outline" style="padding:10px;">👁️ Xem Trước A4</button>
+              <button type="button" id="btnPrintEvent" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Event A4</button>
             </div>
           </div>
         </div>
@@ -1932,6 +1975,28 @@ TRẢ CHẬM 0% LÃI SUẤT
       </label>
       <button type="button" id="btnWelcomeStart" class="btn btn-primary" style="margin-bottom:8px;">Bắt đầu làm việc ngay</button>
       <button type="button" id="btnWelcomeToPro" class="btn btn-soft">☕ Mời Thành 2 ly Cf • Xem gói PRO</button>
+    </div>
+  </div>
+
+  <!-- Live A4 Preview Modal (giống Android Xem Trước A4) -->
+  <div id="a4PreviewModal" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div id="a4PreviewTitle" style="font-size:14.5px;font-weight:900;color:#0F172A;">Xem Trước Trang In A4</div>
+        <button type="button" id="btnCloseA4Preview" class="btn btn-soft btn-sm">Đóng</button>
+      </div>
+      <div style="background:#F1F5F9;border:1px solid var(--border);border-radius:10px;padding:8px;text-align:center;max-height:58vh;overflow:auto;">
+        <img id="a4PreviewImg" alt="Xem trước trang A4" style="max-width:100%;height:auto;border-radius:6px;box-shadow:0 4px 14px rgba(15,23,42,0.14);background:#fff;display:block;margin:0 auto;" />
+      </div>
+      <div id="a4PreviewPager" style="display:none;justify-content:space-between;align-items:center;margin-top:8px;">
+        <button type="button" id="btnA4Prev" class="btn btn-soft btn-sm">← Trang trước</button>
+        <span id="a4PreviewPageLbl" style="font-size:12px;font-weight:800;color:#0F172A;">Trang 1 / 1</span>
+        <button type="button" id="btnA4Next" class="btn btn-soft btn-sm">Trang sau →</button>
+      </div>
+      <div class="grid-2 mt-10">
+        <button type="button" id="btnA4PreviewClose2" class="btn btn-soft">Đóng</button>
+        <button type="button" id="btnA4PreviewPrint" class="btn btn-primary">🖨️ In Ngay (AirPrint)</button>
+      </div>
     </div>
   </div>
 
@@ -3254,37 +3319,86 @@ TRẢ CHẬM 0% LÃI SUẤT
         </div>`).join("");
     }
 
-    function buildBgPrintCanvases(items, layout) {
-      const perPage = layout === "A4" ? 1 : layout === "A5" ? 2 : 4;
+    function getBgLayoutGrid(layout) {
+      const map = {
+        "A4":   { cols: 1, rows: 1, landscape: false },
+        "1":    { cols: 1, rows: 1, landscape: false },
+        "A5":   { cols: 1, rows: 2, landscape: false },
+        "2":    { cols: 1, rows: 2, landscape: false },
+        "A5_V": { cols: 2, rows: 1, landscape: true  },
+        "A6":   { cols: 2, rows: 2, landscape: false },
+        "4":    { cols: 2, rows: 2, landscape: false },
+        "6":    { cols: 2, rows: 3, landscape: false },
+        "8":    { cols: 2, rows: 4, landscape: false },
+        "9":    { cols: 3, rows: 3, landscape: false },
+        "12":   { cols: 3, rows: 4, landscape: false },
+        "16":   { cols: 4, rows: 4, landscape: false }
+      };
+      return map[String(layout || "A6")] || { cols: 2, rows: 2, landscape: false };
+    }
+
+    function buildBgPrintCanvases(items, layout, startSlot) {
+      const grid = getBgLayoutGrid(layout);
+      const perPage = grid.cols * grid.rows;
+      const offset = Math.max(0, Math.min(perPage - 1, (parseInt(startSlot, 10) || 1) - 1));
+      const slots = Array(offset).fill(null).concat(items);
       const canvases = [];
-      const PW = 1654, PH = 2339, pad = 48, gap = 36;
-      for (let i = 0; i < items.length; i += perPage) {
-        const chunk = items.slice(i, i + perPage);
+      const PW = grid.landscape ? 2339 : 1654;
+      const PH = grid.landscape ? 1654 : 2339;
+      const pad = perPage >= 12 ? 32 : 44;
+      const gap = perPage >= 12 ? 18 : 28;
+      const cw = (PW - pad * 2 - gap * (grid.cols - 1)) / grid.cols;
+      const ch = (PH - pad * 2 - gap * (grid.rows - 1)) / grid.rows;
+      for (let i = 0; i < slots.length; i += perPage) {
+        const chunk = slots.slice(i, i + perPage);
         const cv = document.createElement("canvas");
         cv.width = PW; cv.height = PH;
         const ctx = cv.getContext("2d");
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, PW, PH);
-        if (layout === "A4") {
-          drawBgCardOnCanvas(ctx, pad, pad, PW - pad * 2, PH - pad * 2, chunk[0]);
-        } else if (layout === "A5") {
-          const cw = PW - pad * 2, ch = (PH - pad * 2 - gap) / 2;
-          chunk.forEach((it, idx) => drawBgCardOnCanvas(ctx, pad, pad + idx * (ch + gap), cw, ch, it));
-        } else {
-          const cw = (PW - pad * 2 - gap) / 2, ch = (PH - pad * 2 - gap) / 2;
-          chunk.forEach((it, idx) => {
-            const r = Math.floor(idx / 2), c = idx % 2;
-            drawBgCardOnCanvas(ctx, pad + c * (cw + gap), pad + r * (ch + gap), cw, ch, it);
-          });
-        }
+        chunk.forEach((it, idx) => {
+          if (!it) return;
+          const r = Math.floor(idx / grid.cols), c = idx % grid.cols;
+          drawBgCardOnCanvas(ctx, pad + c * (cw + gap), pad + r * (ch + gap), cw, ch, it);
+        });
         canvases.push(cv);
       }
       return canvases;
     }
 
+    let a4PreviewCanvases = [];
+    let a4PreviewIdx = 0;
+    let a4PreviewPdfName = "KimThanh_A4.pdf";
+    function openA4PreviewModal(canvases, title, pdfName) {
+      if (!canvases || !canvases.length) { showToast("Chưa có trang nào để xem trước!"); return; }
+      a4PreviewCanvases = canvases;
+      a4PreviewIdx = 0;
+      a4PreviewPdfName = pdfName || "KimThanh_A4.pdf";
+      const tEl = document.getElementById("a4PreviewTitle");
+      if (tEl) tEl.textContent = title || "Xem Trước Trang In A4";
+      renderA4PreviewPage();
+      document.getElementById("a4PreviewModal")?.classList.add("open");
+    }
+    function renderA4PreviewPage() {
+      const total = a4PreviewCanvases.length;
+      if (!total) return;
+      a4PreviewIdx = Math.max(0, Math.min(total - 1, a4PreviewIdx));
+      const img = document.getElementById("a4PreviewImg");
+      if (img) img.src = a4PreviewCanvases[a4PreviewIdx].toDataURL("image/jpeg", 0.86);
+      const pager = document.getElementById("a4PreviewPager");
+      if (pager) pager.style.display = total > 1 ? "flex" : "none";
+      const lbl = document.getElementById("a4PreviewPageLbl");
+      if (lbl) lbl.textContent = `Trang ${a4PreviewIdx + 1} / ${total}`;
+      const prev = document.getElementById("btnA4Prev");
+      const next = document.getElementById("btnA4Next");
+      if (prev) prev.disabled = a4PreviewIdx <= 0;
+      if (next) next.disabled = a4PreviewIdx >= total - 1;
+    }
+
     function printSticker() {
       const layout = document.getElementById("stLayout").value;
-      const perPage = layout === "A4" ? 1 : layout === "A5" ? 2 : 4;
+      const g = getBgLayoutGrid(layout);
+      const perPage = g.cols * g.rows;
       const cur = currentBgData();
       const items = Array.from({ length: perPage }, () => cur);
       const canvases = buildBgPrintCanvases(items, layout);
@@ -3509,27 +3623,32 @@ TRẢ CHẬM 0% LÃI SUẤT
         </div>`).join("");
     }
 
-    function buildOctPrintCanvases(items, perPage) {
+    function buildOctPrintCanvases(items, perPage, startSlot) {
       const cfg = {
         1: { cols: 1, rows: 1 },
         2: { cols: 1, rows: 2 },
         4: { cols: 2, rows: 2 },
         6: { cols: 2, rows: 3 },
+        8: { cols: 2, rows: 4 },
         9: { cols: 3, rows: 3 }
-      }[perPage] || { cols: 2, rows: 2 };
+      }[Number(perPage) || 4] || { cols: 2, rows: 2 };
+      const pp = cfg.cols * cfg.rows;
+      const offset = Math.max(0, Math.min(pp - 1, (parseInt(startSlot, 10) || 1) - 1));
+      const slots = Array(offset).fill(null).concat(items);
       const canvases = [];
-      const PW = 1654, PH = 2339, pad = 56, gap = 28;
+      const PW = 1654, PH = 2339, pad = pp >= 8 ? 36 : 52, gap = pp >= 8 ? 18 : 26;
       const cellW = (PW - pad * 2 - gap * (cfg.cols - 1)) / cfg.cols;
       const cellH = (PH - pad * 2 - gap * (cfg.rows - 1)) / cfg.rows;
       const S = Math.min(cellW, cellH);
-      for (let i = 0; i < items.length; i += perPage) {
-        const chunk = items.slice(i, i + perPage);
+      for (let i = 0; i < slots.length; i += pp) {
+        const chunk = slots.slice(i, i + pp);
         const cv = document.createElement("canvas");
         cv.width = PW; cv.height = PH;
         const ctx = cv.getContext("2d");
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, PW, PH);
         chunk.forEach((it, idx) => {
+          if (!it) return;
           const r = Math.floor(idx / cfg.cols), c = idx % cfg.cols;
           const cx = pad + c * (cellW + gap) + (cellW - S) / 2;
           const cy = pad + r * (cellH + gap) + (cellH - S) / 2;
@@ -3882,11 +4001,10 @@ TRẢ CHẬM 0% LÃI SUẤT
       reader.readAsArrayBuffer(file);
     }
 
-    function printBulk() {
+    function buildBulkCanvasesInfo() {
       const items = parseBulkProducts(true);
-      if (!items.length) { showToast("Không có sản phẩm nào để in!"); return; }
-      const perPage = Number(document.getElementById("bulkPerPage").value) || 4;
-      const layout = perPage === 1 ? "A4" : perPage === 2 ? "A5" : "A6";
+      if (!items.length) { showToast("Không có sản phẩm nào để in!"); return null; }
+      const layout = document.getElementById("bulkPerPage").value || "A6";
       const base = currentBgData();
       const cards = items.map(it => Object.assign({}, base, {
         name: it.name,
@@ -3897,8 +4015,17 @@ TRẢ CHẬM 0% LÃI SUẤT
         banner: base.banner || "GIÁ RẺ QUÁ",
         imgObj: null
       }));
-      const canvases = buildBgPrintCanvases(cards, layout);
-      triggerAirPrintFromCanvases(canvases, `InGiaNhanh_${cards.length}SP_KimThanh.pdf`);
+      return { canvases: buildBgPrintCanvases(cards, layout), count: cards.length, layout };
+    }
+    function previewBulk() {
+      const info = buildBulkCanvasesInfo();
+      if (!info) return;
+      openA4PreviewModal(info.canvases, `Xem Trước In Giá Nhanh (${info.count} SP)`, `InGiaNhanh_${info.count}SP_KimThanh.pdf`);
+    }
+    function printBulk() {
+      const info = buildBulkCanvasesInfo();
+      if (!info) return;
+      triggerAirPrintFromCanvases(info.canvases, `InGiaNhanh_${info.count}SP_KimThanh.pdf`);
     }
 
     // =========================================================================
@@ -3909,6 +4036,58 @@ TRẢ CHẬM 0% LÃI SUẤT
     let evUseOctagon = false;
     let evOctModel = "pct";
     let evOctColor = "bw";
+    let evBgStyle = "giacheo";
+    let evBgTheme = "bw";
+
+    function evSaveCompanyCache() {
+      try {
+        if (!evCompanyProducts.length) { localStorage.removeItem("ktpp_ios_ev_company_v1"); return; }
+        const packed = evCompanyProducts.map(x => [x.sheetName, x.sku, x.name, x.origPrice || 0, x.kmPrice || 0, x.eventPrice || 0]);
+        localStorage.setItem("ktpp_ios_ev_company_v1", JSON.stringify(packed));
+      } catch (e) {}
+    }
+    function evLoadCompanyCache() {
+      try {
+        const raw = localStorage.getItem("ktpp_ios_ev_company_v1");
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) {
+          evCompanyProducts = arr.map(r => ({
+            sheetName: r[0] || "Event", sku: String(r[1] || ""), name: String(r[2] || ""),
+            origPrice: Number(r[3]) || 0, kmPrice: Number(r[4]) || 0, eventPrice: Number(r[5]) || 0
+          })).filter(x => x.sku && x.name);
+          const compStatus = document.getElementById("evCompanyStatus");
+          if (compStatus && evCompanyProducts.length) {
+            const tabs = [...new Set(evCompanyProducts.map(x => x.sheetName))];
+            compStatus.style.display = "block";
+            compStatus.textContent = `✓ Đã tự nạp ${evCompanyProducts.length} SP từ ${tabs.length} tab ngành hàng (đã lưu sẵn).`;
+          }
+          const btn = document.getElementById("btnEvImportCompany");
+          if (btn && evCompanyProducts.length) btn.textContent = `📥 1. Đổi File Event Công Ty (${evCompanyProducts.length} SP)`;
+        }
+      } catch (e) {}
+    }
+    function evSaveStoreCache() {
+      try {
+        const keys = Object.keys(evStoreStockMap);
+        if (!keys.length) { localStorage.removeItem("ktpp_ios_ev_store_v1"); return; }
+        localStorage.setItem("ktpp_ios_ev_store_v1", JSON.stringify(evStoreStockMap));
+      } catch (e) {}
+    }
+    function evLoadStoreCache() {
+      try {
+        const raw = localStorage.getItem("ktpp_ios_ev_store_v1");
+        if (!raw) return;
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object" && Object.keys(obj).length) {
+          evStoreStockMap = obj;
+          const clrBtn = document.getElementById("btnEvClearStore");
+          if (clrBtn) clrBtn.style.display = "inline-flex";
+          const btn = document.getElementById("btnEvImportStore");
+          if (btn) btn.textContent = `🏪 2. Đổi File Cửa Hàng (${Object.keys(evStoreStockMap).length} mã)`;
+        }
+      } catch (e) {}
+    }
     let evSelectedTab = "Tất cả";
     let evUseEventPrice = true;
     let evExcludedSkus = new Set();
@@ -4026,6 +4205,7 @@ TRẢ CHẬM 0% LÃI SUẤT
           }
           if (!loaded.length) { showToast("Không tìm thấy sản phẩm Event hợp lệ trong file!"); return; }
           evCompanyProducts = loaded;
+          evSaveCompanyCache();
           evSelectedTab = "Tất cả";
           evExcludedSkus = new Set();
           const tabs = [...new Set(loaded.map(x => x.sheetName))];
@@ -4117,6 +4297,7 @@ TRẢ CHẬM 0% LÃI SUẤT
           const stockCount = Object.keys(stockMap).length;
           if (!stockCount) { showToast("Không tìm thấy cột Mã Sản Phẩm trong file cửa hàng!"); return; }
           evStoreStockMap = stockMap;
+          evSaveStoreCache();
           evExcludedSkus = new Set();
           document.getElementById("btnEvClearStore").style.display = "inline-flex";
           renderEventFastList();
@@ -4256,6 +4437,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       }
       const clrBtn = document.getElementById("btnEvClearStore");
       if (clrBtn && Object.keys(evStoreStockMap).length > 0) clrBtn.style.display = "inline-flex";
+      evSaveStoreCache();
       renderEventFastList();
       if (!fromCamera) {
         const inp = document.getElementById("evManualSku");
@@ -4269,20 +4451,22 @@ TRẢ CHẬM 0% LÃI SUẤT
       const sel = document.getElementById("evPerPage");
       if (!sel) return;
       if (evUseOctagon) {
-        sel.innerHTML = `<option value="1">1 Bát Giác lớn / A4</option><option value="2">2 Bát Giác / A4</option><option value="4" selected>4 Bát Giác / A4 (2×2)</option><option value="6">6 Bát Giác / A4 (2×3)</option><option value="9">9 Bát Giác / A4 (3×3)</option>`;
+        sel.innerHTML = `<option value="1">1 Bát Giác lớn / A4</option><option value="2">2 Bát Giác vừa / A4</option><option value="4" selected>4 Bát Giác / A4 (2×2)</option><option value="6">6 Bát Giác nhỏ / A4 (2×3)</option><option value="8">8 Bát Giác Mini / A4 (2×4)</option><option value="9">9 Bát Giác / A4 (3×3)</option>`;
       } else {
-        sel.innerHTML = `<option value="2">2 bảng A5 / tờ A4</option><option value="4" selected>4 bảng A6 / tờ A4</option><option value="1">1 bảng A4 / tờ</option>`;
+        sel.innerHTML = `<option value="A4">1 Popup A4 / tờ</option><option value="A5">2 Tem A5 Ngang / A4</option><option value="A5_V">2 Tem A5 Đứng / A4 Ngang</option><option value="A6" selected>4 Tem A6 / A4 (2×2)</option><option value="6">6 Tem A7 / A4 (2×3)</option><option value="8">8 Tem / A4 (2×4)</option><option value="9">9 Tem / A4 (3×3)</option><option value="12">12 Tem / A4 (3×4)</option><option value="16">16 Tem / A4 (4×4)</option>`;
       }
     }
 
-    function printEventFast() {
+    function buildEventCanvasesInfo() {
       const visible = evGetFilteredVisible();
       // Bỏ sản phẩm chưa có giá để không in bảng giá 0đ
       const chosen = visible.filter(it => !evExcludedSkus.has(evNormSkuKey(it.sku)) && evEffectiveSale(it) > 0);
-      if (!chosen.length) { showToast("Chưa có sản phẩm Event nào có giá được chọn để in!"); return; }
-      const perPage = Number(document.getElementById("evPerPage")?.value) || 4;
+      if (!chosen.length) { showToast("Chưa có sản phẩm Event nào có giá được chọn để in!"); return null; }
+      const rawPerPage = document.getElementById("evPerPage")?.value || (evUseOctagon ? "4" : "A6");
+      const startSlot = parseInt(document.getElementById("evStartSlot")?.value, 10) || 1;
       const base = currentBgData();
       if (evUseOctagon) {
+        const pp = Number(rawPerPage) || 4;
         const octItems = chosen.map(it => {
           const sale = evEffectiveSale(it);
           const orig = evEffectiveOrig(it);
@@ -4300,15 +4484,18 @@ TRẢ CHẬM 0% LÃI SUẤT
             logoImg: octLogoImg
           };
         });
-        const canvases = buildOctPrintCanvases(octItems, perPage);
-        triggerAirPrintFromCanvases(canvases, `BatGiacEvent_${octItems.length}SP_KimThanh.pdf`);
-        return;
+        return {
+          canvases: buildOctPrintCanvases(octItems, pp, startSlot),
+          title: `Xem Trước Bát Giác Event (${pp} tem/trang • Ô #${startSlot})`,
+          pdfName: `BatGiacEvent_${octItems.length}SP_KimThanh.pdf`
+        };
       }
-      const layout = perPage === 1 ? "A4" : perPage === 2 ? "A5" : "A6";
       const cards = chosen.map(it => {
         const sale = evEffectiveSale(it);
         const orig = evEffectiveOrig(it);
         return Object.assign({}, base, {
+          style: evBgStyle,
+          theme: evBgTheme,
           name: it.name,
           oldP: orig > sale ? orig : 0,
           newP: sale,
@@ -4318,8 +4505,24 @@ TRẢ CHẬM 0% LÃI SUẤT
           imgObj: null
         });
       });
-      const canvases = buildBgPrintCanvases(cards, layout);
-      triggerAirPrintFromCanvases(canvases, `GiaEvent_${cards.length}SP_KimThanh.pdf`);
+      const g = getBgLayoutGrid(rawPerPage);
+      return {
+        canvases: buildBgPrintCanvases(cards, rawPerPage, startSlot),
+        title: `Xem Trước Giá Event (${g.cols * g.rows} tem/trang • Ô #${startSlot})`,
+        pdfName: `GiaEvent_${cards.length}SP_KimThanh.pdf`
+      };
+    }
+
+    function previewEventFast() {
+      const info = buildEventCanvasesInfo();
+      if (!info) return;
+      openA4PreviewModal(info.canvases, info.title, info.pdfName);
+    }
+
+    function printEventFast() {
+      const info = buildEventCanvasesInfo();
+      if (!info) return;
+      triggerAirPrintFromCanvases(info.canvases, info.pdfName);
     }
 
     // =========================================================================
@@ -6020,6 +6223,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     });
     document.getElementById("btnEvClearStore")?.addEventListener("click", () => {
       evStoreStockMap = {};
+      evSaveStoreCache();
       document.getElementById("btnEvClearStore").style.display = "none";
       renderEventFastList();
       showToast("Đã bỏ lọc tồn kho cửa hàng!");
@@ -6065,10 +6269,34 @@ TRẢ CHẬM 0% LÃI SUẤT
       const c = e.target.closest(".chip"); if (!c) return;
       evUseOctagon = c.dataset.evkind === "oct";
       document.querySelectorAll("#evPrintKindChips .chip").forEach(x => x.classList.toggle("active", x === c));
-      const wrap = document.getElementById("evOctConfigWrap");
-      if (wrap) wrap.style.display = evUseOctagon ? "block" : "none";
+      const octWrap = document.getElementById("evOctConfigWrap");
+      if (octWrap) octWrap.style.display = evUseOctagon ? "block" : "none";
+      const bgWrap = document.getElementById("evBgConfigWrap");
+      if (bgWrap) bgWrap.style.display = evUseOctagon ? "none" : "block";
       evSyncPerPageOptions();
     });
+    document.getElementById("evBgStyleChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evBgStyle = c.dataset.evbgstyle || "giacheo";
+      document.querySelectorAll("#evBgStyleChips .chip").forEach(x => x.classList.toggle("active", x === c));
+    });
+    document.getElementById("evBgThemeChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evBgTheme = c.dataset.evbgtheme || "bw";
+      document.querySelectorAll("#evBgThemeChips .chip").forEach(x => x.classList.toggle("active", x === c));
+    });
+    document.getElementById("btnPreviewEvent")?.addEventListener("click", previewEventFast);
+    document.getElementById("btnPreviewBulk")?.addEventListener("click", previewBulk);
+    document.getElementById("btnCloseA4Preview")?.addEventListener("click", () => document.getElementById("a4PreviewModal")?.classList.remove("open"));
+    document.getElementById("btnA4PreviewClose2")?.addEventListener("click", () => document.getElementById("a4PreviewModal")?.classList.remove("open"));
+    document.getElementById("btnA4Prev")?.addEventListener("click", () => { if (a4PreviewIdx > 0) { a4PreviewIdx--; renderA4PreviewPage(); } });
+    document.getElementById("btnA4Next")?.addEventListener("click", () => { if (a4PreviewIdx < a4PreviewCanvases.length - 1) { a4PreviewIdx++; renderA4PreviewPage(); } });
+    document.getElementById("btnA4PreviewPrint")?.addEventListener("click", () => {
+      document.getElementById("a4PreviewModal")?.classList.remove("open");
+      if (a4PreviewCanvases.length) triggerAirPrintFromCanvases(a4PreviewCanvases, a4PreviewPdfName);
+    });
+    evLoadCompanyCache();
+    evLoadStoreCache();
     document.getElementById("evOctModelChips")?.addEventListener("click", e => {
       const c = e.target.closest(".chip"); if (!c) return;
       evOctModel = c.dataset.evoct || "pct";
@@ -7466,7 +7694,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       const code = String(txt || "").trim();
       if (!code) return;
       const now = Date.now();
-      if (code === auLastScan && now - auLastTime < 1500) return;
+      if (code === auLastScan && now - auLastTime < 1100) return;
       auLastScan = code; auLastTime = now;
       auBeep();
       if (auCamMode === "stBarcode") {
@@ -7591,17 +7819,27 @@ TRẢ CHẬM 0% LÃI SUẤT
       if (hasLib) {
         try {
           if (readerEl) readerEl.innerHTML = "";
+          const fmtEnum = window.Html5QrcodeSupportedFormats;
+          const fastFormats = fmtEnum ? [
+            fmtEnum.QR_CODE, fmtEnum.CODE_128, fmtEnum.EAN_13, fmtEnum.EAN_8,
+            fmtEnum.CODE_39, fmtEnum.UPC_A, fmtEnum.UPC_E, fmtEnum.ITF
+          ].filter(v => v !== undefined) : undefined;
           auHtml5Qr = new window.Html5Qrcode("auCamReader", {
             verbose: false,
+            formatsToSupport: fastFormats,
             experimentalFeatures: { useBarCodeDetectorIfSupported: true }
           });
           const scanCfg = {
-            fps: 20,
-            disableFlip: true,
+            fps: 25,
+            disableFlip: false,
+            qrbox: (vw, vh) => ({
+              width: Math.max(220, Math.floor(vw * 0.90)),
+              height: Math.max(120, Math.floor(vh * 0.56))
+            }),
             videoConstraints: {
               facingMode: { ideal: "environment" },
-              width: { ideal: 1920, min: 1280 },
-              height: { ideal: 1080, min: 720 },
+              width: { ideal: 1280, min: 640 },
+              height: { ideal: 720, min: 480 },
               focusMode: "continuous"
             }
           };
@@ -7612,7 +7850,24 @@ TRẢ CHẬM 0% LÃI SUẤT
             const cams = await window.Html5Qrcode.getCameras().catch(() => []);
             const backCam = cams.find(c => /back|rear|sau|environment/i.test(c.label || "")) || cams[cams.length - 1];
             const camArg = backCam ? backCam.id : { facingMode: { ideal: "environment" } };
-            await auHtml5Qr.start(camArg, { fps: 18, disableFlip: true }, auHandleDecodedText, () => {});
+            await auHtml5Qr.start(camArg, { fps: 22, disableFlip: false, qrbox: scanCfg.qrbox }, auHandleDecodedText, () => {});
+          }
+          // Tăng tốc song song bằng BarcodeDetector gốc (nếu Safari/WebKit hỗ trợ)
+          if ("BarcodeDetector" in window) {
+            try {
+              const turboDet = new window.BarcodeDetector({
+                formats: ["qr_code", "code_128", "code_39", "ean_13", "ean_8", "upc_a", "upc_e", "itf"]
+              });
+              auNativeTimer = setInterval(async () => {
+                if (!auCamOn) return;
+                const v = readerEl && readerEl.querySelector("video");
+                if (!v || v.readyState < 2) return;
+                try {
+                  const hits = await turboDet.detect(v);
+                  if (hits && hits.length > 0 && hits[0].rawValue) auHandleDecodedText(hits[0].rawValue);
+                } catch (e) {}
+              }, 180);
+            } catch (e) {}
           }
           auCamOn = true;
           return;
