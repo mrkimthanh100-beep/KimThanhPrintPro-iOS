@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v3.0.0 — iOS Full</title>
+  <title>Kim Thành Print Pro v3.0.1 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -428,6 +428,26 @@
       position:absolute; top:-5px; right:6px; background:#E11D48; color:#FFF;
       font-size:8.5px; font-weight:900; padding:1px 5px; border-radius:6px;
     }
+  
+    /* ===== v3.0.1 PHIẾU THANH TOÁN A7 CANVAS ===== */
+    .a7-seg-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+    .a7-seg-row-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+    .a7-seg-btn { border:1.5px solid var(--border); background:#fff; color:var(--ink); border-radius:10px; padding:8px 6px; font-size:11.5px; font-weight:800; text-align:center; cursor:pointer; }
+    .a7-seg-btn.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+    .a7-preset-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .a7-preset-pill { border:1.5px solid #BFDBFE; background:#EFF6FF; color:#1D4ED8; border-radius:999px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer; }
+    .a7-partner-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .a7-pchip { display:flex; align-items:center; gap:6px; border:1.5px solid var(--border); background:#fff; border-radius:10px; padding:7px 8px; cursor:pointer; text-align:left; min-width:0; }
+    .a7-pchip.active { border-color:#1D4ED8; background:#EFF6FF; }
+    .a7-pchip.active-loan { border-color:#059669; background:#ECFDF5; }
+    .a7-pchip-chk { width:16px; height:16px; border-radius:4px; border:1.5px solid #94A3B8; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:900; flex-shrink:0; background:#fff; color:#fff; }
+    .a7-pchip.active .a7-pchip-chk { background:#1D4ED8; border-color:#1D4ED8; }
+    .a7-pchip.active-loan .a7-pchip-chk { background:#059669; border-color:#059669; }
+    .a7-pchip-name { font-size:11.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .a7-pchip-cat { font-size:9.5px; font-weight:600; color:var(--muted); }
+    .a7-canvas-stage { background:#F1F5F9; border:1.5px solid var(--border); border-radius:12px; padding:8px; display:flex; justify-content:center; align-items:center; }
+    #a7Canvas { display:block; width:100%; height:auto; border-radius:6px; background:#fff; box-shadow:0 4px 12px rgba(15,23,42,0.1); }
+
   </style>
 </head>
 <body>
@@ -438,7 +458,7 @@
         <button id="btnTopBackHome" class="topbar-icon-btn" type="button" style="display:none;" title="Về Trang Chủ">←</button>
         <div style="min-width:0;">
           <div class="brand-title">Kim Thành Print Pro</div>
-          <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v3.0.0</div>
+          <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v3.0.1</div>
         </div>
       </div>
       <div class="topbar-right">
@@ -1907,67 +1927,97 @@ TRẢ CHẬM 0% LÃI SUẤT
           <button type="button" class="sub-tab-btn" data-sub="alarm">Nhắc Việc</button>
         </div>
 
-        <!-- Sub-tab 3A: Phiếu Đóng Tiền A7 -->
+        <!-- Sub-tab 3A: Phiếu Đóng Tiền A7 (v3.0.1 Trắng Đen Chuẩn In) -->
         <div id="sub-a7" style="display:none;">
           <div class="card">
-            <div class="card-title"><span>Phiếu Thanh Toán Trả Chậm A7</span></div>
-            <label class="field-label">Công ty tài chính</label>
-            <div class="chip-row" id="a7CompanyChips">
-              <button type="button" class="chip active" data-co="ACS">ACS</button>
-              <button type="button" class="chip" data-co="Home Credit">Home Credit</button>
-              <button type="button" class="chip" data-co="FE Credit">FE Credit</button>
-              <button type="button" class="chip" data-co="mcredit">mcredit</button>
+            <div class="card-title">
+              <span id="a7PreviewTitle">Xem Trước Phiếu Thanh Toán (A7 Ngang)</span>
+              <span id="a7PickedBadge" style="font-size:11px;font-weight:800;color:var(--blue);">4 hãng</span>
+            </div>
+            <div class="a7-seg-row" id="a7SlipModeTabs">
+              <button type="button" class="a7-seg-btn active" data-mode="blank">📝 In Phôi Trắng (Xài dần)</button>
+              <button type="button" class="a7-seg-btn" data-mode="filled">👤 In Sẵn Cho Khách</button>
+            </div>
+            <div class="a7-canvas-stage">
+              <canvas id="a7Canvas" width="1050" height="740"></canvas>
+            </div>
+            <div class="a7-seg-row mt-8" id="a7ViewModeTabs">
+              <button type="button" class="a7-seg-btn active" data-view="single">🔍 Xem 1 Phiếu A7</button>
+              <button type="button" class="a7-seg-btn" data-view="a4">📄 Xem Lưới 8 Phiếu / A4</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>1. Tích Tên Công Ty Hiển Thị Trên Phiếu (1–8 hãng)</span></div>
+            <div class="a7-preset-row" id="a7PresetBar">
+              <button type="button" class="a7-preset-pill" data-preset="core4">⭐ 4 hãng chuẩn</button>
+              <button type="button" class="a7-preset-pill" data-preset="loan5">💵 5 hãng Vay TM</button>
+              <button type="button" class="a7-preset-pill" data-preset="top8">📋 8 hãng phổ biến</button>
+              <button type="button" class="a7-preset-pill" data-preset="only1">🎯 In lẻ 1 hãng (CAKE)</button>
+            </div>
+            <div class="a7-seg-row-3" id="a7CatTabs">
+              <button type="button" class="a7-seg-btn active" data-cat="all">Tất cả (20)</button>
+              <button type="button" class="a7-seg-btn" data-cat="installment">Trả Góp (15)</button>
+              <button type="button" class="a7-seg-btn" data-cat="cashloan">Vay TM (5)</button>
+            </div>
+            <div class="a7-partner-grid" id="a7PartnerGrid"></div>
+          </div>
+
+          <div class="card" id="a7CustomerCard" style="display:none;">
+            <div class="card-title">
+              <span>2. Thông Tin Hợp Đồng (In Sẵn Cho Khách)</span>
+              <button type="button" id="btnA7Clear" style="border:none;background:none;color:#DC2626;font-size:11.5px;font-weight:800;cursor:pointer;">Xóa trắng</button>
+            </div>
+            <label class="field-label">Đánh dấu ✓ sẵn vào 1 hãng</label>
+            <select id="a7CheckedPartner"></select>
+
+            <label class="field-label mt-8">Hình thức thanh toán (dấu check ☑)</label>
+            <div class="a7-seg-row-3" id="a7PayMethodTabs">
+              <button type="button" class="a7-seg-btn" data-method="transfer">☑ Chuyển Khoản</button>
+              <button type="button" class="a7-seg-btn" data-method="cash">☑ Tiền Mặt</button>
+              <button type="button" class="a7-seg-btn active" data-method="none">☐ Để trống</button>
+            </div>
+
+            <div class="mt-8">
+              <label class="field-label">Chủ Hợp Đồng</label>
+              <input type="text" id="a7Name" placeholder="VD: NGUYỄN VĂN A" />
+            </div>
+            <div class="mt-8">
+              <label class="field-label">Số Hợp Đồng / Số Tài Khoản (STK)</label>
+              <input type="text" id="a7Contract" placeholder="VD: 4501289456 / STK 0945252983" />
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Tên khách hàng</label>
-                <input type="text" id="a7Name" placeholder="VD: Nguyễn Văn A" />
-              </div>
-              <div>
-                <label class="field-label">Số điện thoại</label>
-                <input type="text" id="a7Phone" placeholder="09xx xxx xxx" />
-              </div>
-            </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Số hợp đồng</label>
-                <input type="text" id="a7Contract" placeholder="HD-..." />
-              </div>
-              <div>
-                <label class="field-label">Số tiền / tháng (đ)</label>
+                <label class="field-label">Số Tiền Hằng Tháng (đ)</label>
                 <input type="text" inputmode="numeric" id="a7Amount" placeholder="1.250.000" />
               </div>
+              <div>
+                <label class="field-label">Kỳ Hạn Vay (tháng)</label>
+                <input type="number" id="a7Months" placeholder="6" min="1" max="60" />
+              </div>
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="field-label">Ngày đóng đầu</label>
+                <label class="field-label">Từ Ngày (dd/mm/yyyy)</label>
                 <input type="date" id="a7StartDate" />
               </div>
               <div>
-                <label class="field-label">Số kỳ (tháng)</label>
-                <input type="number" id="a7Months" value="6" min="1" max="36" />
+                <label class="field-label">Đến Ngày (tự tính)</label>
+                <input type="date" id="a7EndDate" />
               </div>
             </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Chế độ in A4</label>
-                <select id="a7PrintMode">
-                  <option value="1">1 phiếu A7 / A4</option>
-                  <option value="8">8 phiếu A7 / tờ A4</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label">Màu nền phiếu</label>
-                <select id="a7BgMode">
-                  <option value="yellow">Nền vàng nhẹ</option>
-                  <option value="white">Nền trắng (tiết kiệm mực)</option>
-                </select>
-              </div>
+            <div class="mt-8">
+              <label class="field-label">Ngày Thanh Toán Hằng Tháng</label>
+              <input type="text" id="a7PayDay" placeholder="VD: Ngày 15" />
             </div>
           </div>
+
           <div class="card">
-            <div class="card-title"><span>Xem Trước Phiếu A7</span></div>
-            <div class="preview-frame"><div id="a7Preview" class="preview-paper" style="max-width:340px;"></div></div>
+            <label class="field-label">Chế độ in giấy A4</label>
+            <select id="a7PrintMode">
+              <option value="8" selected>8 phiếu A7 / tờ A4 (2×4 có nét cắt)</option>
+              <option value="1">1 phiếu A7 trên tờ A4</option>
+            </select>
             <button type="button" id="btnPrintA7" class="btn btn-primary mt-10">🖨️ In Phiếu TT A7 Qua AirPrint</button>
           </div>
         </div>
@@ -5214,43 +5264,317 @@ TRẢ CHẬM 0% LÃI SUẤT
     // =========================================================================
     // 9. TAB 3 — PHIẾU A7, TRẢ CHẬM & BH PVI, ĐẾM TIỀN + LỊCH SỬ, BÁO THỨC CV
     // =========================================================================
-    function buildA7SlipHtml(compact) {
-      const co = state.a7Company;
-      const bg = document.getElementById("a7BgMode").value === "white" ? "#FFFFFF" : "#FEFCE8";
-      const name = escHtml(document.getElementById("a7Name").value || "...........................................");
-      const phone = escHtml(document.getElementById("a7Phone").value || "...........................................");
-      const contract = escHtml(document.getElementById("a7Contract").value || "...........................................");
-      const amount = escHtml(document.getElementById("a7Amount").value || "...........................................");
-      const startVal = document.getElementById("a7StartDate").value;
-      const months = Math.max(1, Number(document.getElementById("a7Months").value) || 6);
-      let dateRange = "...../...../20.... đến ...../...../20....";
-      if (startVal) {
-        const d1 = new Date(startVal + "T00:00:00"), d2 = new Date(d1);
-        d2.setMonth(d2.getMonth() + months - 1);
-        dateRange = `${fmtDateVn(d1)} đến ${fmtDateVn(d2)}`;
+    // ===== PHIẾU THANH TOÁN A7 v3.0.1 (Trắng Đen Chuẩn In, 20 Hãng Trả Góp + Vay Tiền Mặt) =====
+    const A7_PARTNERS = [
+      { id: "acs",       name: "ACS",              short: "ACS",            cat: "installment", sub: "" },
+      { id: "home",      name: "HOME CREDIT",      short: "Home Credit",    cat: "installment", sub: "" },
+      { id: "fe",        name: "FE CREDIT",        short: "FE Credit",      cat: "installment", sub: "VAY TIÊU DÙNG" },
+      { id: "mcredit",   name: "mcredit",          short: "mcredit",        cat: "installment", sub: "Tài chính tiêu dùng" },
+      { id: "shinhan",   name: "Shinhan Finance",  short: "Shinhan",        cat: "installment", sub: "Tài chính Shinhan" },
+      { id: "mirae",     name: "MIRAE ASSET",      short: "Mirae Asset",    cat: "installment", sub: "Finance Company" },
+      { id: "homepl",    name: "HOME PayLater",    short: "Home PayLater",  cat: "installment", sub: "Mua trước trả sau" },
+      { id: "samsungf",  name: "Samsung Finance+", short: "Samsung Fin+",   cat: "installment", sub: "Trả góp Samsung" },
+      { id: "kredivo",   name: "Kredivo",          short: "Kredivo",        cat: "installment", sub: "Buy now, Pay later" },
+      { id: "momo",      name: "MoMo",             short: "MoMo",           cat: "installment", sub: "Ví trả sau" },
+      { id: "epay",      name: "VNPT EPAY",        short: "VNPT EPAY",      cat: "installment", sub: "Cổng trả góp" },
+      { id: "kimngan",   name: "Kim Ngân",         short: "Kim Ngân",       cat: "installment", sub: "Đối tác trả góp" },
+      { id: "mwgpl",     name: "MWG PayLater",     short: "MWG PayLater",   cat: "installment", sub: "Trả sau MWG" },
+      { id: "tpbankevo", name: "TPBank EVO",       short: "TPBank EVO",     cat: "installment", sub: "Thẻ tín dụng EVO" },
+      { id: "card",      name: "THẺ TÍN DỤNG",     short: "Thẻ Tín Dụng",   cat: "installment", sub: "Alepay / SmartPOS" },
+      { id: "cake",      name: "CAKE by VPBank",   short: "CAKE VPBank",    cat: "cashloan",    sub: "Vay tiền mặt" },
+      { id: "cathay",    name: "Cathay United",    short: "Cathay Bank",    cat: "cashloan",    sub: "Vay tiền mặt" },
+      { id: "fe_new",    name: "FE CREDIT New",    short: "FE Credit New",  cat: "cashloan",    sub: "Vay tiền mặt" },
+      { id: "kredivo_c", name: "Kredivo Vay TM",   short: "Kredivo Vay TM", cat: "cashloan",    sub: "Vay tiền mặt" },
+      { id: "evomoney",  name: "EVO MONEY",        short: "EVO MONEY",      cat: "cashloan",    sub: "Vay tiền mặt" }
+    ];
+    const a7v3 = {
+      selectedIds: ["acs", "home", "fe", "mcredit"],
+      checkedPartnerId: "",
+      slipMode: "blank",
+      viewMode: "single",
+      catFilter: "all",
+      payMethod: "none"
+    };
+    const A7_FONT = "'Barlow Condensed', 'Arial Narrow', -apple-system, Arial, sans-serif";
+
+    function a7GetPicked() {
+      const list = a7v3.selectedIds.map(id => A7_PARTNERS.find(p => p.id === id)).filter(Boolean);
+      return list.length ? list : [A7_PARTNERS[0]];
+    }
+    function a7FmtIso(iso) {
+      if (!iso) return "";
+      const p = iso.split("-");
+      return p.length === 3 ? `${p[2]} / ${p[1]} / ${p[0]}` : iso;
+    }
+    function a7AutoCalcEnd() {
+      const sEl = document.getElementById("a7StartDate");
+      const mEl = document.getElementById("a7Months");
+      const eEl = document.getElementById("a7EndDate");
+      if (!sEl || !mEl || !eEl) return;
+      const term = parseInt(mEl.value, 10);
+      if (!sEl.value || !(term > 0)) return;
+      const [y, m, d] = sEl.value.split("-").map(Number);
+      const dt = new Date(y, m - 1 + term - 1, d);
+      if (dt.getDate() !== d) dt.setDate(0);
+      eEl.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+    function a7DrawFitText(ctx, text, x, y, maxW, baseSize, weight, align) {
+      let sz = baseSize;
+      ctx.font = `${weight} ${sz}px ${A7_FONT}`;
+      while (sz > 14 && ctx.measureText(text).width > maxW) {
+        sz -= 1;
+        ctx.font = `${weight} ${sz}px ${A7_FONT}`;
       }
-      const coRow = ["ACS", "Home Credit", "FE Credit", "mcredit"].map(c => `<span style="margin-right:2.5mm;">${c === co ? "☑" : "☐"} <b>${c}</b></span>`).join("");
-      return `<div style="width:100%;height:100%;background:${bg};border:0.5mm solid #0F172A;padding:${compact?"2.8mm":"4.2mm"};font-family:-apple-system,sans-serif;color:#0F172A;display:flex;flex-direction:column;justify-content:space-between;font-size:${compact?"2.5mm":"3.3mm"};line-height:1.45;">
-        <div style="text-align:center;font-weight:900;font-size:${compact?"3.1mm":"4.1mm"};border-bottom:0.35mm solid #0F172A;padding-bottom:1.4mm;">PHIẾU THANH TOÁN TRẢ CHẬM</div>
-        <div style="text-align:center;font-size:${compact?"2.3mm":"3mm"};margin:1mm 0;">${coRow}</div>
-        <div>
-          <div>Họ tên KH: <b>${name}</b></div>
-          <div>Số điện thoại: <b>${phone}</b></div>
-          <div>Số hợp đồng: <b>${contract}</b></div>
-          <div>Số tiền đóng/tháng: <b>${amount}</b></div>
-          <div>Kỳ đóng (${months} tháng): <b>${dateRange}</b></div>
-        </div>
-        <div style="font-style:italic;font-size:${compact?"2mm":"2.6mm"};color:#334155;border-top:0.25mm dashed #64748B;padding-top:1.2mm;">Quý khách vui lòng mang theo phiếu này khi đến đóng tiền trả chậm hàng tháng.</div>
-      </div>`;
+      ctx.textAlign = align || "left";
+      ctx.fillText(text, x, y, maxW);
+    }
+    function a7DrawCheckbox(ctx, x, y, size, checked) {
+      ctx.save();
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = Math.max(3, size * 0.1);
+      ctx.strokeRect(x, y, size, size);
+      if (checked) {
+        ctx.beginPath();
+        ctx.lineWidth = Math.max(3.6, size * 0.14);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.moveTo(x + size * 0.2, y + size * 0.54);
+        ctx.lineTo(x + size * 0.44, y + size * 0.78);
+        ctx.lineTo(x + size * 0.82, y + size * 0.24);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function a7DrawDots(ctx, x1, x2, y) {
+      if (x2 <= x1 + 4) return;
+      ctx.save();
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([3.5, 6.5]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    function drawA7SlipOnCanvas(ctx, ox, oy, w, h, drawCardBg) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(w / 1050, h / 740);
+      const W = 1050, H = 740, padX = 28, rightX = W - padX;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+      if (drawCardBg) {
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, W - 4, H - 4);
+      }
+      ctx.fillStyle = "#000000";
+      ctx.textBaseline = "alphabetic";
+
+      const isBlank = a7v3.slipMode === "blank";
+      const owner = isBlank ? "" : (document.getElementById("a7Name")?.value || "").trim();
+      const contract = isBlank ? "" : (document.getElementById("a7Contract")?.value || "").trim();
+      const amountRaw = isBlank ? "" : (document.getElementById("a7Amount")?.value || "").trim();
+      const amount = amountRaw ? (amountRaw.endsWith("đ") ? amountRaw : amountRaw + "đ") : "";
+      const term = isBlank ? "" : (document.getElementById("a7Months")?.value || "").trim();
+      const fromIso = isBlank ? "" : (document.getElementById("a7StartDate")?.value || "").trim();
+      const toIso = isBlank ? "" : (document.getElementById("a7EndDate")?.value || "").trim();
+      const payDay = isBlank ? "" : (document.getElementById("a7PayDay")?.value || "").trim();
+      const checkedId = isBlank ? "" : a7v3.checkedPartnerId;
+      const payMethod = isBlank ? "none" : a7v3.payMethod;
+
+      const picked = a7GetPicked();
+      const allLoan = picked.every(p => p.cat === "cashloan");
+      const title = allLoan ? "PHIẾU THANH TOÁN VAY TIỀN" : "PHIẾU THANH TOÁN TRẢ CHẬM";
+
+      a7DrawFitText(ctx, title, W / 2, 48, W - padX * 2, 40, "800", "center");
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(padX, 58); ctx.lineTo(rightX, 58); ctx.stroke();
+
+      const n = picked.length;
+      if (n <= 4) {
+        const colW = (W - padX * 2) / n;
+        picked.forEach((p, idx) => {
+          const cx = padX + colW * idx + colW / 2;
+          const maxColW = colW - 14;
+          const baseSz = n === 1 ? 54 : (n === 2 ? 48 : (n === 3 ? 44 : 40));
+          const hasSub = Boolean(p.sub);
+          a7DrawFitText(ctx, p.name, cx, hasSub ? 108 : 122, maxColW, baseSz, "800", "center");
+          if (hasSub) a7DrawFitText(ctx, p.sub, cx, 130, maxColW, 18, "700", "center");
+          const boxSz = 42;
+          a7DrawCheckbox(ctx, cx - boxSz / 2, 144, boxSz, checkedId === p.id);
+        });
+      } else {
+        const cols = n <= 6 ? 3 : 4;
+        const row1Count = Math.ceil(n / 2);
+        const rows = [picked.slice(0, row1Count), picked.slice(row1Count)];
+        rows.forEach((rowItems, rIdx) => {
+          const rowY = rIdx === 0 ? 110 : 172;
+          const rCols = rowItems.length;
+          const colW = (W - padX * 2) / Math.max(cols, rCols);
+          const startX = (W - colW * rCols) / 2;
+          rowItems.forEach((p, cIdx) => {
+            const cellX = startX + cIdx * colW + 8;
+            const boxSz = 34;
+            a7DrawCheckbox(ctx, cellX, rowY - 28, boxSz, checkedId === p.id);
+            a7DrawFitText(ctx, p.short, cellX + boxSz + 10, rowY, colW - boxSz - 20, 32, "800", "left");
+          });
+        });
+      }
+
+      const lblFont = `700 36px ${A7_FONT}`;
+      const drawLine = (label, val, y) => {
+        ctx.font = lblFont;
+        ctx.textAlign = "left";
+        ctx.fillText(label, padX, y);
+        const lineStart = padX + ctx.measureText(label).width + 10;
+        a7DrawDots(ctx, lineStart, rightX, y + 5);
+        if (val) a7DrawFitText(ctx, val, lineStart + 10, y - 2, rightX - lineStart - 16, 35, "700", "left");
+      };
+      drawLine("Chủ Hợp Đồng:", owner, 248);
+      drawLine("Số Hợp Đồng / Số Tài Khoản:", contract, 326);
+      drawLine("Số Tiền Thanh Toán Hằng Tháng:", amount, 404);
+
+      const y4 = 482;
+      ctx.font = lblFont;
+      ctx.textAlign = "left";
+      ctx.fillText("Kỳ Hạn Vay:", padX, y4);
+      const kyValX1 = padX + ctx.measureText("Kỳ Hạn Vay:").width + 10;
+      const kyValX2 = kyValX1 + 115;
+      a7DrawDots(ctx, kyValX1, kyValX2, y4 + 5);
+      if (term) a7DrawFitText(ctx, term, (kyValX1 + kyValX2) / 2, y4 - 2, 105, 35, "800", "center");
+      ctx.font = lblFont;
+      ctx.textAlign = "left";
+      ctx.fillText("tháng.", kyValX2 + 10, y4);
+
+      const chkSz = 32;
+      ctx.font = `700 33px ${A7_FONT}`;
+      const tmTxt = "Tiền Mặt", ckTxt = "Chuyển Khoản";
+      const tmTextX = rightX - ctx.measureText(tmTxt).width;
+      const tmBoxX = tmTextX - chkSz - 8;
+      const ckTextX = tmBoxX - 24 - ctx.measureText(ckTxt).width;
+      const ckBoxX = ckTextX - chkSz - 8;
+      a7DrawCheckbox(ctx, ckBoxX, y4 - 26, chkSz, payMethod === "transfer");
+      ctx.fillText(ckTxt, ckTextX, y4);
+      a7DrawCheckbox(ctx, tmBoxX, y4 - 26, chkSz, payMethod === "cash");
+      ctx.fillText(tmTxt, tmTextX, y4);
+
+      const y5 = 560;
+      ctx.font = lblFont;
+      ctx.textAlign = "left";
+      ctx.fillText("Từ:", padX, y5);
+      const midX = W / 2 + 8;
+      const fromX1 = padX + ctx.measureText("Từ:").width + 10;
+      const fromX2 = midX - 18;
+      a7DrawDots(ctx, fromX1, fromX2, y5 + 5);
+      a7DrawFitText(ctx, fromIso ? a7FmtIso(fromIso) : "...... / ...... / 20......", (fromX1 + fromX2) / 2, y5 - 2, fromX2 - fromX1 - 8, 34, "700", "center");
+
+      ctx.font = lblFont;
+      ctx.textAlign = "left";
+      ctx.fillText("Đến:", midX, y5);
+      const toX1 = midX + ctx.measureText("Đến:").width + 10;
+      a7DrawDots(ctx, toX1, rightX, y5 + 5);
+      a7DrawFitText(ctx, toIso ? a7FmtIso(toIso) : "...... / ...... / 20......", (toX1 + rightX) / 2, y5 - 2, rightX - toX1 - 8, 34, "700", "center");
+
+      const y6 = 638;
+      ctx.font = lblFont;
+      ctx.textAlign = "left";
+      const ngLbl = "Ngày thanh toán:", htLbl = "Hằng tháng";
+      ctx.fillText(ngLbl, padX, y6);
+      const ngX1 = padX + ctx.measureText(ngLbl).width + 10;
+      const ngX2 = rightX - ctx.measureText(htLbl).width - 12;
+      a7DrawDots(ctx, ngX1, ngX2, y6 + 5);
+      if (payDay) a7DrawFitText(ctx, payDay, (ngX1 + ngX2) / 2, y6 - 2, ngX2 - ngX1 - 12, 35, "700", "center");
+      ctx.font = lblFont;
+      ctx.textAlign = "right";
+      ctx.fillText(htLbl, rightX, y6);
+
+      ctx.font = `italic 600 25px ${A7_FONT}`;
+      ctx.textAlign = "center";
+      ctx.fillText("(Nội dung phiếu này chỉ mang tính chất tham khảo, không có giá trị pháp lý)", W / 2, 704, W - padX * 2);
+      ctx.restore();
+    }
+    function buildA7EightUpCanvas() {
+      const cv = document.createElement("canvas");
+      const AW = 1400, AH = 1980;
+      cv.width = AW; cv.height = AH;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, AW, AH);
+      const pad = 16, cellW = (AW - pad * 2) / 2, cellH = (AH - pad * 2) / 4;
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 2; c++) {
+          drawA7SlipOnCanvas(ctx, pad + c * cellW, pad + r * cellH, cellW, cellH, false);
+        }
+      }
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 8]);
+      ctx.strokeRect(pad, pad, AW - pad * 2, AH - pad * 2);
+      ctx.beginPath(); ctx.moveTo(AW / 2, pad); ctx.lineTo(AW / 2, AH - pad); ctx.stroke();
+      for (let r = 1; r < 4; r++) {
+        const ly = pad + r * cellH;
+        ctx.beginPath(); ctx.moveTo(pad, ly); ctx.lineTo(AW - pad, ly); ctx.stroke();
+      }
+      ctx.restore();
+      return cv;
+    }
+    function renderA7PartnerGrid() {
+      const grid = document.getElementById("a7PartnerGrid");
+      if (!grid) return;
+      const list = a7v3.catFilter === "all" ? A7_PARTNERS : A7_PARTNERS.filter(p => p.cat === a7v3.catFilter);
+      grid.innerHTML = list.map(p => {
+        const picked = a7v3.selectedIds.includes(p.id);
+        const cls = picked ? (p.cat === "cashloan" ? "active-loan" : "active") : "";
+        return `<button type="button" class="a7-pchip ${cls}" data-pid="${p.id}">
+          <span class="a7-pchip-chk">${picked ? "✓" : ""}</span>
+          <div style="min-width:0;">
+            <div class="a7-pchip-name">${escHtml(p.short)}</div>
+            <div class="a7-pchip-cat">${p.cat === "cashloan" ? "Vay tiền mặt" : "Trả góp"}</div>
+          </div>
+        </button>`;
+      }).join("");
+      const badge = document.getElementById("a7PickedBadge");
+      if (badge) badge.textContent = `${a7GetPicked().length} hãng`;
+      const sel = document.getElementById("a7CheckedPartner");
+      if (sel) {
+        const picked = a7GetPicked();
+        if (a7v3.checkedPartnerId && !picked.some(p => p.id === a7v3.checkedPartnerId)) a7v3.checkedPartnerId = "";
+        sel.innerHTML = `<option value="">-- Để trống tất cả ô vuông ☐ --</option>` +
+          picked.map(p => `<option value="${p.id}" ${a7v3.checkedPartnerId === p.id ? "selected" : ""}>☑ Đánh dấu sẵn: ${escHtml(p.name)}</option>`).join("");
+      }
     }
     function renderA7Preview() {
-      document.getElementById("a7Preview").innerHTML = `<div style="aspect-ratio:105/74;width:100%;">${buildA7SlipHtml(false)}</div>`;
+      renderA7PartnerGrid();
+      const cv = document.getElementById("a7Canvas");
+      if (!cv) return;
+      const titleEl = document.getElementById("a7PreviewTitle");
+      if (a7v3.viewMode === "single") {
+        if (titleEl) titleEl.textContent = "Xem Trước Phiếu Thanh Toán (A7 Ngang)";
+        cv.width = 1050; cv.height = 740;
+        drawA7SlipOnCanvas(cv.getContext("2d"), 0, 0, 1050, 740, true);
+      } else {
+        if (titleEl) titleEl.textContent = "Xem Trước Tờ A4 — 8 Phiếu A7 (2×4)";
+        const sheet = buildA7EightUpCanvas();
+        cv.width = sheet.width; cv.height = sheet.height;
+        cv.getContext("2d").drawImage(sheet, 0, 0);
+      }
     }
     function printA7() {
-      if (document.getElementById("a7PrintMode").value === "1") {
-        triggerAirPrint(`<div class="print-page" style="padding:10mm;"><div style="width:105mm;height:74mm;">${buildA7SlipHtml(false)}</div></div>`);
+      const mode = document.getElementById("a7PrintMode")?.value || "8";
+      if (mode === "1") {
+        const cv = document.createElement("canvas");
+        cv.width = 1050; cv.height = 740;
+        drawA7SlipOnCanvas(cv.getContext("2d"), 0, 0, 1050, 740, false);
+        const url = cv.toDataURL("image/png");
+        triggerAirPrint(`<div class="print-page" style="padding:8mm;"><img src="${url}" style="width:105mm;height:74mm;display:block;border:0.3mm dashed #64748B;" /></div>`);
       } else {
-        triggerAirPrint(`<div class="print-page" style="padding:6mm;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:3mm;align-items:center;justify-items:center;">${`<div style="width:98mm;height:68mm;">${buildA7SlipHtml(true)}</div>`.repeat(8)}</div>`);
+        const sheet = buildA7EightUpCanvas();
+        const url = sheet.toDataURL("image/png");
+        triggerAirPrint(`<div class="print-page" style="padding:0;margin:0;"><img src="${url}" style="width:210mm;height:297mm;display:block;" /></div>`);
       }
     }
 
@@ -7278,15 +7602,71 @@ TRẢ CHẬM 0% LÃI SUẤT
     ["pcCodeType","pcLayout"].forEach(id => document.getElementById(id)?.addEventListener("change", renderParcelPreview));
     document.getElementById("btnPrintParcel").addEventListener("click", printParcel);
 
-    // Tab 3 events
-    document.getElementById("a7CompanyChips").addEventListener("click", e => {
-      const c = e.target.closest(".chip"); if (!c) return;
-      state.a7Company = c.dataset.co; persist();
-      document.querySelectorAll("#a7CompanyChips .chip").forEach(x => x.classList.toggle("active", x === c));
+    // Tab 3 events (Phiếu A7 v3.0.1)
+    document.getElementById("a7SlipModeTabs")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-mode]"); if (!btn) return;
+      a7v3.slipMode = btn.dataset.mode;
+      document.querySelectorAll("#a7SlipModeTabs .a7-seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      const card = document.getElementById("a7CustomerCard");
+      if (card) card.style.display = a7v3.slipMode === "filled" ? "block" : "none";
       renderA7Preview();
     });
-    ["a7Name","a7Phone","a7Contract","a7Amount","a7StartDate","a7Months","a7BgMode"].forEach(id => document.getElementById(id).addEventListener("input", renderA7Preview));
-    document.getElementById("btnPrintA7").addEventListener("click", printA7);
+    document.getElementById("a7ViewModeTabs")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-view]"); if (!btn) return;
+      a7v3.viewMode = btn.dataset.view;
+      document.querySelectorAll("#a7ViewModeTabs .a7-seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderA7Preview();
+    });
+    document.getElementById("a7PresetBar")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-preset]"); if (!btn) return;
+      const p = btn.dataset.preset;
+      if (p === "core4") a7v3.selectedIds = ["acs", "home", "fe", "mcredit"];
+      else if (p === "loan5") a7v3.selectedIds = ["cake", "cathay", "fe_new", "kredivo_c", "evomoney"];
+      else if (p === "top8") a7v3.selectedIds = ["acs", "home", "fe", "mcredit", "shinhan", "mirae", "homepl", "cake"];
+      else if (p === "only1") a7v3.selectedIds = ["cake"];
+      renderA7Preview();
+    });
+    document.getElementById("a7CatTabs")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-cat]"); if (!btn) return;
+      a7v3.catFilter = btn.dataset.cat;
+      document.querySelectorAll("#a7CatTabs .a7-seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderA7PartnerGrid();
+    });
+    document.getElementById("a7PartnerGrid")?.addEventListener("click", e => {
+      const chip = e.target.closest("[data-pid]"); if (!chip) return;
+      const id = chip.dataset.pid;
+      const idx = a7v3.selectedIds.indexOf(id);
+      if (idx >= 0) {
+        if (a7v3.selectedIds.length <= 1) { if (typeof showToast === "function") showToast("Cần giữ ít nhất 1 công ty trên phiếu"); return; }
+        a7v3.selectedIds.splice(idx, 1);
+      } else {
+        if (a7v3.selectedIds.length >= 8) { if (typeof showToast === "function") showToast("Tối đa 8 công ty trên 1 phiếu A7"); return; }
+        a7v3.selectedIds.push(id);
+      }
+      renderA7Preview();
+    });
+    document.getElementById("a7CheckedPartner")?.addEventListener("change", e => {
+      a7v3.checkedPartnerId = e.target.value;
+      renderA7Preview();
+    });
+    document.getElementById("a7PayMethodTabs")?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-method]"); if (!btn) return;
+      a7v3.payMethod = btn.dataset.method;
+      document.querySelectorAll("#a7PayMethodTabs .a7-seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderA7Preview();
+    });
+    document.getElementById("btnA7Clear")?.addEventListener("click", () => {
+      ["a7Name","a7Contract","a7Amount","a7Months","a7StartDate","a7EndDate","a7PayDay"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = "";
+      });
+      a7v3.checkedPartnerId = "";
+      a7v3.payMethod = "none";
+      document.querySelectorAll("#a7PayMethodTabs .a7-seg-btn").forEach(b => b.classList.toggle("active", b.dataset.method === "none"));
+      renderA7Preview();
+    });
+    ["a7Name","a7Contract","a7Amount","a7EndDate","a7PayDay"].forEach(id => document.getElementById(id)?.addEventListener("input", renderA7Preview));
+    ["a7StartDate","a7Months"].forEach(id => document.getElementById(id)?.addEventListener("input", () => { a7AutoCalcEnd(); renderA7Preview(); }));
+    document.getElementById("btnPrintA7")?.addEventListener("click", printA7);
 
     document.getElementById("pviGroup").addEventListener("change", populatePviPlans);
     document.getElementById("pviPlan").addEventListener("change", lookupPviFee);
@@ -8758,7 +9138,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     renderAuStatusChips();
 
     // Initial UI sync
-    document.getElementById("a7StartDate").value = new Date().toISOString().slice(0, 10);
+    // a7StartDate starts empty for blank counter slip mode
     document.getElementById("bcInput").value = "358912094512301\n358912094512302\nSN-LAP-ASUS-001";
     document.querySelectorAll("#bgStyleChips .chip").forEach(c => c.classList.toggle("active", c.dataset.style === state.bgStyle));
     document.querySelectorAll("#bgThemeChips .chip").forEach(c => c.classList.toggle("active", c.dataset.theme === state.bgTheme));
@@ -8786,7 +9166,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     document.getElementById("bgPromoSz").value = state.bgPromoSz;
     document.querySelectorAll("#bgIconChips .chip").forEach(c => c.classList.toggle("active", c.dataset.bgicon === state.bgIcon));
     applyMuThemeUI();
-        document.querySelectorAll("#a7CompanyChips .chip").forEach(c => c.classList.toggle("active", c.dataset.co === state.a7Company));
+        // a7 v3.0.1 partner grid initialized inside renderA7Preview()
 
     updateLicenseUI();
     renderStickerPreview();
