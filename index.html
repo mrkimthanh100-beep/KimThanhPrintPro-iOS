@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.45 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.46 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.45</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.46</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -3428,6 +3428,13 @@ TRẢ CHẬM 0% LÃI SUẤT
     // =========================================================================
     // 6. TAB 1B — STICKER BÁT GIÁC (5 MẪU CHUẨN ANDROID)
     // =========================================================================
+    const octDefaultLogoImg = new Image();
+    octDefaultLogoImg.onload = () => { try { renderOctPreview(); } catch (e) {} };
+    octDefaultLogoImg.src = "./oct_logo_default.png";
+    const octDefaultLogoBwImg = new Image();
+    octDefaultLogoBwImg.onload = () => { try { renderOctPreview(); } catch (e) {} };
+    octDefaultLogoBwImg.src = "./oct_logo_default_bw.png";
+
     const OCT_COLORS = {
       bw:     { fill: "#FFFFFF", stroke: "#000000", hi: "#000000", text: "#000000", badgeBg: "#000000", badgeFg: "#FFFFFF", bw: true },
       red:    { fill: "#DC2626", stroke: "#FACC15", hi: "#FEF08A", text: "#FFFFFF", badgeBg: "#FACC15", badgeFg: "#991B1B", bw: false },
@@ -3499,19 +3506,28 @@ TRẢ CHẬM 0% LÃI SUẤT
       ctx.lineWidth = Math.max(2.5, S * 0.009);
       ctx.stroke();
 
-      // Top Logo Circle Badge (cleanly separated from headline)
-      const logoR = S * 0.046;
-      const logoY = S * 0.148;
+      // Top Logo Circle Badge (ưu tiên logo mặc định anh Thành cung cấp; vẫn cho phép đổi logo riêng)
+      const logoR = S * 0.052;
+      const logoY = S * 0.150;
+      const defLogo = col.bw
+        ? (octDefaultLogoBwImg.complete && octDefaultLogoBwImg.naturalWidth > 0 ? octDefaultLogoBwImg : null)
+        : (octDefaultLogoImg.complete && octDefaultLogoImg.naturalWidth > 0 ? octDefaultLogoImg : null);
+      const activeLogo = data.logoImg || defLogo;
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, logoY, logoR, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFFFFF"; ctx.fill();
-      ctx.strokeStyle = col.stroke; ctx.lineWidth = Math.max(2, S * 0.0075); ctx.stroke();
-      if (data.logoImg) {
+      ctx.fillStyle = col.bw ? "#FFFFFF" : (data.logoImg ? "#FFFFFF" : "#FFE600");
+      ctx.fill();
+      if (activeLogo) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, logoY, logoR * 0.96, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(data.logoImg, cx - logoR, logoY - logoR, logoR * 2, logoR * 2);
+        ctx.drawImage(activeLogo, cx - logoR, logoY - logoR, logoR * 2, logoR * 2);
+        ctx.restore();
       } else {
         drawCanvasPromoIcon(ctx, data.icon === "none" ? "gift" : (data.icon || "gift"), cx, logoY, logoR * 1.15, col.stroke);
       }
+      ctx.beginPath(); ctx.arc(cx, logoY, logoR, 0, Math.PI * 2);
+      ctx.strokeStyle = col.stroke; ctx.lineWidth = Math.max(2.2, S * 0.0085); ctx.stroke();
       ctx.restore();
 
       // Top Headline ("GIÁ RẺ QUÁ")
