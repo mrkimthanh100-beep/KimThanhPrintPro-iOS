@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.40 — iOS Full</title>
+  <title>Kim Thành Print Pro v2.9.41 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -342,7 +342,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.40</div>
+        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.41</div>
       </div>
       <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
     </header>
@@ -365,6 +365,7 @@
           <button type="button" class="sub-tab-btn active" data-sub="bg" style="flex:0 0 auto;white-space:nowrap;">Bảng Giá v2.2+</button>
           <button type="button" class="sub-tab-btn" data-sub="oct" style="flex:0 0 auto;white-space:nowrap;">Bát Giác (5)</button>
           <button type="button" class="sub-tab-btn" data-sub="bulk" style="flex:0 0 auto;white-space:nowrap;">In Giá Nhanh</button>
+          <button type="button" class="sub-tab" data-sub="event" style="white-space:nowrap;">⚡ Giá Event</button>
           <button type="button" class="sub-tab-btn" data-sub="poster" style="flex:0 0 auto;white-space:nowrap;">Poster Mùa Vụ (10)</button>
         </div>
 
@@ -722,6 +723,109 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
               </div>
               <div style="display:flex;align-items:flex-end;">
                 <button type="button" id="btnPrintBulk" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Nhanh A4</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Sub-tab 1E: In Giá Event Siêu Tốc (File Event Công Ty + Đối Chiếu Tồn Kho Cửa Hàng) -->
+        <div id="sub-event" style="display:none;">
+          <div class="card">
+            <div class="card-title">
+              <span>⚡ In Giá Event Siêu Tốc</span>
+              <span id="evCountBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">0 SP</span>
+            </div>
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;">
+              <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px;">Thông tin chung bảng giá Event</div>
+              <div style="margin-bottom:6px;">
+                <label class="field-label" style="margin-bottom:3px;">Tiêu đề Event</label>
+                <input type="text" id="evBanner" placeholder="VD: GIÁ SỐC EVENT, GIÁ RẺ QUÁ" />
+              </div>
+              <div style="display:flex;gap:6px;align-items:flex-end;">
+                <div style="width:92px;flex-shrink:0;">
+                  <label class="field-label" style="margin-bottom:3px;">Số ngày KM</label>
+                  <input type="number" id="evPromoDays" min="1" max="365" inputmode="numeric" placeholder="VD: 5" style="text-align:center;" />
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <label class="field-label" style="margin-bottom:3px;">Ngày khuyến mãi</label>
+                  <input type="text" id="evDate" placeholder="VD: 21/12 - 03/01" />
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="btnEvImportCompany" class="btn btn-primary" style="margin-bottom:6px;padding:10px;font-size:12.5px;">📥 1. Nhập File Event Công Ty (File Gốc — nhiều tab)</button>
+            <input type="file" id="evCompanyFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+            <div id="evCompanyStatus" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700;color:#1E3A8A;margin-bottom:8px;"></div>
+
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <button type="button" id="btnEvImportStore" class="btn btn-success" style="flex:1;padding:10px;font-size:12.5px;">🏪 2. Nhập File Cửa Hàng (Tự Lọc)</button>
+              <button type="button" id="btnEvClearStore" class="btn btn-soft" style="display:none;width:auto;padding:8px 11px;color:var(--danger);font-size:12px;">Bỏ lọc</button>
+              <input type="file" id="evStoreFile" accept=".xlsx,.xls,.csv" style="display:none;" />
+            </div>
+            <div style="display:flex;gap:5px;margin-bottom:8px;align-items:center;">
+              <input type="text" id="evManualSku" placeholder="Nhập tay mã SP cửa hàng (nhiều mã cách dấu phẩy)..." style="flex:1;min-width:0;" />
+              <button type="button" id="btnEvAddManual" class="btn btn-primary btn-sm" style="width:auto;white-space:nowrap;padding:8px 10px;">+ Thêm</button>
+              <button type="button" id="btnEvScanCam" class="btn btn-soft btn-sm" style="width:auto;white-space:nowrap;padding:8px 10px;color:var(--primary);border:1px solid #BFDBFE;" title="Quét mã vạch / QR cửa hàng">📷 Quét</button>
+            </div>
+            <div id="evStoreStatus" style="display:none;background:#F0FDF4;border:1px solid #86EFAC;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:700;color:#166534;margin-bottom:8px;"></div>
+
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:9px 10px;margin-bottom:8px;">
+              <div style="font-size:11.5px;font-weight:800;color:#0F172A;margin-bottom:6px;">3. Chọn giá hiển thị to khi in:</div>
+              <div class="chip-row" id="evPriceModeChips" style="margin:0;">
+                <button type="button" class="chip active" data-evmode="event">🏷️ Giá bán Event</button>
+                <button type="button" class="chip" data-evmode="km">💰 Giá KM</button>
+              </div>
+            </div>
+            <div style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:9px 10px;margin-bottom:8px;">
+              <div style="font-size:11.5px;font-weight:800;color:#0F172A;margin-bottom:6px;">4. Kiểu mẫu in giá Event:</div>
+              <div class="chip-row" id="evPrintKindChips" style="margin:0;">
+                <button type="button" class="chip active" data-evkind="bg">🏷️ Bảng Giá Chuẩn</button>
+                <button type="button" class="chip" data-evkind="oct">🛑 Sticker Bát Giác (5 kiểu)</button>
+              </div>
+              <div id="evOctConfigWrap" style="display:none;margin-top:8px;">
+                <div class="chip-row" id="evOctModelChips" style="margin:0 0 6px 0;">
+                  <button type="button" class="chip active" data-evoct="pct">Phần Trăm (-00%)</button>
+                  <button type="button" class="chip" data-evoct="under1m">Gạch Giá (&lt;1Tr)</button>
+                  <button type="button" class="chip" data-evoct="over1m">Gạch Giá (&gt;1Tr)</button>
+                  <button type="button" class="chip" data-evoct="pmh">Phiếu Mua Hàng</button>
+                  <button type="button" class="chip" data-evoct="re">Giá Rẻ Quá</button>
+                </div>
+                <div class="chip-row" id="evOctColorChips" style="margin:0;">
+                  <button type="button" class="chip active" data-evocol="bw">🖨️ Đen Trắng</button>
+                  <button type="button" class="chip" data-evocol="red">Đỏ Vàng Tết</button>
+                  <button type="button" class="chip" data-evocol="yellow">Vàng Chữ Đỏ</button>
+                  <button type="button" class="chip" data-evocol="blue">Xanh Hiện Đại</button>
+                  <button type="button" class="chip" data-evocol="orange">Cam Sale Sốc</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="chip-row" id="evSheetChips" style="display:none;margin-bottom:8px;"></div>
+
+            <div style="margin-bottom:8px;">
+              <input type="text" id="evSearch" placeholder="🔍 Tìm theo Mã SP hoặc Tên sản phẩm..." />
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span id="evSummaryLabel" style="font-size:12px;font-weight:800;color:var(--primary);">Sẵn sàng in: 0 SP</span>
+              <div style="display:flex;gap:8px;font-size:11.5px;font-weight:800;">
+                <button type="button" id="btnEvSelectAll" class="btn btn-soft btn-sm" style="padding:4px 8px;font-size:11px;">Chọn hết</button>
+                <button type="button" id="btnEvClearAll" class="btn btn-soft btn-sm" style="padding:4px 8px;font-size:11px;color:var(--danger);">Bỏ chọn</button>
+              </div>
+            </div>
+
+            <div id="evTableWrap" style="margin-bottom:10px;"></div>
+
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Số bảng / tờ A4</label>
+                <select id="evPerPage">
+                  <option value="2">2 bảng A5 / tờ A4</option>
+                  <option value="4" selected>4 bảng A6 / tờ A4</option>
+                  <option value="1">1 bảng A4 / tờ</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" id="btnPrintEvent" class="btn btn-primary" style="padding:10px;">🖨️ In Giá Event A4</button>
               </div>
             </div>
           </div>
@@ -3798,6 +3902,427 @@ TRẢ CHẬM 0% LÃI SUẤT
     }
 
     // =========================================================================
+    // 7B. TAB 1E — IN GIÁ EVENT SIÊU TỐC (FILE CÔNG TY NHIỀU TAB + TỒN KHO SHOP)
+    // =========================================================================
+    let evCompanyProducts = [];
+    let evStoreStockMap = {};
+    let evUseOctagon = false;
+    let evOctModel = "pct";
+    let evOctColor = "bw";
+    let evSelectedTab = "Tất cả";
+    let evUseEventPrice = true;
+    let evExcludedSkus = new Set();
+
+    function evNormSkuKey(raw) {
+      const plain = bulkFormatBarcodeCell(raw);
+      const digits = plain.replace(/[^\d]/g, "");
+      if (digits.length >= 6) return digits.replace(/^0+/, "") || digits;
+      return plain.toUpperCase().replace(/\s+/g, "");
+    }
+
+    function evParsePriceSafe(val) {
+      const n = bulkParseVnPrice(val);
+      return n >= 1000 ? n : 0;
+    }
+
+    function evEffectiveSale(item) {
+      if (evUseEventPrice) return item.eventPrice || item.kmPrice || item.storePrice || item.origPrice || 0;
+      return item.kmPrice || item.eventPrice || item.storePrice || item.origPrice || 0;
+    }
+
+    function evEffectiveOrig(item) {
+      return item.origPrice || item.storePrice || 0;
+    }
+
+    function evExtractSheetProducts(sheetName, rows) {
+      if (!rows || !rows.length) return [];
+      const scanLimit = Math.min(12, rows.length);
+      let bestRow = -1, bestScore = 0;
+      let bestCols = { sku: -1, name: -1, orig: -1, km: -1, ev: -1 };
+
+      for (let r = 0; r < scanLimit; r++) {
+        const row = rows[r] || [];
+        const cols = { sku: -1, name: -1, orig: -1, km: -1, ev: -1 };
+        for (let c = 0; c < row.length; c++) {
+          const h = bulkNormHeader(row[c]);
+          if (!h) continue;
+          if (cols.sku < 0 && (h === "ma san pham" || h === "ma sp" || h === "code" || h === "sku" || h === "ma hang" || h.includes("ma san pham") || h.startsWith("ma sp"))) {
+            cols.sku = c;
+          } else if (cols.name < 0 && (h.includes("ten san pham") || h.includes("ten sp") || h.includes("ten hang"))) {
+            cols.name = c;
+          } else if (cols.orig < 0 && (h.includes("gia ban goc") || h.includes("gia goc") || h.includes("gia niem yet") || h.includes("gia ban vat") || h === "gia ban")) {
+            cols.orig = c;
+          } else if (cols.ev < 0 && (h.includes("gia ban event") || h.includes("gia event") || h.includes("gia sau cung"))) {
+            cols.ev = c;
+          } else if (cols.km < 0 && (h.includes("gia km") || h.includes("gia khuyen mai"))) {
+            cols.km = c;
+          }
+        }
+        const score = (cols.sku >= 0 ? 5 : 0) + (cols.name >= 0 ? 5 : 0) + (cols.orig >= 0 ? 3 : 0) + (cols.km >= 0 ? 3 : 0) + (cols.ev >= 0 ? 3 : 0);
+        if (score > bestScore) { bestScore = score; bestRow = r; bestCols = cols; }
+      }
+      if (bestScore < 10) return [];
+
+      const out = [];
+      const skuRe = /^\d{6,16}$/;
+      for (let r = bestRow + 1; r < rows.length; r++) {
+        const row = rows[r] || [];
+        let sku = bulkFormatBarcodeCell(row[bestCols.sku]);
+        let name = String(row[bestCols.name] ?? "").trim();
+        let orig = bestCols.orig >= 0 ? evParsePriceSafe(row[bestCols.orig]) : 0;
+        let km = bestCols.km >= 0 ? evParsePriceSafe(row[bestCols.km]) : 0;
+        let ev = bestCols.ev >= 0 ? evParsePriceSafe(row[bestCols.ev]) : 0;
+
+        // Xử lý dòng bị lệch trái 1 cột (tab Điện lạnh file Event công ty)
+        if (!skuRe.test(sku) && bestCols.sku > 0) {
+          const altSku = bulkFormatBarcodeCell(row[bestCols.sku - 1]);
+          if (skuRe.test(altSku)) {
+            sku = altSku;
+            name = String(row[bestCols.sku] ?? "").trim();
+            orig = evParsePriceSafe(row[bestCols.name]);
+            km = bestCols.orig >= 0 ? evParsePriceSafe(row[bestCols.orig]) : 0;
+            ev = bestCols.km >= 0 ? evParsePriceSafe(row[bestCols.km]) : 0;
+          }
+        }
+        if (skuRe.test(sku) && name) {
+          const nh = bulkNormHeader(name);
+          if (nh.startsWith("tong cong") || nh.startsWith("tong so")) continue;
+          out.push({ sheetName, sku, name, origPrice: orig, kmPrice: km, eventPrice: ev, storeQty: 0, storePrice: 0 });
+        }
+      }
+      return out;
+    }
+
+    function evHandleCompanyFile(file) {
+      if (!file) return;
+      const isCsv = /\.csv$/i.test(file.name || "");
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const sheetPairs = [];
+          if (typeof window.XLSX !== "undefined") {
+            const wb = window.XLSX.read(new Uint8Array(reader.result), { type: "array", raw: true });
+            for (const sName of wb.SheetNames) {
+              const ws = wb.Sheets[sName];
+              const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true });
+              sheetPairs.push([sName, rows]);
+            }
+          } else if (isCsv) {
+            const txt = new TextDecoder("utf-8").decode(new Uint8Array(reader.result)).replace(/^\uFEFF/, "");
+            const rows = txt.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, "").trim()));
+            sheetPairs.push(["Danh sách Event", rows]);
+          } else {
+            showToast("Đang tải bộ đọc Excel, anh mở app khi có mạng 1 lần rồi thử lại!");
+            return;
+          }
+          const loaded = [];
+          const seen = new Set();
+          for (const [sName, rows] of sheetPairs) {
+            const items = evExtractSheetProducts(sName, rows);
+            for (const it of items) {
+              const dk = evNormSkuKey(it.sku) + "|" + it.sheetName;
+              if (!seen.has(dk)) { seen.add(dk); loaded.push(it); }
+            }
+          }
+          if (!loaded.length) { showToast("Không tìm thấy sản phẩm Event hợp lệ trong file!"); return; }
+          evCompanyProducts = loaded;
+          evSelectedTab = "Tất cả";
+          evExcludedSkus = new Set();
+          const tabs = [...new Set(loaded.map(x => x.sheetName))];
+          const stBox = document.getElementById("evCompanyStatus");
+          if (stBox) {
+            stBox.style.display = "block";
+            stBox.textContent = `✓ Đã nạp ${loaded.length} SP từ ${tabs.length} tab trong file Event công ty.`;
+          }
+          renderEventFastList();
+          showToast(`Đã nạp ${loaded.length} SP Event từ ${tabs.length} tab!`);
+        } catch (err) {
+          showToast("Không đọc được file Event công ty. Anh kiểm tra lại file .xlsx nhé!");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function evHandleStoreFile(file) {
+      if (!file) return;
+      const isCsv = /\.csv$/i.test(file.name || "");
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const sheetRowsList = [];
+          if (typeof window.XLSX !== "undefined") {
+            const wb = window.XLSX.read(new Uint8Array(reader.result), { type: "array", raw: true });
+            for (const sName of wb.SheetNames) {
+              const ws = wb.Sheets[sName];
+              sheetRowsList.push(window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true }));
+            }
+          } else if (isCsv) {
+            const txt = new TextDecoder("utf-8").decode(new Uint8Array(reader.result)).replace(/^\uFEFF/, "");
+            sheetRowsList.push(txt.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(/[,;\t]/).map(c => c.replace(/^"|"$/g, "").trim())));
+          } else {
+            showToast("Đang tải bộ đọc Excel, anh thử lại sau 2 giây!");
+            return;
+          }
+          const stockMap = {};
+          for (const rows of sheetRowsList) {
+            if (!rows || !rows.length) continue;
+            let bestR = -1, bestScore = 0, skuCol = -1, qtyCol = -1, priceCol = -1;
+            for (let r = 0; r < Math.min(12, rows.length); r++) {
+              const row = rows[r] || [];
+              let sC = -1, qC = -1, pC = -1;
+              for (let c = 0; c < row.length; c++) {
+                const h = bulkNormHeader(row[c]);
+                if (!h) continue;
+                if (sC < 0 && (h === "ma san pham" || h === "ma sp" || h === "code" || h === "sku" || h === "ma hang" || h === "barcode" || h === "ma vach" || h.includes("ma san pham") || h.startsWith("ma sp"))) sC = c;
+                else if (qC < 0 && (h === "so luong" || h === "sl" || h === "ton" || h === "ton kho" || h === "qty" || h.includes("so luong") || h.includes("ton kho"))) qC = c;
+                else if (pC < 0 && !h.includes("gia goc") && (h === "gia" || h === "gia tien" || h === "gia ban" || h === "don gia" || h.includes("gia ban") || h.includes("gia tien") || h.includes("don gia"))) pC = c;
+              }
+              const sc = (sC >= 0 ? 6 : 0) + (qC >= 0 ? 3 : 0) + (pC >= 0 ? 2 : 0);
+              if (sc > bestScore) { bestScore = sc; bestR = r; skuCol = sC; qtyCol = qC; priceCol = pC; }
+            }
+            if (skuCol < 0) {
+              const hits = {};
+              for (let r = 0; r < Math.min(40, rows.length); r++) {
+                const row = rows[r] || [];
+                for (let c = 0; c < row.length; c++) {
+                  if (/^\d{7,15}$/.test(bulkFormatBarcodeCell(row[c]))) hits[c] = (hits[c] || 0) + 1;
+                }
+              }
+              let bestHit = 0;
+              Object.keys(hits).forEach(k => { if (hits[k] > bestHit) { bestHit = hits[k]; skuCol = Number(k); } });
+              bestR = -1;
+            }
+            if (skuCol < 0) continue;
+            const startIdx = bestR >= 0 ? bestR + 1 : 0;
+            for (let r = startIdx; r < rows.length; r++) {
+              const row = rows[r] || [];
+              const sku = bulkFormatBarcodeCell(row[skuCol]);
+              if (!/^\d{6,16}$/.test(sku)) continue;
+              let qty = 1;
+              if (qtyCol >= 0) {
+                const rawQ = String(row[qtyCol] ?? "").trim();
+                const parsedQ = parseInt(rawQ.replace(/[^\d-]/g, ""), 10) || 0;
+                if (rawQ && parsedQ <= 0) continue;
+                qty = Math.max(1, parsedQ || 1);
+              }
+              const stPrice = priceCol >= 0 ? evParsePriceSafe(row[priceCol]) : 0;
+              const key = evNormSkuKey(sku);
+              if (!stockMap[key]) stockMap[key] = { sku, qty, storePrice: stPrice };
+              else {
+                stockMap[key].qty += qty;
+                if (!stockMap[key].storePrice && stPrice) stockMap[key].storePrice = stPrice;
+              }
+            }
+          }
+          const stockCount = Object.keys(stockMap).length;
+          if (!stockCount) { showToast("Không tìm thấy cột Mã Sản Phẩm trong file cửa hàng!"); return; }
+          evStoreStockMap = stockMap;
+          evExcludedSkus = new Set();
+          document.getElementById("btnEvClearStore").style.display = "inline-flex";
+          renderEventFastList();
+          const vis = evGetFilteredVisible();
+          showToast(`Đã lọc tồn kho: khớp ${vis.length} SP Event tại cửa hàng!`);
+        } catch (err) {
+          showToast("Không đọc được file cửa hàng. Anh kiểm tra lại định dạng nhé!");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function evGetFilteredVisible() {
+      const q = (document.getElementById("evSearch")?.value || "").trim().toLowerCase();
+      const hasStore = Object.keys(evStoreStockMap).length > 0;
+      const out = [];
+      for (const it of evCompanyProducts) {
+        if (evSelectedTab !== "Tất cả" && it.sheetName !== evSelectedTab) continue;
+        const key = evNormSkuKey(it.sku);
+        let storeQty = 0, storePrice = 0;
+        if (hasStore) {
+          const hit = evStoreStockMap[key];
+          if (!hit) continue;
+          storeQty = hit.qty;
+          storePrice = hit.storePrice;
+        }
+        if (q && !it.sku.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q) && !it.sheetName.toLowerCase().includes(q)) continue;
+        out.push(Object.assign({}, it, { storeQty, storePrice }));
+      }
+      return out;
+    }
+
+    function renderEventFastList() {
+      const visible = evGetFilteredVisible();
+      const selected = visible.filter(it => !evExcludedSkus.has(evNormSkuKey(it.sku)));
+      const hasStore = Object.keys(evStoreStockMap).length > 0;
+
+      const badge = document.getElementById("evCountBadge");
+      if (badge) badge.textContent = `${selected.length} SP`;
+      const sumLbl = document.getElementById("evSummaryLabel");
+      if (sumLbl) sumLbl.textContent = `Sẵn sàng in: ${selected.length} / ${visible.length} SP`;
+
+      const stStatus = document.getElementById("evStoreStatus");
+      if (stStatus) {
+        if (hasStore && evCompanyProducts.length) {
+          stStatus.style.display = "block";
+          stStatus.textContent = `🏪 Đã tự lọc: Khớp ${visible.length} SP đang có tồn tại cửa hàng (từ ${Object.keys(evStoreStockMap).length} mã shop).`;
+        } else {
+          stStatus.style.display = "none";
+        }
+      }
+
+      // Sheet filter chips
+      const chipWrap = document.getElementById("evSheetChips");
+      if (chipWrap) {
+        const tabs = [...new Set(evCompanyProducts.map(x => x.sheetName))];
+        if (tabs.length > 1) {
+          chipWrap.style.display = "flex";
+          chipWrap.innerHTML = ["Tất cả", ...tabs].map(t =>
+            `<button type="button" class="chip ${evSelectedTab === t ? "active" : ""}" data-evtab="${escHtml(t)}">${escHtml(t)}</button>`
+          ).join("");
+        } else {
+          chipWrap.style.display = "none";
+        }
+      }
+
+      const wrap = document.getElementById("evTableWrap");
+      if (!wrap) return;
+      if (!visible.length) {
+        wrap.innerHTML = `<div style="text-align:center;padding:14px 10px;border:1px dashed #CBD5E1;border-radius:10px;color:var(--muted);font-size:12px;">${
+          !evCompanyProducts.length
+            ? "Tải file Excel Event từ Google Sheets công ty vào nút 1, sau đó nhập file tồn kho cửa hàng vào nút 2 để app tự lọc!"
+            : "Không có sản phẩm nào khớp bộ lọc hiện tại."
+        }</div>`;
+        return;
+      }
+
+      const shown = visible.slice(0, 60);
+      const rowsHtml = shown.map((it, i) => {
+        const key = evNormSkuKey(it.sku);
+        const checked = !evExcludedSkus.has(key);
+        const sale = evEffectiveSale(it);
+        const orig = evEffectiveOrig(it);
+        const bg = i % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+        const subPrices = [];
+        if (it.kmPrice > 0) subPrices.push(`KM: ${fmtVnd(it.kmPrice)}`);
+        if (it.eventPrice > 0) subPrices.push(`Event: ${fmtVnd(it.eventPrice)}`);
+        return `<tr style="background:${bg};border-top:1px solid #E2E8F0;">
+          <td style="padding:6px 4px;text-align:center;border-right:1px solid #E2E8F0;width:30px;">
+            <input type="checkbox" data-evsku="${escHtml(key)}" ${checked ? "checked" : ""} style="width:16px;height:16px;" />
+          </td>
+          <td style="padding:6px;border-right:1px solid #E2E8F0;vertical-align:middle;">
+            <div style="font-weight:700;color:#0F172A;line-height:1.25;">${escHtml(it.name)}</div>
+            <div style="font-size:10px;color:var(--primary);font-family:monospace;margin-top:2px;">${escHtml(it.sku)} • ${escHtml(it.sheetName)}${it.storeQty ? ` • Tồn: ${it.storeQty}` : ""}</div>
+            ${subPrices.length ? `<div style="font-size:10px;color:#64748B;">${subPrices.join(" | ")}</div>` : ""}
+          </td>
+          <td style="padding:6px;text-align:right;white-space:nowrap;vertical-align:middle;">
+            <div style="color:var(--danger);font-weight:800;font-size:12px;">${sale > 0 ? fmtVnd(sale) : "Chưa giá"}</div>
+            ${orig > sale && orig > 0 ? `<div style="font-size:10px;color:#94A3B8;text-decoration:line-through;">${fmtVnd(orig)}</div>` : ""}
+          </td>
+        </tr>`;
+      }).join("");
+
+      wrap.innerHTML = `<div style="border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#fff;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+          <thead>
+            <tr style="background:#EFF6FF;color:#1E3A8A;">
+              <th style="padding:7px 4px;text-align:center;border-right:1px solid #CBD5E1;width:30px;">In</th>
+              <th style="padding:7px 6px;text-align:left;border-right:1px solid #CBD5E1;">Mã SP &amp; Tên sản phẩm</th>
+              <th style="padding:7px 6px;text-align:right;">${evUseEventPrice ? "Giá Event" : "Giá KM"}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>` + (visible.length > 60 ? `<div style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px;">Đang hiện 60/${visible.length} SP (khi in vẫn in đủ ${selected.length} SP đã chọn)</div>` : "");
+    }
+
+    function evAddManualOrScannedSkus(raw, fromCamera) {
+      const tokens = String(raw || "").split(/[\s,;\r\n]+/).map(s => s.trim()).filter(Boolean);
+      if (!tokens.length) {
+        if (!fromCamera) showToast("Nhập ít nhất 1 mã sản phẩm cửa hàng nhé!");
+        return { added: 0, matched: 0, matchedItem: null };
+      }
+      let added = 0, matched = 0, matchedItem = null;
+      for (const tok of tokens) {
+        const key = evNormSkuKey(tok);
+        if (!key) continue;
+        if (evStoreStockMap[key]) {
+          evStoreStockMap[key].qty = (evStoreStockMap[key].qty || 1) + 1;
+        } else {
+          evStoreStockMap[key] = { sku: tok, qty: 1, storePrice: 0 };
+        }
+        evExcludedSkus.delete(key);
+        added++;
+        const hit = evCompanyProducts.find(it => evNormSkuKey(it.sku) === key);
+        if (hit) { matched++; matchedItem = hit; }
+      }
+      const clrBtn = document.getElementById("btnEvClearStore");
+      if (clrBtn && Object.keys(evStoreStockMap).length > 0) clrBtn.style.display = "inline-flex";
+      renderEventFastList();
+      if (!fromCamera) {
+        const inp = document.getElementById("evManualSku");
+        if (inp) inp.value = "";
+        showToast(`Đã thêm ${added} mã cửa hàng • Khớp ${matched} SP Event!`);
+      }
+      return { added, matched, matchedItem };
+    }
+
+    function evSyncPerPageOptions() {
+      const sel = document.getElementById("evPerPage");
+      if (!sel) return;
+      if (evUseOctagon) {
+        sel.innerHTML = `<option value="1">1 Bát Giác lớn / A4</option><option value="2">2 Bát Giác / A4</option><option value="4" selected>4 Bát Giác / A4 (2×2)</option><option value="6">6 Bát Giác / A4 (2×3)</option><option value="9">9 Bát Giác / A4 (3×3)</option>`;
+      } else {
+        sel.innerHTML = `<option value="2">2 bảng A5 / tờ A4</option><option value="4" selected>4 bảng A6 / tờ A4</option><option value="1">1 bảng A4 / tờ</option>`;
+      }
+    }
+
+    function printEventFast() {
+      const visible = evGetFilteredVisible();
+      // Bỏ sản phẩm chưa có giá để không in bảng giá 0đ
+      const chosen = visible.filter(it => !evExcludedSkus.has(evNormSkuKey(it.sku)) && evEffectiveSale(it) > 0);
+      if (!chosen.length) { showToast("Chưa có sản phẩm Event nào có giá được chọn để in!"); return; }
+      const perPage = Number(document.getElementById("evPerPage")?.value) || 4;
+      const base = currentBgData();
+      if (evUseOctagon) {
+        const octItems = chosen.map(it => {
+          const sale = evEffectiveSale(it);
+          const orig = evEffectiveOrig(it);
+          return {
+            model: evOctModel,
+            color: evOctColor,
+            font: state.octFont || "Anton",
+            top: base.banner || (evOctModel === "pct" ? "GIẢM SỐC" : evOctModel === "pmh" ? "ƯU ĐÃI ĐẶC BIỆT" : "GIÁ RẺ QUÁ"),
+            prodName: it.name,
+            oldP: orig > sale ? orig : 0,
+            newP: sale,
+            sub: base.promo || (evUseEventPrice ? "GIÁ SỐC EVENT" : "GIÁ KHUYẾN MÃI"),
+            date: base.date || "",
+            icon: document.getElementById("octIcon")?.value || "gift",
+            logoImg: octLogoImg
+          };
+        });
+        const canvases = buildOctPrintCanvases(octItems, perPage);
+        triggerAirPrintFromCanvases(canvases, `BatGiacEvent_${octItems.length}SP_KimThanh.pdf`);
+        return;
+      }
+      const layout = perPage === 1 ? "A4" : perPage === 2 ? "A5" : "A6";
+      const cards = chosen.map(it => {
+        const sale = evEffectiveSale(it);
+        const orig = evEffectiveOrig(it);
+        return Object.assign({}, base, {
+          name: it.name,
+          oldP: orig > sale ? orig : 0,
+          newP: sale,
+          promo: base.promo || (evUseEventPrice ? "GIÁ SỐC EVENT" : "GIÁ KHUYẾN MÃI"),
+          barcode: it.sku,
+          banner: base.banner || "GIÁ SỐC EVENT",
+          imgObj: null
+        });
+      });
+      const canvases = buildBgPrintCanvases(cards, layout);
+      triggerAirPrintFromCanvases(canvases, `GiaEvent_${cards.length}SP_KimThanh.pdf`);
+    }
+
+    // =========================================================================
     // 8. TAB 2 — TEM FIFO (4 KHỔ), MÃ HÀNG LOẠT, TEM KIỆN HÀNG, QR/VẠCH SIZE
     // =========================================================================
     const FIFO_SPECS = {
@@ -5379,7 +5904,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       triggerAirPrintFromCanvases(sheets, "ChuTuDo_KimThanh_A4.pdf");
     }
 
-    wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "poster"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "poster") renderSeasonalPoster(); });
+    wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "event", "poster"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "event") { syncEvCommonFromSt(); renderEventFastList(); } if (s === "poster") renderSeasonalPoster(); });
     wireSubTabs("printSubTabs", ["tet", "freetext", "decor"], s => { if (s === "tet") renderTetUI(); if (s === "freetext") renderFreeTextPreview(); if (s === "decor") renderDecorPreview(); });
     wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "audit"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "audit") { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "flex"; renderAuditUI(); } });
     wireSubTabs("workSubTabs", ["a7", "installment", "cash", "alarm"], s => { if (s === "alarm") renderTasks(); });
@@ -5461,6 +5986,100 @@ TRẢ CHẬM 0% LÃI SUẤT
       }
     }
     syncBulkCommonFromSt();
+    function syncEvCommonFromSt() {
+      const pairs = [["stBanner", "evBanner"], ["stPromoDays", "evPromoDays"], ["stDate", "evDate"]];
+      for (const [srcId, dstId] of pairs) {
+        const s = document.getElementById(srcId), d = document.getElementById(dstId);
+        if (s && d && d.value !== s.value) d.value = s.value;
+      }
+    }
+    syncEvCommonFromSt();
+    [["stBanner", "evBanner"], ["stPromoDays", "evPromoDays"], ["stDate", "evDate"]].forEach(([stId, evId]) => {
+      const stEl = document.getElementById(stId), evEl = document.getElementById(evId);
+      if (stEl && evEl) {
+        stEl.addEventListener("input", () => { if (evEl.value !== stEl.value) evEl.value = stEl.value; });
+        evEl.addEventListener("input", () => {
+          if (stEl.value !== evEl.value) {
+            stEl.value = evEl.value;
+            stEl.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
+      }
+    });
+    document.getElementById("btnEvImportCompany")?.addEventListener("click", () => document.getElementById("evCompanyFile")?.click());
+    document.getElementById("evCompanyFile")?.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) evHandleCompanyFile(f);
+      e.target.value = "";
+    });
+    document.getElementById("btnEvImportStore")?.addEventListener("click", () => document.getElementById("evStoreFile")?.click());
+    document.getElementById("evStoreFile")?.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) evHandleStoreFile(f);
+      e.target.value = "";
+    });
+    document.getElementById("btnEvClearStore")?.addEventListener("click", () => {
+      evStoreStockMap = {};
+      document.getElementById("btnEvClearStore").style.display = "none";
+      renderEventFastList();
+      showToast("Đã bỏ lọc tồn kho cửa hàng!");
+    });
+    document.getElementById("evPriceModeChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evUseEventPrice = c.dataset.evmode === "event";
+      document.querySelectorAll("#evPriceModeChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      renderEventFastList();
+    });
+    document.getElementById("evSheetChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evSelectedTab = c.dataset.evtab || "Tất cả";
+      renderEventFastList();
+    });
+    document.getElementById("evSearch")?.addEventListener("input", renderEventFastList);
+    document.getElementById("evTableWrap")?.addEventListener("change", e => {
+      const cb = e.target.closest("input[data-evsku]");
+      if (!cb) return;
+      const k = cb.dataset.evsku;
+      if (cb.checked) evExcludedSkus.delete(k); else evExcludedSkus.add(k);
+      renderEventFastList();
+    });
+    document.getElementById("btnEvSelectAll")?.addEventListener("click", () => {
+      evGetFilteredVisible().forEach(it => evExcludedSkus.delete(evNormSkuKey(it.sku)));
+      renderEventFastList();
+    });
+    document.getElementById("btnEvClearAll")?.addEventListener("click", () => {
+      evGetFilteredVisible().forEach(it => evExcludedSkus.add(evNormSkuKey(it.sku)));
+      renderEventFastList();
+    });
+    document.getElementById("btnEvAddManual")?.addEventListener("click", () => {
+      evAddManualOrScannedSkus(document.getElementById("evManualSku")?.value || "", false);
+    });
+    document.getElementById("evManualSku")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        evAddManualOrScannedSkus(e.target.value || "", false);
+      }
+    });
+    document.getElementById("btnEvScanCam")?.addEventListener("click", () => openUnifiedSplitCamera("eventStore"));
+    document.getElementById("evPrintKindChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evUseOctagon = c.dataset.evkind === "oct";
+      document.querySelectorAll("#evPrintKindChips .chip").forEach(x => x.classList.toggle("active", x === c));
+      const wrap = document.getElementById("evOctConfigWrap");
+      if (wrap) wrap.style.display = evUseOctagon ? "block" : "none";
+      evSyncPerPageOptions();
+    });
+    document.getElementById("evOctModelChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evOctModel = c.dataset.evoct || "pct";
+      document.querySelectorAll("#evOctModelChips .chip").forEach(x => x.classList.toggle("active", x === c));
+    });
+    document.getElementById("evOctColorChips")?.addEventListener("click", e => {
+      const c = e.target.closest(".chip"); if (!c) return;
+      evOctColor = c.dataset.evocol || "bw";
+      document.querySelectorAll("#evOctColorChips .chip").forEach(x => x.classList.toggle("active", x === c));
+    });
+    document.getElementById("btnPrintEvent")?.addEventListener("click", printEventFast);
     [["stBanner", "bulkBanner"], ["stPromoDays", "bulkPromoDays"], ["stDate", "bulkDate"]].forEach(([stId, bkId]) => {
       const stEl = document.getElementById(stId), bkEl = document.getElementById(bkId);
       if (stEl && bkEl) {
@@ -5773,7 +6392,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     const btnExportBackup = document.getElementById("btnExportBackupJson");
     if (btnExportBackup) {
       btnExportBackup.addEventListener("click", async () => {
-        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.40", exportedAt: new Date().toISOString(), data: {} };
+        const payload = { app: "KimThanhPrintPro_iOS", version: "2.9.41", exportedAt: new Date().toISOString(), data: {} };
         Object.keys(state).forEach(k => { if (!LICENSE_PROTECTED_KEYS.has(k)) payload.data[k] = state[k]; });
         const jsonStr = JSON.stringify(payload, null, 2);
         const now = new Date();
@@ -6870,6 +7489,17 @@ TRẢ CHẬM 0% LÃI SUẤT
         auCloseSplitCam();
         return;
       }
+      if (auCamMode === "eventStore") {
+        const res = evAddManualOrScannedSkus(code, true);
+        if (res.matchedItem) {
+          auUpdateCamFeed({ code, title: res.matchedItem.name, badge: "KHỚP EVENT", fg: "#15803D", bg: "#DCFCE7" });
+        } else {
+          auUpdateCamFeed({ code, title: evCompanyProducts.length ? "Không có trong file Event" : "Chưa nạp file Event", badge: "ĐÃ THÊM MÃ", fg: "#B45309", bg: "#FFFBEB" });
+        }
+        const prog = document.getElementById("auCamProgBadge");
+        if (prog) prog.textContent = `Mã cửa hàng: ${Object.keys(evStoreStockMap).length} • Khớp ${evGetFilteredVisible().length} SP`;
+        return;
+      }
       if (auCamMode === "proKey") {
         const inp = document.getElementById("proKeyInput");
         if (inp) inp.value = code;
@@ -6952,6 +7582,7 @@ TRẢ CHẬM 0% LÃI SUẤT
         if (auCamMode === "batch") prog.textContent = "Đã quét: 0 mã";
         else if (auCamMode === "stBarcode" || auCamMode === "bulkBarcode") prog.textContent = "Quét mã vạch / QR sản phẩm";
         else if (auCamMode === "proKey") prog.textContent = "Quét mã QR kích hoạt PRO";
+        else if (auCamMode === "eventStore") prog.textContent = `Quét mã SP cửa hàng (${Object.keys(evStoreStockMap).length} mã)`;
       }
       if (ov) ov.style.display = "flex";
       showToast("Đang bật camera quét mã...");
@@ -7758,7 +8389,7 @@ TRẢ CHẬM 0% LÃI SUẤT
     // =========================================================================
     (function initUniversalFormAutoSave() {
       const DRAFT_KEY = "ktpp_ios_form_drafts_v1";
-      const EXCLUDE_IDS = new Set(["proKeyInput", "auSearch", "bcStockSearch", "auScanInput", "bulkBanner", "bulkPromoDays", "bulkDate", "chkHideWelcomeIos"]);
+      const EXCLUDE_IDS = new Set(["proKeyInput", "auSearch", "bcStockSearch", "auScanInput", "bulkBanner", "bulkPromoDays", "bulkDate", "chkHideWelcomeIos", "evBanner", "evPromoDays", "evDate", "evSearch"]);
       let drafts = {};
       try { drafts = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}") || {}; } catch (e) { drafts = {}; }
 
