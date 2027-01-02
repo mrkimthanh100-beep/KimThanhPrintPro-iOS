@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KT Print Pro" />
   <meta name="theme-color" content="#1D4ED8" />
-  <title>Kim Thành Print Pro v2.9.48 — iOS Full</title>
+  <title>Kim Thành Print Pro v3.0.0 — iOS Full</title>
   <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -334,17 +334,117 @@
     #auCamReader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
     #auCamReader > div { width: 100% !important; height: 100% !important; }
     #auCamReader img, #auCamReader #qr-shaded-region, #auCamReader [id*="shaded"] { display: none !important; }
+
+    /* ===== v3.0 UI REDESIGN: HOME DASHBOARD + 2x2 SUB-TABS + TOPBAR CONTROLS ===== */
+    .topbar-left { display:flex; align-items:center; gap:8px; min-width:0; }
+    .topbar-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .topbar-icon-btn {
+      width:34px; height:34px; border-radius:10px; border:1px solid #E2E8F0;
+      background:#F8FAFC; color:#0F172A; font-size:16px; font-weight:800;
+      display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+      flex-shrink:0; transition:transform .12s;
+    }
+    .topbar-icon-btn:active { transform:scale(0.93); }
+    body.mu-premium .topbar-icon-btn {
+      background:rgba(218,41,28,0.22); border-color:rgba(251,225,34,0.45); color:#FBE122;
+    }
+    .sub-tabs.grid-2x2 {
+      display:grid !important; grid-template-columns:1fr 1fr; gap:7px;
+      overflow:visible !important; flex-wrap:wrap !important; margin-bottom:12px;
+    }
+    .sub-tabs.grid-2x2 .sub-tab-btn {
+      width:100%; text-align:center; padding:10px 6px; font-size:12px; font-weight:800;
+      border-radius:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      flex:unset !important;
+    }
+    .home-hero {
+      background:linear-gradient(135deg,#1E3A8A,#2563EB); border-radius:16px;
+      padding:14px; color:#FFF; margin-bottom:13px;
+      box-shadow:0 6px 18px rgba(30,58,138,0.22);
+    }
+    body.mu-premium .home-hero {
+      background:linear-gradient(135deg,rgba(218,41,28,0.93),rgba(139,14,17,0.95),rgba(43,6,8,0.96));
+      border:1px solid rgba(251,225,34,0.5);
+    }
+    .home-hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
+    .home-hero-kicker { font-size:10px; font-weight:800; letter-spacing:.5px; color:#DBEAFE; }
+    body.mu-premium .home-hero-kicker { color:#FBE122; }
+    .home-hero-shop { font-size:16px; font-weight:900; line-height:1.2; margin-top:2px; }
+    .home-hero-sub { font-size:11px; opacity:.88; margin-top:2px; }
+    .home-search {
+      width:100%; border:none; border-radius:11px; padding:10px 12px;
+      font-size:13px; font-weight:600; color:#0F172A; background:#FFFFFF;
+      outline:none; box-sizing:border-box;
+    }
+    .home-sec-head {
+      display:flex; justify-content:space-between; align-items:center;
+      margin:4px 2px 8px; font-size:11.5px; font-weight:900; color:#1E293B;
+    }
+    body.mu-premium .home-sec-head { color:#FBE122; text-shadow:0 1px 4px rgba(0,0,0,0.65); }
+    .home-quick-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:13px;
+    }
+    .home-quick-card {
+      background:#FFFFFF; border:1px solid #E2E8F0; border-radius:13px;
+      padding:9px 4px; text-align:center; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; gap:5px;
+    }
+    .home-quick-card:active { transform:scale(0.96); }
+    .home-quick-ico {
+      width:34px; height:34px; border-radius:10px; display:flex; align-items:center;
+      justify-content:center; font-size:17px;
+    }
+    .home-quick-lbl { font-size:10.5px; font-weight:800; color:#0F172A; line-height:1.2; }
+    .home-group {
+      background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px;
+      padding:11px; margin-bottom:12px;
+    }
+    body.mu-premium .home-group, body.mu-premium .home-quick-card {
+      background:rgba(255,255,255,0.92); border-color:rgba(251,225,34,0.45);
+    }
+    .home-group-head {
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;
+    }
+    .home-group-pill {
+      font-size:11.5px; font-weight:900; padding:3px 9px; border-radius:8px; border:1px solid transparent;
+    }
+    .home-group-open {
+      font-size:11.5px; font-weight:800; color:#2563EB; background:none; border:none; cursor:pointer; padding:2px 4px;
+    }
+    .home-tile-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .home-tile {
+      position:relative; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px;
+      padding:9px; display:flex; align-items:flex-start; gap:8px; text-align:left;
+      cursor:pointer; width:100%;
+    }
+    .home-tile:active { transform:scale(0.97); }
+    .home-tile-ico {
+      width:32px; height:32px; border-radius:9px; display:flex; align-items:center;
+      justify-content:center; font-size:16px; flex-shrink:0;
+    }
+    .home-tile-name { font-size:12px; font-weight:900; color:#0F172A; line-height:1.25; }
+    .home-tile-desc { font-size:10px; color:#64748B; line-height:1.25; margin-top:2px; }
+    .home-tile-tag {
+      position:absolute; top:-5px; right:6px; background:#E11D48; color:#FFF;
+      font-size:8.5px; font-weight:900; padding:1px 5px; border-radius:6px;
+    }
   </style>
 </head>
 <body>
   <div id="muBgLayer"></div>
   <div class="app-shell">
     <header class="topbar">
-      <div>
-        <div class="brand-title">Kim Thành Print Pro</div>
-        <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v2.9.48</div>
+      <div class="topbar-left">
+        <button id="btnTopBackHome" class="topbar-icon-btn" type="button" style="display:none;" title="Về Trang Chủ">←</button>
+        <div style="min-width:0;">
+          <div class="brand-title">Kim Thành Print Pro</div>
+          <div class="brand-sub">App được thực hiện bởi 23185 - Kim Thành • iOS v3.0.0</div>
+        </div>
       </div>
-      <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
+      <div class="topbar-right">
+        <button id="topProBadge" class="pro-badge trial" type="button">THỬ • 7N</button>
+        <button id="btnTopSettings" class="topbar-icon-btn" type="button" title="Cài Đặt">⚙️</button>
+      </div>
     </header>
     <div id="renewalBanner" style="display:none;margin:8px 12px 0;padding:9px 12px;border-radius:12px;background:#FEF3C7;border:1.5px solid #F59E0B;color:#92400E;font-size:12.5px;font-weight:800;cursor:pointer;align-items:center;justify-content:space-between;gap:8px;">
       <span id="renewalBannerText">⏳ Bản quyền PRO sắp hết hạn — Bấm để gia hạn ngay</span>
@@ -359,18 +459,163 @@
     </div>
 
     <main class="content">
-      <!-- ==================== TAB 1: BẢNG GIÁ (3 SUB-TABS) ==================== -->
-      <section id="tab-sticker" class="tab-pane active">
-        <div class="sub-tabs" id="stickerSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
-          <button type="button" class="sub-tab-btn active" data-sub="bg" style="flex:0 0 auto;white-space:nowrap;">Bảng Giá v2.2+</button>
-          <button type="button" class="sub-tab-btn" data-sub="oct" style="flex:0 0 auto;white-space:nowrap;">Bát Giác (5)</button>
-          <button type="button" class="sub-tab-btn" data-sub="bulk" style="flex:0 0 auto;white-space:nowrap;">In Giá Nhanh</button>
-          <button type="button" class="sub-tab-btn" data-sub="event" style="flex:0 0 auto;white-space:nowrap;">⚡ Giá Event</button>
-          <button type="button" class="sub-tab-btn" data-sub="poster" style="flex:0 0 auto;white-space:nowrap;">Poster Mùa Vụ (10)</button>
+      <!-- ==================== TAB 0: TRANG CHỦ v3.0 ==================== -->
+      <section id="tab-home" class="tab-pane active">
+        <div class="home-hero">
+          <div class="home-hero-top">
+            <div style="min-width:0;">
+              <div class="home-hero-kicker">SIÊU THỊ ĐANG CHỌN</div>
+              <div class="home-hero-shop" id="homeShopName">ĐMX - VÕ THỊ SÁU</div>
+              <div class="home-hero-sub">4 nhóm công cụ • 16 tính năng • In Vector Siêu Tốc</div>
+            </div>
+          </div>
+          <input type="search" id="homeSearchInput" class="home-search" placeholder="🔍 Tìm nhanh: Giá Event, GD Lớn, Tomy, Đếm tiền..." autocomplete="off" />
+        </div>
+
+        <div id="homeQuickWrap">
+          <div class="home-sec-head">
+            <span>⚡ LỐI TẮT DÙNG HẰNG NGÀY</span>
+            <span style="font-size:10.5px;opacity:.85;">Chạm là vào ngay</span>
+          </div>
+          <div class="home-quick-grid">
+            <button type="button" class="home-quick-card" data-jump-tab="sticker" data-jump-sub="event">
+              <div class="home-quick-ico" style="background:#DBEAFE;color:#1D4ED8;">🔥</div>
+              <div class="home-quick-lbl">Giá Event<br>Siêu Tốc</div>
+            </button>
+            <button type="button" class="home-quick-card" data-jump-tab="sticker" data-jump-sub="bg">
+              <div class="home-quick-ico" style="background:#DBEAFE;color:#1D4ED8;">🏷️</div>
+              <div class="home-quick-lbl">In Giá<br>GD Lớn</div>
+            </button>
+            <button type="button" class="home-quick-card" data-jump-tab="label" data-jump-sub="barcode">
+              <div class="home-quick-ico" style="background:#D1FAE5;color:#047857;">📱</div>
+              <div class="home-quick-lbl">Tạo Mã<br>Vạch/QR</div>
+            </button>
+            <button type="button" class="home-quick-card" data-jump-tab="work" data-jump-sub="cash">
+              <div class="home-quick-ico" style="background:#E0E7FF;color:#4338CA;">💵</div>
+              <div class="home-quick-lbl">Đếm<br>Tiền</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nhóm 1: In Giá -->
+        <div class="home-group" data-group="in gia">
+          <div class="home-group-head">
+            <span class="home-group-pill" style="background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE;">In Giá</span>
+            <button type="button" class="home-group-open" data-jump-tab="sticker">Mở nhóm →</button>
+          </div>
+          <div class="home-tile-grid">
+            <button type="button" class="home-tile" data-jump-tab="sticker" data-jump-sub="event" data-search="giá event siêu tốc đối chiếu tồn kho excel">
+              <span class="home-tile-tag">HOT</span>
+              <div class="home-tile-ico" style="background:#DBEAFE;color:#1D4ED8;">🔥</div>
+              <div><div class="home-tile-name">Giá Event Siêu Tốc</div><div class="home-tile-desc">Đối chiếu tồn kho • Tự lưu file</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="sticker" data-jump-sub="bulk" data-search="in giá nhanh nhiều sp gộp a4">
+              <div class="home-tile-ico" style="background:#DBEAFE;color:#1D4ED8;">⚡</div>
+              <div><div class="home-tile-name">In Giá Nhanh</div><div class="home-tile-desc">Nhập nhiều SP in gộp A4</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="sticker" data-jump-sub="bg" data-search="in giá gd lớn bảng giá v2.2 gia dụng lớn">
+              <div class="home-tile-ico" style="background:#DBEAFE;color:#1D4ED8;">🏷️</div>
+              <div><div class="home-tile-name">In Giá GD Lớn</div><div class="home-tile-desc">7 mẫu • 9 font • Đen trắng/Màu</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="sticker" data-jump-sub="oct" data-search="giá gd nhỏ sticker bát giác gia dụng nhỏ">
+              <div class="home-tile-ico" style="background:#DBEAFE;color:#1D4ED8;">🛑</div>
+              <div><div class="home-tile-name">Giá GD Nhỏ</div><div class="home-tile-desc">5 mẫu bát giác • Logo ĐMX</div></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nhóm 2: Kho Vận -->
+        <div class="home-group" data-group="kho van">
+          <div class="home-group-head">
+            <span class="home-group-pill" style="background:#ECFDF5;color:#047857;border-color:#A7F3D0;">Kho Vận</span>
+            <button type="button" class="home-group-open" data-jump-tab="label">Mở nhóm →</button>
+          </div>
+          <div class="home-tile-grid">
+            <button type="button" class="home-tile" data-jump-tab="label" data-jump-sub="fifo" data-search="tem fifo tháng màu tomy 117">
+              <div class="home-tile-ico" style="background:#D1FAE5;color:#047857;">🗓️</div>
+              <div><div class="home-tile-name">Tem FIFO</div><div class="home-tile-desc">In tem tháng/màu Tomy 117</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="label" data-jump-sub="barcode" data-search="tạo mã vạch qr tem tomy kiểm kê">
+              <span class="home-tile-tag">MỚI</span>
+              <div class="home-tile-ico" style="background:#D1FAE5;color:#047857;">📱</div>
+              <div><div class="home-tile-name">Tạo Mã Vạch/QR</div><div class="home-tile-desc">Tem Tomy & QR Kiểm kê</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="label" data-jump-sub="audit" data-search="kiểm kê kho quét imei sku excel">
+              <div class="home-tile-ico" style="background:#D1FAE5;color:#047857;">📋</div>
+              <div><div class="home-tile-name">Kiểm Kê Kho</div><div class="home-tile-desc">Quét IMEI/SKU đối chiếu Excel</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="label" data-jump-sub="parcel" data-search="tem chuyển hàng ck sll 20 tem a4">
+              <div class="home-tile-ico" style="background:#D1FAE5;color:#047857;">📦</div>
+              <div><div class="home-tile-name">Tem Chuyển Hàng</div><div class="home-tile-desc">20 tem/A4 • Tự đánh số 1/N</div></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nhóm 3: Popup/Trang Trí -->
+        <div class="home-group" data-group="popup trang tri">
+          <div class="home-group-head">
+            <span class="home-group-pill" style="background:#FFF1F2;color:#BE123C;border-color:#FECDD3;">Popup/Trang Trí</span>
+            <button type="button" class="home-group-open" data-jump-tab="print">Mở nhóm →</button>
+          </div>
+          <div class="home-tile-grid">
+            <button type="button" class="home-tile" data-jump-tab="print" data-jump-sub="poster" data-search="poster popup mùa vụ sale lớn a4">
+              <div class="home-tile-ico" style="background:#FFE4E6;color:#BE123C;">📢</div>
+              <div><div class="home-tile-name">Poster/Popup</div><div class="home-tile-desc">Poster mùa, sale lớn & popup A4</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="print" data-jump-sub="tet" data-search="trang trí chữ tết thư pháp câu đối">
+              <div class="home-tile-ico" style="background:#FFE4E6;color:#BE123C;">✨</div>
+              <div><div class="home-tile-name">Trang Trí</div><div class="home-tile-desc">31 mẫu chữ Tết • Câu đối A4</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="print" data-jump-sub="freetext" data-search="chữ cái in chữ tự do 9 khung viền">
+              <div class="home-tile-ico" style="background:#FFE4E6;color:#BE123C;">🔤</div>
+              <div><div class="home-tile-name">Chữ Cái</div><div class="home-tile-desc">9 khung viền • In chữ tự do A4</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="print" data-jump-sub="decor" data-search="họa tiết sticker trang trí quầy kệ">
+              <div class="home-tile-ico" style="background:#FFE4E6;color:#BE123C;">🎨</div>
+              <div><div class="home-tile-name">Họa Tiết</div><div class="home-tile-desc">Sticker & họa tiết dán quầy kệ</div></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Nhóm 4: Hỗ Trợ -->
+        <div class="home-group" data-group="ho tro thu ngan">
+          <div class="home-group-head">
+            <span class="home-group-pill" style="background:#EEF2FF;color:#4338CA;border-color:#C7D2FE;">Hỗ Trợ</span>
+            <button type="button" class="home-group-open" data-jump-tab="work">Mở nhóm →</button>
+          </div>
+          <div class="home-tile-grid">
+            <button type="button" class="home-tile" data-jump-tab="work" data-jump-sub="cash" data-search="đếm tiền kết ca mệnh giá vnd">
+              <div class="home-tile-ico" style="background:#E0E7FF;color:#4338CA;">💵</div>
+              <div><div class="home-tile-name">Đếm Tiền</div><div class="home-tile-desc">10 mệnh giá VNĐ • Lưu lịch sử</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="work" data-jump-sub="installment" data-search="trả chậm góp 0% bảo hiểm pvi">
+              <div class="home-tile-ico" style="background:#E0E7FF;color:#4338CA;">📊</div>
+              <div><div class="home-tile-name">Trả Chậm</div><div class="home-tile-desc">Tính góp 0% & phí bảo hiểm PVI</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="work" data-jump-sub="a7" data-search="phiếu đóng tiền a7 trả thưởng">
+              <div class="home-tile-ico" style="background:#E0E7FF;color:#4338CA;">🧾</div>
+              <div><div class="home-tile-name">Phiếu Đóng Tiền</div><div class="home-tile-desc">In 8 phiếu A7 trên 1 tờ A4</div></div>
+            </button>
+            <button type="button" class="home-tile" data-jump-tab="work" data-jump-sub="alarm" data-search="nhắc việc báo thức checklist hằng ngày">
+              <div class="home-tile-ico" style="background:#E0E7FF;color:#4338CA;">🔔</div>
+              <div><div class="home-tile-name">Nhắc Việc</div><div class="home-tile-desc">Báo thức & checklist hằng ngày</div></div>
+            </button>
+          </div>
+        </div>
+        <div id="homeEmptySearch" class="card" style="display:none;text-align:center;color:#64748B;font-size:13px;font-weight:700;">Không tìm thấy tính năng nào phù hợp.</div>
+      </section>
+
+      <!-- ==================== TAB 1: IN GIÁ (4 SUB-TABS) ==================== -->
+      <section id="tab-sticker" class="tab-pane">
+        <div class="sub-tabs grid-2x2" id="stickerSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="event">Giá Event Siêu Tốc</button>
+          <button type="button" class="sub-tab-btn" data-sub="bulk">In Giá Nhanh</button>
+          <button type="button" class="sub-tab-btn" data-sub="bg">In Giá GD Lớn</button>
+          <button type="button" class="sub-tab-btn" data-sub="oct">Giá GD Nhỏ</button>
         </div>
 
         <!-- Sub-tab 1A: Bảng Giá v2.2+ (100% Chuẩn Android + Hàng Đợi Nhiều SP) -->
-        <div id="sub-bg">
+        <div id="sub-bg" style="display:none;">
           <div class="card">
             <div class="card-title">
               <span>Xem trước bảng giá trực tiếp</span>
@@ -742,7 +987,7 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           </div>
         </div>
         <!-- Sub-tab 1E: In Giá Event Siêu Tốc (File Event Công Ty + Đối Chiếu Tồn Kho Cửa Hàng) -->
-        <div id="sub-event" style="display:none;">
+        <div id="sub-event" style="display:block;">
           <div class="card">
             <div class="card-title">
               <span>⚡ In Giá Event Siêu Tốc</span>
@@ -874,153 +1119,16 @@ Bếp Từ Đơn 2000W | 1290000 | 890000 | Tặng nồi lẩu | 2</textarea>
           </div>
         </div>
         <!-- Sub-tab 1D: Poster Mùa Vụ (10 Chủ Đề • 3 Bố Cục • Màu & Laser Đen Trắng) -->
-        <div id="sub-poster" style="display:none;">
-          <div class="card">
-            <div class="card-title"><span>1. Chọn Chủ Đề Mùa Vụ &amp; Lễ Tết (10)</span></div>
-            <div class="chip-row" id="spThemeChips">
-              <button type="button" class="chip active" data-sptheme="tet">🧧 Tết Nguyên Đán</button>
-              <button type="button" class="chip" data-sptheme="noel">🎄 Giáng Sinh Noel</button>
-              <button type="button" class="chip" data-sptheme="sieu_sale">🔥 Siêu Sale Đỏ</button>
-              <button type="button" class="chip" data-sptheme="xuan">🌸 Mùa Xuân</button>
-              <button type="button" class="chip" data-sptheme="ha">☀️ Mùa Hè</button>
-              <button type="button" class="chip" data-sptheme="thu">🍁 Mùa Thu</button>
-              <button type="button" class="chip" data-sptheme="dong">❄️ Mùa Đông</button>
-              <button type="button" class="chip" data-sptheme="tuutruong">🎒 Tựu Trường</button>
-              <button type="button" class="chip" data-sptheme="le_vn">🇻🇳 Lễ 30/4 - 2/9</button>
-              <button type="button" class="chip" data-sptheme="phunu">💐 8/3 &amp; 20/10</button>
-            </div>
-            <div class="card-title mt-10"><span>2. Chọn Bố Cục &amp; Chế Độ In</span></div>
-            <div class="chip-row" id="spLayoutChips">
-              <button type="button" class="chip" data-splayout="promo_box">🏷️ Tờ Giá Rẻ Quá (Tự Điền)</button>
-              <button type="button" class="chip active" data-splayout="big_number">Số % Khổng Lồ (10% / 40%)</button>
-              <button type="button" class="chip" data-splayout="split_zero">0đ Trả Trước | 0% Lãi Suất</button>
-              <button type="button" class="chip" data-splayout="sale_photo">Tiêu Đề + Ảnh Sản Phẩm</button>
-            </div>
-            <div class="chip-row mt-8" id="spBwChips">
-              <button type="button" class="chip active" data-spbw="color">🎨 Màu Sắc Rực Rỡ (In Màu / Đăng FB)</button>
-              <button type="button" class="chip" data-spbw="bw">🖨️ Trắng Đen Siêu Nét (In Laser)</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>3. Nội Dung &amp; 26 Font Tiếng Việt (10 Thư Pháp)</span></div>
-            <div class="grid-2">
-              <div>
-                <label class="field-label">Tên Cửa Hàng / Chi Nhánh</label>
-                <input type="text" id="spShop" value="CỬA HÀNG KIM THÀNH" />
-              </div>
-              <div>
-                <label class="field-label">Thời Gian / Dòng Phụ</label>
-                <input type="text" id="spDate" value="ÁP DỤNG 19/12 - 25/12" />
-              </div>
-            </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Tiêu Đề Chính</label>
-                <input type="text" id="spHeadline" value="SẮM ĐỒ NHÀ MỚI" />
-              </div>
-              <div>
-                <label class="field-label">Số Nổi Bật / Mức Giảm</label>
-                <input type="text" id="spBigNum" value="10%" />
-              </div>
-            </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Nhãn Nghiêng / Điểm Nhấn</label>
-                <input type="text" id="spTag" value="Giảm thêm" />
-              </div>
-              <div>
-                <label class="field-label">Dòng Kêu Gọi (CTA)</label>
-                <input type="text" id="spCta" value="MUA TỪ 3 SẢN PHẨM" />
-              </div>
-            </div>
-            <div class="mt-8">
-              <label class="field-label">Ưu Đãi / Quà Tặng (cho mẫu 0đ | 0%)</label>
-              <input type="text" id="spGift" value="TẶNG PMH 400K" />
-            </div>
-            <div id="spPromoBoxFields" style="display:none;margin-top:8px;padding:10px;background:#FEFCE8;border:1.5px solid #EAB308;border-radius:10px;">
-              <label class="field-label">Nội Dung Tờ Giá Rẻ Quá (mỗi dòng 1 ý — tự căn giữa)</label>
-              <textarea id="spPromoBody" rows="4" style="width:100%;font-weight:700;">ƯU ĐÃI TỐT
-MIỄN PHÍ CÔNG LẮP ĐẶT, BAO VẬT TƯ
-TRẢ CHẬM 0% LÃI SUẤT
-0Đ TRẢ TRƯỚC</textarea>
-              <div class="grid-2 mt-8">
-                <div>
-                  <label class="field-label">Khung Đáy Trái</label>
-                  <input type="text" id="spFooterLeft" value="BAO GIÁ HOÀN TIỀN NẾU ĐÂU RẺ HƠN" />
-                </div>
-                <div>
-                  <label class="field-label">Khung Đáy Phải</label>
-                  <input type="text" id="spFooterRight" value="1 ĐỔI 1 TRONG 30 NGÀY" />
-                </div>
-              </div>
-            </div>
-            <div class="grid-2 mt-8" id="spPhotoRow" style="display:none;">
-              <div>
-                <label class="field-label">Ảnh Sản Phẩm (Bố cục 3)</label>
-                <input type="file" id="spPhotoFile" accept="image/*" style="padding:6px;font-size:12px;" />
-              </div>
-              <div style="display:flex;align-items:flex-end;">
-                <button type="button" id="btnSpClearPhoto" class="btn btn-danger-soft btn-sm" style="width:100%;">Xóa Ảnh SP</button>
-              </div>
-            </div>
-            <div class="grid-2 mt-8">
-              <div>
-                <label class="field-label">Font Chữ (26 Font Tiếng Việt (10 Thư Pháp))</label>
-                <select id="spFontSelect"></select>
-              </div>
-              <div>
-                <label class="field-label">Cỡ Chữ Poster: <b id="spScaleVal">100%</b></label>
-                <input type="range" id="spScaleRange" min="75" max="130" step="5" value="100" style="width:100%;margin-top:8px;" />
-              </div>
-            </div>
-            <div class="mt-8">
-              <label class="field-label">Khổ Giấy / Kích Thước Xuất</label>
-              <div class="chip-row" id="spPaperChips">
-            <button type="button" class="chip active" data-sppaper="a4p">A4 Đứng</button>
-            <button type="button" class="chip" data-sppaper="a4l">A4 Ngang</button>
-            <button type="button" class="chip" data-sppaper="a5p">A5 Đứng</button>
-            <button type="button" class="chip" data-sppaper="a5l">A5 Ngang</button>
-            <button type="button" class="chip" data-sppaper="a6p">A6 Đứng</button>
-            <button type="button" class="chip" data-sppaper="a6l">A6 Ngang</button>
-            <button type="button" class="chip" data-sppaper="a7p">A7 Đứng</button>
-            <button type="button" class="chip" data-sppaper="a7l">A7 Ngang</button>
-            <button type="button" class="chip" data-sppaper="sq">Vuông 1:1</button>
-          </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title"><span>Xem Trước Poster Mùa Vụ</span><span id="spDimBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">A4 Đứng</span></div>
-            <div class="preview-frame" style="padding:10px;">
-              <canvas id="spCanvas" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,0.14);display:block;margin:0 auto;"></canvas>
-            </div>
-            <div id="spTileNote" style="display:none;font-size:11.5px;color:#15803D;font-weight:700;margin-top:8px;"></div>
-            <button type="button" id="btnAddPosterQueue" class="btn btn-outline btn-sm mt-8" style="width:100%;border-color:var(--primary);color:var(--primary);font-weight:800;">➕ Thêm Mẫu Này Vào Giỏ Ghép A4 (0 mẫu)</button>
-            <div id="spQueueBox" style="display:none;margin-top:8px;padding:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span id="spQueueTitle" style="font-size:12px;font-weight:800;color:#15803D;">Giỏ Ghép Nhiều Mẫu (0 mẫu)</span>
-                <button type="button" id="btnClearPosterQueue" style="background:none;border:none;color:#DC2626;font-size:11.5px;font-weight:800;cursor:pointer;">Xóa hết</button>
-              </div>
-              <div id="spQueueList" style="margin-top:6px;"></div>
-              <button type="button" id="btnPrintPosterQueue" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">🖨️ In Giỏ Ghép A4</button>
-            </div>
-            <div class="grid-2 mt-10">
-              <button type="button" id="btnPrintPoster" class="btn btn-primary">🖨️ In AirPrint</button>
-              <button type="button" id="btnSavePosterPng" class="btn btn-soft">💾 Lưu Ảnh PNG</button>
-            </div>
-          </div>
-        </div>
 
       </section>
 
       <!-- ==================== TAB 2: TEM & MÃ (4 SUB-TABS) ==================== -->
       <section id="tab-label" class="tab-pane">
-        <div class="sub-tabs" id="labelSubTabs" style="overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;">
-          <button type="button" class="sub-tab-btn active" data-sub="fifo" style="flex:0 0 auto;white-space:nowrap;">Tem FIFO</button>
-          <button type="button" class="sub-tab-btn" data-sub="barcode" style="flex:0 0 auto;white-space:nowrap;">Tạo Mã Vạch/QR</button>
-          <button type="button" class="sub-tab-btn" data-sub="parcel" style="flex:0 0 auto;white-space:nowrap;">Tem CK SLL</button>
-          <button type="button" class="sub-tab-btn" data-sub="audit" style="flex:0 0 auto;white-space:nowrap;">📦 Kiểm Kê Kho</button>
+        <div class="sub-tabs grid-2x2" id="labelSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="fifo">Tem FIFO</button>
+          <button type="button" class="sub-tab-btn" data-sub="barcode">Tạo Mã Vạch/QR</button>
+          <button type="button" class="sub-tab-btn" data-sub="audit">Kiểm Kê Kho</button>
+          <button type="button" class="sub-tab-btn" data-sub="parcel">Tem Chuyển Hàng</button>
         </div>
 
         <!-- Sub-tab 2A: Tem FIFO -->
@@ -1447,12 +1555,150 @@ TRẢ CHẬM 0% LÃI SUẤT
       <!-- ==================== TAB 3: THU NGÂN (4 SUB-TABS) ==================== -->
       <!-- ==================== TAB IN ẤN: CHỮ TẾT THƯ PHÁP & LIỄN A4 ==================== -->
       <section id="tab-print" class="tab-pane">
-        <div class="sub-tabs" id="printSubTabs">
-          <button type="button" class="sub-tab-btn active" data-sub="tet">Chữ Tết (31)</button>
-          <button type="button" class="sub-tab-btn" data-sub="freetext">In Chữ Tự Do</button>
-          <button type="button" class="sub-tab-btn" data-sub="decor">Sticker &amp; Trang Trí</button>
+        <div class="sub-tabs grid-2x2" id="printSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="poster">Poster/Popup</button>
+          <button type="button" class="sub-tab-btn" data-sub="tet">Trang Trí</button>
+          <button type="button" class="sub-tab-btn" data-sub="freetext">Chữ Cái</button>
+          <button type="button" class="sub-tab-btn" data-sub="decor">Họa Tiết</button>
         </div>
-        <div id="sub-tet">
+        <div id="sub-poster" style="display:block;">
+          <div class="card">
+            <div class="card-title"><span>1. Chọn Chủ Đề Mùa Vụ &amp; Lễ Tết (10)</span></div>
+            <div class="chip-row" id="spThemeChips">
+              <button type="button" class="chip active" data-sptheme="tet">🧧 Tết Nguyên Đán</button>
+              <button type="button" class="chip" data-sptheme="noel">🎄 Giáng Sinh Noel</button>
+              <button type="button" class="chip" data-sptheme="sieu_sale">🔥 Siêu Sale Đỏ</button>
+              <button type="button" class="chip" data-sptheme="xuan">🌸 Mùa Xuân</button>
+              <button type="button" class="chip" data-sptheme="ha">☀️ Mùa Hè</button>
+              <button type="button" class="chip" data-sptheme="thu">🍁 Mùa Thu</button>
+              <button type="button" class="chip" data-sptheme="dong">❄️ Mùa Đông</button>
+              <button type="button" class="chip" data-sptheme="tuutruong">🎒 Tựu Trường</button>
+              <button type="button" class="chip" data-sptheme="le_vn">🇻🇳 Lễ 30/4 - 2/9</button>
+              <button type="button" class="chip" data-sptheme="phunu">💐 8/3 &amp; 20/10</button>
+            </div>
+            <div class="card-title mt-10"><span>2. Chọn Bố Cục &amp; Chế Độ In</span></div>
+            <div class="chip-row" id="spLayoutChips">
+              <button type="button" class="chip" data-splayout="promo_box">🏷️ Tờ Giá Rẻ Quá (Tự Điền)</button>
+              <button type="button" class="chip active" data-splayout="big_number">Số % Khổng Lồ (10% / 40%)</button>
+              <button type="button" class="chip" data-splayout="split_zero">0đ Trả Trước | 0% Lãi Suất</button>
+              <button type="button" class="chip" data-splayout="sale_photo">Tiêu Đề + Ảnh Sản Phẩm</button>
+            </div>
+            <div class="chip-row mt-8" id="spBwChips">
+              <button type="button" class="chip active" data-spbw="color">🎨 Màu Sắc Rực Rỡ (In Màu / Đăng FB)</button>
+              <button type="button" class="chip" data-spbw="bw">🖨️ Trắng Đen Siêu Nét (In Laser)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>3. Nội Dung &amp; 26 Font Tiếng Việt (10 Thư Pháp)</span></div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Tên Cửa Hàng / Chi Nhánh</label>
+                <input type="text" id="spShop" value="CỬA HÀNG KIM THÀNH" />
+              </div>
+              <div>
+                <label class="field-label">Thời Gian / Dòng Phụ</label>
+                <input type="text" id="spDate" value="ÁP DỤNG 19/12 - 25/12" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Tiêu Đề Chính</label>
+                <input type="text" id="spHeadline" value="SẮM ĐỒ NHÀ MỚI" />
+              </div>
+              <div>
+                <label class="field-label">Số Nổi Bật / Mức Giảm</label>
+                <input type="text" id="spBigNum" value="10%" />
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Nhãn Nghiêng / Điểm Nhấn</label>
+                <input type="text" id="spTag" value="Giảm thêm" />
+              </div>
+              <div>
+                <label class="field-label">Dòng Kêu Gọi (CTA)</label>
+                <input type="text" id="spCta" value="MUA TỪ 3 SẢN PHẨM" />
+              </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label">Ưu Đãi / Quà Tặng (cho mẫu 0đ | 0%)</label>
+              <input type="text" id="spGift" value="TẶNG PMH 400K" />
+            </div>
+            <div id="spPromoBoxFields" style="display:none;margin-top:8px;padding:10px;background:#FEFCE8;border:1.5px solid #EAB308;border-radius:10px;">
+              <label class="field-label">Nội Dung Tờ Giá Rẻ Quá (mỗi dòng 1 ý — tự căn giữa)</label>
+              <textarea id="spPromoBody" rows="4" style="width:100%;font-weight:700;">ƯU ĐÃI TỐT
+MIỄN PHÍ CÔNG LẮP ĐẶT, BAO VẬT TƯ
+TRẢ CHẬM 0% LÃI SUẤT
+0Đ TRẢ TRƯỚC</textarea>
+              <div class="grid-2 mt-8">
+                <div>
+                  <label class="field-label">Khung Đáy Trái</label>
+                  <input type="text" id="spFooterLeft" value="BAO GIÁ HOÀN TIỀN NẾU ĐÂU RẺ HƠN" />
+                </div>
+                <div>
+                  <label class="field-label">Khung Đáy Phải</label>
+                  <input type="text" id="spFooterRight" value="1 ĐỔI 1 TRONG 30 NGÀY" />
+                </div>
+              </div>
+            </div>
+            <div class="grid-2 mt-8" id="spPhotoRow" style="display:none;">
+              <div>
+                <label class="field-label">Ảnh Sản Phẩm (Bố cục 3)</label>
+                <input type="file" id="spPhotoFile" accept="image/*" style="padding:6px;font-size:12px;" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" id="btnSpClearPhoto" class="btn btn-danger-soft btn-sm" style="width:100%;">Xóa Ảnh SP</button>
+              </div>
+            </div>
+            <div class="grid-2 mt-8">
+              <div>
+                <label class="field-label">Font Chữ (26 Font Tiếng Việt (10 Thư Pháp))</label>
+                <select id="spFontSelect"></select>
+              </div>
+              <div>
+                <label class="field-label">Cỡ Chữ Poster: <b id="spScaleVal">100%</b></label>
+                <input type="range" id="spScaleRange" min="75" max="130" step="5" value="100" style="width:100%;margin-top:8px;" />
+              </div>
+            </div>
+            <div class="mt-8">
+              <label class="field-label">Khổ Giấy / Kích Thước Xuất</label>
+              <div class="chip-row" id="spPaperChips">
+            <button type="button" class="chip active" data-sppaper="a4p">A4 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a4l">A4 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a5p">A5 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a5l">A5 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a6p">A6 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a6l">A6 Ngang</button>
+            <button type="button" class="chip" data-sppaper="a7p">A7 Đứng</button>
+            <button type="button" class="chip" data-sppaper="a7l">A7 Ngang</button>
+            <button type="button" class="chip" data-sppaper="sq">Vuông 1:1</button>
+          </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Xem Trước Poster Mùa Vụ</span><span id="spDimBadge" style="font-size:11.5px;color:var(--primary);font-weight:800;">A4 Đứng</span></div>
+            <div class="preview-frame" style="padding:10px;">
+              <canvas id="spCanvas" style="max-width:100%;height:auto;border-radius:8px;box-shadow:0 4px 16px rgba(15,23,42,0.14);display:block;margin:0 auto;"></canvas>
+            </div>
+            <div id="spTileNote" style="display:none;font-size:11.5px;color:#15803D;font-weight:700;margin-top:8px;"></div>
+            <button type="button" id="btnAddPosterQueue" class="btn btn-outline btn-sm mt-8" style="width:100%;border-color:var(--primary);color:var(--primary);font-weight:800;">➕ Thêm Mẫu Này Vào Giỏ Ghép A4 (0 mẫu)</button>
+            <div id="spQueueBox" style="display:none;margin-top:8px;padding:10px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span id="spQueueTitle" style="font-size:12px;font-weight:800;color:#15803D;">Giỏ Ghép Nhiều Mẫu (0 mẫu)</span>
+                <button type="button" id="btnClearPosterQueue" style="background:none;border:none;color:#DC2626;font-size:11.5px;font-weight:800;cursor:pointer;">Xóa hết</button>
+              </div>
+              <div id="spQueueList" style="margin-top:6px;"></div>
+              <button type="button" id="btnPrintPosterQueue" class="btn btn-primary btn-sm mt-6" style="width:100%;background:#15803D;">🖨️ In Giỏ Ghép A4</button>
+            </div>
+            <div class="grid-2 mt-10">
+              <button type="button" id="btnPrintPoster" class="btn btn-primary">🖨️ In AirPrint</button>
+              <button type="button" id="btnSavePosterPng" class="btn btn-soft">💾 Lưu Ảnh PNG</button>
+            </div>
+          </div>
+        </div>
+        <div id="sub-tet" style="display:none;">
         <div class="card">
           <div class="card-title">
             <span>🧧 In Chữ Tết Thư Pháp A4</span>
@@ -1654,15 +1900,15 @@ TRẢ CHẬM 0% LÃI SUẤT
       </section>
 
       <section id="tab-work" class="tab-pane">
-        <div class="sub-tabs" id="workSubTabs">
-          <button type="button" class="sub-tab-btn active" data-sub="a7">Phiếu TT A7</button>
-          <button type="button" class="sub-tab-btn" data-sub="installment">Trả Chậm & BH</button>
-          <button type="button" class="sub-tab-btn" data-sub="cash">Đếm Tiền</button>
-          <button type="button" class="sub-tab-btn" data-sub="alarm">Báo Thức CV</button>
+        <div class="sub-tabs grid-2x2" id="workSubTabs">
+          <button type="button" class="sub-tab-btn active" data-sub="cash">Đếm Tiền</button>
+          <button type="button" class="sub-tab-btn" data-sub="installment">Trả Chậm</button>
+          <button type="button" class="sub-tab-btn" data-sub="a7">Phiếu Đóng Tiền</button>
+          <button type="button" class="sub-tab-btn" data-sub="alarm">Nhắc Việc</button>
         </div>
 
-        <!-- Sub-tab 3A: Phiếu TT A7 (Fixed iPhone date grid!) -->
-        <div id="sub-a7">
+        <!-- Sub-tab 3A: Phiếu Đóng Tiền A7 -->
+        <div id="sub-a7" style="display:none;">
           <div class="card">
             <div class="card-title"><span>Phiếu Thanh Toán Trả Chậm A7</span></div>
             <label class="field-label">Công ty tài chính</label>
@@ -1784,7 +2030,7 @@ TRẢ CHẬM 0% LÃI SUẤT
         </div>
 
         <!-- Sub-tab 3C: Đếm Tiền Kết Ca + Lịch Sử Offline -->
-        <div id="sub-cash" style="display:none;">
+        <div id="sub-cash" style="display:block;">
           <div class="card">
             <div class="card-title">
               <span>Kiểm Kê 10 Mệnh Giá VNĐ</span>
@@ -1950,25 +2196,25 @@ TRẢ CHẬM 0% LÃI SUẤT
 
   <!-- Bottom Tab Bar -->
   <nav class="bottom-nav" id="bottomNav">
-    <button type="button" class="nav-btn active" data-tab="sticker">
+    <button type="button" class="nav-btn active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Trang Chủ</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="sticker">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-      <span>Bảng Giá</span>
+      <span>In Giá</span>
     </button>
     <button type="button" class="nav-btn" data-tab="label">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
-      <span>Tem & Mã</span>
+      <span>Kho Vận</span>
     </button>
     <button type="button" class="nav-btn" data-tab="print">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-      <span>In Ấn</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      <span>Trang Trí</span>
     </button>
     <button type="button" class="nav-btn" data-tab="work">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>
-      <span>Thu Ngân</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
-      <span>Cài Đặt</span>
+      <span>Hỗ Trợ</span>
     </button>
   </nav>
 
@@ -2749,7 +2995,7 @@ TRẢ CHẬM 0% LÃI SUẤT
       const isLandscape = canvases[0].width > canvases[0].height;
       const pageW = isLandscape ? 297 : 210;
       const pageH = isLandscape ? 210 : 297;
-      const jpegs = canvases.map(c => c.toDataURL("image/jpeg", 0.94));
+      const jpegs = canvases.map(c => c.toDataURL("image/jpeg", 0.88));
       const maxW = isLandscape ? "289mm" : "202mm";
       const maxH = isLandscape ? "202mm" : "289mm";
       const html = jpegs.map(u => `<div class="print-page" style="display:flex;align-items:center;justify-content:center;padding:4mm;"><img src="${u}" style="max-width:${maxW};max-height:${maxH};width:auto;height:auto;display:block;" /></div>`).join("");
@@ -2759,14 +3005,25 @@ TRẢ CHẬM 0% LÃI SUẤT
       openIosPrintModal(pdfBlob, jpegs, filename || "KimThanh_BanIn_A4.pdf", isLandscape);
     }
 
-    async function triggerAirPrint(pagesHtml) {
+    async function triggerAirPrint(pagesHtml, forcePreview = false) {
       if (!requirePro()) return;
       const stage = document.getElementById("print-stage");
       stage.innerHTML = pagesHtml;
 
-      // Always render high-DPI A4 preview modal BEFORE printing (works in both Safari & Home Screen PWA)
+      // v3.0 Turbo iOS Vector Print: mở thẳng AirPrint native (<0.5s, nét vector 600 DPI, 0ms html2canvas)
+      const turboEnabled = localStorage.getItem("ktpp_ios_turbo_print") !== "0";
+      if (turboEnabled && !forcePreview) {
+        const pageCount = stage.querySelectorAll(".print-page").length || 1;
+        showToast(`⚡ In siêu tốc ${pageCount} trang A4 (Vector 600 DPI)...`);
+        setTimeout(() => {
+          try { window.print(); } catch (e) { showToast("Hãy bấm nút Chia sẻ của Safari → chọn In (AirPrint)"); }
+        }, 60);
+        return;
+      }
+
+      // Chế độ Xem Trước A4 tối ưu tốc độ (scale 2.0 + JPEG 0.85)
       if (typeof window.html2canvas === "function") {
-        showToast("Đang tạo bản xem trước A4 nét cao...");
+        showToast("Đang tạo bản xem trước A4 nhanh...");
         const holder = document.createElement("div");
         holder.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;background:#fff;z-index:-1;";
         holder.innerHTML = pagesHtml;
@@ -2781,7 +3038,7 @@ TRẢ CHẬM 0% LÃI SUẤT
             return;
           }
           const A4_W = 794, A4_H = 1123;
-          const maxScale = targets.length > 8 ? 2.0 : 3.0;
+          const maxScale = 2.0;
           const jpegs = [];
           for (const el of targets) {
             el.style.width = A4_W + "px";
@@ -2791,8 +3048,7 @@ TRẢ CHẬM 0% LÃI SUẤT
             el.style.overflow = "visible";
             const rawH = Math.ceil(el.scrollHeight || A4_H);
             const fullH = rawH <= A4_H + 18 ? A4_H : rawH;
-            // Cap scale dynamically to stay safely under iOS Safari's ~16.7MP canvas limit while keeping high DPI
-            const safeScale = Math.max(1.5, Math.min(maxScale, Math.floor(Math.sqrt(14000000 / (A4_W * fullH)) * 10) / 10));
+            const safeScale = Math.max(1.5, Math.min(maxScale, Math.floor(Math.sqrt(12000000 / (A4_W * fullH)) * 10) / 10));
             const cv = await window.html2canvas(el, {
               scale: safeScale,
               useCORS: true,
@@ -2804,9 +3060,8 @@ TRẢ CHẬM 0% LÃI SUẤT
               windowHeight: fullH
             });
             if (fullH <= A4_H) {
-              jpegs.push(cv.toDataURL("image/jpeg", 0.96));
+              jpegs.push(cv.toDataURL("image/jpeg", 0.85));
             } else {
-              // Slice tall content cleanly into multiple A4 pages without clipping
               const pagePxW = cv.width;
               const pagePxH = Math.round(A4_H * (cv.width / A4_W));
               const totalSlices = Math.ceil(cv.height / pagePxH);
@@ -2820,7 +3075,7 @@ TRẢ CHẬM 0% LÃI SUẤT
                 const sy = s * pagePxH;
                 const sh = Math.min(pagePxH, cv.height - sy);
                 if (sh > 0) sctx.drawImage(cv, 0, sy, pagePxW, sh, 0, 0, pagePxW, sh);
-                jpegs.push(sliceCanvas.toDataURL("image/jpeg", 0.96));
+                jpegs.push(sliceCanvas.toDataURL("image/jpeg", 0.85));
               }
             }
           }
@@ -5335,11 +5590,80 @@ TRẢ CHẬM 0% LÃI SUẤT
     // =========================================================================
     // 11. EVENT WIRING
     // =========================================================================
+    let currentMainTab = "home";
+    function syncHomeShopTitle() {
+      const hs = document.getElementById("homeShopName");
+      if (hs && typeof state !== "undefined" && state.shopName) {
+        hs.textContent = String(state.shopName).toUpperCase();
+      }
+    }
+    function navigateToTab(tabId, subId) {
+      currentMainTab = tabId || "home";
+      document.querySelectorAll("#bottomNav .nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === currentMainTab));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + currentMainTab));
+      const backBtn = document.getElementById("btnTopBackHome");
+      if (backBtn) backBtn.style.display = currentMainTab === "home" ? "none" : "inline-flex";
+      const gearBtn = document.getElementById("btnTopSettings");
+      if (gearBtn) gearBtn.style.borderColor = currentMainTab === "settings" ? "#2563EB" : "";
+      if (currentMainTab === "home") syncHomeShopTitle();
+      if (subId) {
+        const subMap = { sticker: "stickerSubTabs", label: "labelSubTabs", print: "printSubTabs", work: "workSubTabs" };
+        const cid = subMap[currentMainTab];
+        if (cid) {
+          const targetBtn = document.querySelector(`#${cid} .sub-tab-btn[data-sub="${subId}"]`);
+          if (targetBtn) targetBtn.click();
+        }
+      } else {
+        if (currentMainTab === "sticker") {
+          const activeBtn = document.querySelector("#stickerSubTabs .sub-tab-btn.active");
+          if (activeBtn) activeBtn.click();
+        } else if (currentMainTab === "print") {
+          const activeBtn = document.querySelector("#printSubTabs .sub-tab-btn.active");
+          if (activeBtn) activeBtn.click();
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    setTimeout(syncHomeShopTitle, 120);
+
     document.getElementById("bottomNav").addEventListener("click", e => {
       const btn = e.target.closest(".nav-btn"); if (!btn) return;
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+      navigateToTab(btn.dataset.tab);
     });
+    const _btnTopBack = document.getElementById("btnTopBackHome");
+    if (_btnTopBack) _btnTopBack.addEventListener("click", () => navigateToTab("home"));
+    const _btnTopSettings = document.getElementById("btnTopSettings");
+    if (_btnTopSettings) _btnTopSettings.addEventListener("click", () => navigateToTab(currentMainTab === "settings" ? "home" : "settings"));
+
+    const _tabHome = document.getElementById("tab-home");
+    if (_tabHome) {
+      _tabHome.addEventListener("click", e => {
+        const jumpEl = e.target.closest("[data-jump-tab]");
+        if (!jumpEl) return;
+        navigateToTab(jumpEl.dataset.jumpTab, jumpEl.dataset.jumpSub || null);
+      });
+    }
+    const _homeSearch = document.getElementById("homeSearchInput");
+    if (_homeSearch) {
+      _homeSearch.addEventListener("input", () => {
+        const q = _homeSearch.value.trim().toLowerCase();
+        const quick = document.getElementById("homeQuickWrap");
+        if (quick) quick.style.display = q ? "none" : "block";
+        let matched = 0;
+        document.querySelectorAll("#tab-home .home-group").forEach(grp => {
+          let grpHits = 0;
+          grp.querySelectorAll(".home-tile").forEach(tile => {
+            const hay = ((tile.dataset.search || "") + " " + tile.textContent + " " + (grp.dataset.group || "")).toLowerCase();
+            const show = !q || hay.includes(q);
+            tile.style.display = show ? "flex" : "none";
+            if (show) { grpHits++; matched++; }
+          });
+          grp.style.display = grpHits > 0 ? "block" : "none";
+        });
+        const emptyEl = document.getElementById("homeEmptySearch");
+        if (emptyEl) emptyEl.style.display = (q && matched === 0) ? "block" : "none";
+      });
+    }
 
     function wireSubTabs(containerId, panes, onShow) {
       document.getElementById(containerId).addEventListener("click", e => {
@@ -6193,8 +6517,8 @@ TRẢ CHẬM 0% LÃI SUẤT
       triggerAirPrintFromCanvases(sheets, "ChuTuDo_KimThanh_A4.pdf");
     }
 
-    wireSubTabs("stickerSubTabs", ["bg", "oct", "bulk", "event", "poster"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "event") { syncEvCommonFromSt(); renderEventFastList(); } if (s === "poster") renderSeasonalPoster(); });
-    wireSubTabs("printSubTabs", ["tet", "freetext", "decor"], s => { if (s === "tet") renderTetUI(); if (s === "freetext") renderFreeTextPreview(); if (s === "decor") renderDecorPreview(); });
+    wireSubTabs("stickerSubTabs", ["event", "bulk", "bg", "oct"], s => { if (s === "oct") renderOctPreview(); if (s === "bulk") renderBulkList(); if (s === "event") { syncEvCommonFromSt(); renderEventFastList(); } });
+    wireSubTabs("printSubTabs", ["poster", "tet", "freetext", "decor"], s => { if (s === "poster") renderSeasonalPoster(); if (s === "tet") renderTetUI(); if (s === "freetext") renderFreeTextPreview(); if (s === "decor") renderDecorPreview(); });
     wireSubTabs("labelSubTabs", ["fifo", "barcode", "parcel", "audit"], s => { if (s === "barcode") renderBarcodePreview(); if (s === "parcel") renderParcelPreview(); if (s === "audit") { const pm = document.getElementById("auPledgeModal"); if (pm) pm.style.display = "flex"; renderAuditUI(); } });
     wireSubTabs("workSubTabs", ["a7", "installment", "cash", "alarm"], s => { if (s === "alarm") renderTasks(); });
 
